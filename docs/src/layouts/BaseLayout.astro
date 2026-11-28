@@ -121,7 +121,13 @@ const llmsUrl = Astro.site
       blocks and inline code (weight 450 resolves to the 500 file).
     */}
     {[plex400, plex500, plex600, plex700, code400, code500].map((href) => (
-      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
+      <link
+        rel="preload"
+        href={href}
+        as="font"
+        type="font/woff2"
+        crossorigin="anonymous"
+      />
     ))}
     <NimbusHead
       title={title}
