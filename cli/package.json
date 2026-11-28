@@ -12,6 +12,7 @@
     "al2mal": "bun index.ts migrate anilist-to-mal",
     "al2md": "bun index.ts migrate anilist-to-mangadex",
     "anilist:wipe": "bun index.ts anilist wipe manga",
+    "archive": "bun scripts/release-archive.ts",
     "build": "mkdir -p dist && bun build --compile index.ts --outfile dist/manifold",
     "build:all": "bun run build:darwin-arm64 && bun run build:linux-x64 && bun run build:linux-arm64 && bun run build:windows-x64",
     "build:darwin-arm64": "bun scripts/build-darwin.ts",
