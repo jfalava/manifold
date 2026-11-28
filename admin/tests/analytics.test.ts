@@ -1,6 +1,6 @@
-import { expect, test } from "bun:test";
-
 import { Effect } from "effect";
+/** @effect-diagnostics asyncFunction:off */
+import { expect, test } from "vitest";
 
 import { DO_INVOCATIONS_QUERY, runGraphQL, WORKER_INVOCATIONS_QUERY } from "../src/lib/analytics";
 
@@ -27,14 +27,11 @@ test("a Cloudflare GraphQL request carries an abort signal", async () => {
   const realFetch = globalThis.fetch;
   const signals: (AbortSignal | null | undefined)[] = [];
 
-  globalThis.fetch = Object.assign(
-    async (_input: RequestInfo | URL, init?: RequestInit) => {
-      signals.push(init?.signal);
+  globalThis.fetch = async (_input: RequestInfo | URL, init?: RequestInit) => {
+    signals.push(init?.signal);
 
-      return Response.json({ data: {}, errors: null });
-    },
-    { preconnect: realFetch.preconnect },
-  );
+    return Response.json({ data: {}, errors: null });
+  };
 
   try {
     expect(await Effect.runPromise(runGraphQL("token", "query { viewer }", {}, () => "ok"))).toBe(

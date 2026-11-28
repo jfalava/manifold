@@ -1,5 +1,9 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalDate:off */
+/** @effect-diagnostics globalJson:off */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  ContentRating,
   Form,
   type Request as PaperbackRequest,
   type TrackedMangaChapterReadAction,
@@ -320,7 +324,13 @@ describe("Paperback canonical fallback", () => {
 
     const form = await new ManifoldTrackerSource().getMangaProgressManagementForm({
       mangaId: entry.id,
-      mangaInfo: { thumbnailUrl: "", synopsis: "", primaryTitle: "Example" },
+      mangaInfo: {
+        thumbnailUrl: "",
+        synopsis: "",
+        primaryTitle: "Example",
+        secondaryTitles: [],
+        contentRating: ContentRating.EVERYONE,
+      },
     });
 
     await vi.waitFor(() => {
@@ -351,6 +361,8 @@ describe("Paperback canonical fallback", () => {
           thumbnailUrl: "",
           synopsis: "",
           primaryTitle: id,
+          secondaryTitles: [],
+          contentRating: ContentRating.EVERYONE,
           additionalInfo: { "AniList ID": anilistId },
         },
       },

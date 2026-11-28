@@ -1,3 +1,6 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalDate:off */
+/** @effect-diagnostics globalJson:off */
 import { runInNewContext, type Context } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 import { isJsonValue, requestInitText, type JsonObject, type JsonValue } from "@manifold/json";

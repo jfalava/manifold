@@ -4,20 +4,25 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "check": "oxlint --fix",
-    "deploy": "alchemy deploy",
-    "destroy": "alchemy destroy",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
+    "ci:deploy": "alchemy deploy --stage live_unknown --yes",
+    "deploy": "alchemy deploy --stage live_unknown",
+    "destroy": "alchemy destroy --stage live_unknown",
     "dev": "alchemy dev",
+    "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
-    "lint": "oxlint --report-unused-disable-directives-severity=error",
-    "plan": "alchemy plan",
-    "typecheck": "tsrs --noEmit"
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
+    "plan": "alchemy plan --stage live_unknown",
+    "test": "vitest run",
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
-    "@alchemy.run/cloudflare": "2.0.0-beta.87",
+    "@alchemy.run/cloudflare": "catalog:iac",
     "@effect/platform-bun": "catalog:effect",
     "@effect/platform-node": "catalog:effect",
-    "alchemy": "2.0.0-beta.87",
+    "alchemy": "catalog:iac",
     "effect": "catalog:effect"
   },
   "devDependencies": {
@@ -26,8 +31,7 @@
     "bun-types": "catalog:types",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
-    "oxlint-tsgolint": "catalog:build",
     "tsrs": "catalog:build",
-    "typescript": "catalog:build"
+    "vitest": "catalog:build"
   }
 }

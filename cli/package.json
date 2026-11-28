@@ -18,14 +18,18 @@
     "build:linux-arm64": "mkdir -p dist && bun build --compile --target=bun-linux-arm64 index.ts --outfile dist/manifold-cli-linux-arm64",
     "build:linux-x64": "mkdir -p dist && bun build --compile --target=bun-linux-x64 index.ts --outfile dist/manifold-cli-linux-x64",
     "build:windows-x64": "mkdir -p dist && bun build --compile --target=bun-windows-x64 index.ts --outfile dist/manifold-cli-windows-x64.exe",
-    "check": "oxlint --fix",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test && bun run notices:check",
+    "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
-    "lint": "oxlint --report-unused-disable-directives-severity=error",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "mal:wipe": "bun index.ts mal wipe manga",
     "mangadex:stale-status": "bun index.ts mangadex stale-status",
     "mangadex:unfollow-dropped": "bun index.ts mangadex unfollow-dropped",
     "manifold": "bun index.ts",
     "md2al": "bun index.ts migrate mangadex-to-anilist",
+    "notices:check": "bun scripts/third-party-notices.ts --check",
     "ops": "bun index.ts ops",
     "ops:drain-anilist": "bun index.ts ops drain-anilist",
     "pas5": "bun index.ts pas5 create",
@@ -35,7 +39,7 @@
     "signing:export": "bun scripts/export-signing-p12.ts",
     "signing:provision": "bun scripts/provision-signing-cert.ts",
     "test": "vitest run",
-    "typecheck": "tsrs --noEmit && tsrs --noEmit -p tsconfig.test.json",
+    "typecheck": "effect-tsgo tsrs --noEmit",
     "upgrade": "bun index.ts upgrade"
   },
   "dependencies": {
@@ -59,9 +63,7 @@
     "bun-types": "catalog:types",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
-    "oxlint-tsgolint": "catalog:build",
     "tsrs": "catalog:build",
-    "typescript": "catalog:build",
     "vitest": "catalog:build"
   }
 }

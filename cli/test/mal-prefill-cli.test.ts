@@ -1,3 +1,5 @@
+/** @effect-diagnostics globalJson:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

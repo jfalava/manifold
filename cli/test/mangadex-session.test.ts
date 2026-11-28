@@ -1,3 +1,4 @@
+/** @effect-diagnostics asyncFunction:off */
 import { Effect } from "effect";
 import { afterEach, describe, expect, test } from "vitest";
 import { createMangaDexClient, MangaDexSourceError } from "@manifold/mangadex";

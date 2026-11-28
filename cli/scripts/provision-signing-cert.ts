@@ -1,3 +1,6 @@
+/** @effect-diagnostics globalConsole:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
+/** @effect-diagnostics processEnv:off */
 /**
  * One-time provisioning of a self-signed codesigning certificate.
  *

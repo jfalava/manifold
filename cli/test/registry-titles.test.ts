@@ -1,3 +1,5 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics newPromise:off */
 import { describe, expect, it, vi } from "vitest";
 
 import { loadRegistrySearchTitles, providerIdOf, searchTitlesFor } from "../src/registry-titles";

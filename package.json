@@ -26,13 +26,13 @@
         "wrangler": "4.168.0"
       },
       "build": {
-        "oxlint": "1.95.0",
-        "oxlint-tsgolint": "7.0.2009",
+        "@effect/tsgo": "0.74.1",
         "@oxlint/plugins": "1.95.0",
-        "tsrs": "7.1.0-beta.tsrs5",
-        "typescript": "7.0.2",
         "oxfmt": "0.80.0",
-        "vite": "npm:@voidzero-dev/vite-plus-core@0.3.0",
+        "oxlint": "1.95.0",
+        "tsrs": "7.1.0-beta.tsrs5",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "vite-plus": "1.8.0",
         "vitest": "5.1.2"
       },
       "styling": {
@@ -52,6 +52,10 @@
         "@fontsource/google-sans-code": "5.3.2",
         "@fontsource/ibm-plex-sans": "5.3.0",
         "@fontsource/zilla-slab": "5.3.0"
+      },
+      "iac": {
+        "alchemy": "2.0.0-beta.87",
+        "@alchemy.run/cloudflare": "2.0.0-beta.87"
       }
     }
   },
@@ -59,41 +63,35 @@
   "scripts": {
     "backup": "bun api/scripts/backup.ts",
     "build:catalog": "bun scripts/build-catalog.ts",
-    "check": "bun run lint:global && bun run typecheck:global",
-    "check:global": "bun run --filter @manifold/admin --filter @manifold/api --filter @manifold/cli --filter @manifold/docs --filter @manifold/router --filter @manifold/json --filter @manifold/canonical --filter @manifold/contract --filter @manifold/mangadex --filter @manifold/paperback-runtime --filter @manifold/tracker --filter @manifold/iac check",
+    "build:types": "effect-tsgo tsrs -b tsconfig.json",
+    "check": "bun run build:types && bun run --workspaces check && oxfmt --check && bun run lint-directives:check && bun run licenses:check",
+    "ci:build": "bun run check",
+    "ci:deploy": "ENV=manifold-stable bun run build:catalog && bun run --cwd iac ci:deploy",
     "deploy": "bun run build:catalog && bun run --cwd iac deploy",
-    "deploy:api": "bun run deploy",
     "destroy": "bun run --cwd iac destroy",
-    "destroy:api": "bun run destroy",
-    "format:global": "bun run --filter @manifold/admin --filter @manifold/api --filter @manifold/cli --filter @manifold/docs --filter @manifold/router --filter @manifold/json --filter @manifold/canonical --filter @manifold/contract --filter @manifold/mangadex --filter @manifold/paperback-runtime --filter @manifold/tracker --filter @manifold/iac format",
+    "dev": "bun run --cwd iac dev",
+    "fix": "bun run --workspaces --if-present fix && oxfmt",
+    "format": "bun run --workspaces --if-present format && oxfmt",
+    "format:check": "bun run --workspaces --if-present format:check && oxfmt --check",
     "inspect:realm": "node scripts/inspect-paperback-realm.mjs",
-    "license:check": "uvx --from 'reuse[charset-normalizer]==6.2.0' reuse lint",
-    "lint": "bun run lint:global",
-    "lint:global": "bun run --filter @manifold/admin --filter @manifold/api --filter @manifold/cli --filter @manifold/docs --filter @manifold/router --filter @manifold/json --filter @manifold/canonical --filter @manifold/contract --filter @manifold/mangadex --filter @manifold/paperback-runtime --filter @manifold/tracker --filter @manifold/iac lint && bun scripts/check-lint-directives.ts && bun run license:check",
+    "licenses:check": "bun scripts/check-licenses.ts",
+    "lint": "bun run build:types && bun run --workspaces --if-present lint",
+    "lint-directives:check": "bun scripts/check-lint-directives.ts",
     "manifold": "bun run --cwd cli manifold",
     "plan": "bun run build:catalog && bun run --cwd iac plan",
-    "plan:api": "bun run plan",
-    "prepare": "effect-tsgo patch --typescript --tsrs --oxlint",
-    "test": "bun run test:contract && bun run test:json && bun run test:router && bun run test:canonical && bun run test:mangadex && bun run --cwd admin test && bun run --cwd api test && bun run --cwd cli test && bun run test:paperback",
-    "test:canonical": "bun run --cwd packages/canonical test",
-    "test:contract": "bun run --cwd packages/contract test",
-    "test:json": "bun run --cwd packages/json test",
-    "test:mangadex": "bun run --cwd packages/mangadex test",
-    "test:oauth": "bun run --cwd api test:oauth",
-    "test:paperback": "bun run --cwd packages/paperback-runtime test && bun run --cwd tracker test",
-    "test:router": "bun run --cwd router test",
-    "typecheck:global": "bun run --filter @manifold/admin --filter @manifold/api --filter @manifold/cli --filter @manifold/docs --filter @manifold/router --filter @manifold/json --filter @manifold/canonical --filter @manifold/contract --filter @manifold/mangadex --filter @manifold/paperback-runtime --filter @manifold/tracker --filter @manifold/iac typecheck"
+    "prepare": "effect-tsgo patch --no-typescript --tsrs --oxlint",
+    "test": "bun run --workspaces --if-present test",
+    "typecheck": "bun run build:types && bun run --workspaces --if-present typecheck"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.74.1",
+    "@effect/tsgo": "catalog:build",
     "@oxlint/plugins": "catalog:build",
     "@types/node": "catalog:types",
     "mime": "4.1.2",
     "oxfmt": "catalog:build",
-    "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxlint": "catalog:build",
     "realm": "catalog:paperback",
-    "tsrs": "catalog:build",
-    "typescript": "7.0.2"
-  }
+    "tsrs": "catalog:build"
+  },
+  "packageManager": "bun@1.4.5"
 }

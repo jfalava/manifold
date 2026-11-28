@@ -19,10 +19,7 @@ path = [
   "tracker/src/MANIFOLD/pbconfig.ts",
   "tracker/src/MANIFOLD/read-queue.ts",
 ]
-SPDX-FileCopyrightText = [
-  "2026 Inkdex",
-  "2026 Jorge Fernando Álava",
-]
+SPDX-FileCopyrightText = ["2026 Inkdex", "2026 Jorge Fernando Álava"]
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 [[annotations]]

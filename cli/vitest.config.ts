@@ -9,5 +9,8 @@ export default defineConfig({
   },
   test: {
     include: ["test/**/*.test.ts"],
+    // The *-cli tests spawn `bun index.ts`, which slows down while the root
+    // `check` runs every package's suite at once.
+    testTimeout: 15_000,
   },
 });

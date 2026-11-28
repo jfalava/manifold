@@ -1,3 +1,5 @@
+/** @effect-diagnostics globalJson:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
 import {
   appendFileSync,
   mkdtempSync,

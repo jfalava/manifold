@@ -1,4 +1,5 @@
-import { expect, test } from "bun:test";
+/** @effect-diagnostics asyncFunction:off */
+import { expect, test } from "vitest";
 
 import type { MangaDexLibraryItem } from "../src/lib/mangadex";
 import {

@@ -170,21 +170,22 @@ const builtinRules: DummyRuleMap = {
 
 // Rules that may never be disabled: casts, non-null assertions and setState in
 // effects all have a typed alternative. scripts/check-lint-directives.ts fails
-// lint:global on any disable comment that names one of these.
+// `bun run check` on any disable comment that names one of these.
 export const strictRules = {
   "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
   "typescript/no-non-null-assertion": "error",
   "react/set-state-in-effect": "error",
 } satisfies DummyRuleMap;
 
-// Strict application base: type-aware linting over the built-in plugins plus
-// the vendored anti-slop rules. Workspace configs spread this and add their
-// own jsPlugins registration and ignorePatterns.
+// Strict application base: the built-in plugins plus the vendored anti-slop
+// rules. Workspace configs spread this and add their own jsPlugins
+// registration and ignorePatterns.
 //
-// NOTE: oxlint 1.81 rejects `options.typeAware` and `options.typeCheck` in any
-// config other than the root. Workspace configs must spread `baseConfig`
-// (which omits `options`), never copying `options` into child configs.
-export const baseConfig: OxlintConfig = {
+// Oxlint accepts `options.typeAware` and `options.typeCheck` only in the root
+// config, so `base` carries no `options`: every workspace `lint` script passes
+// `--type-aware --type-check` on the command line instead. The default export
+// below sets them for a lint run from the repository root.
+export const base: OxlintConfig = {
   extends: [recommended],
   plugins: ["eslint", "react", "typescript", "unicorn", "oxc", "import", "promise"],
   env: {
@@ -214,6 +215,10 @@ export const baseConfig: OxlintConfig = {
 };
 
 export default defineConfig({
-  ...baseConfig,
+  ...base,
   jsPlugins: antiSlopJsPlugins("."),
+  options: {
+    typeAware: true,
+    typeCheck: true,
+  },
 });

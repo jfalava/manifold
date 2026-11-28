@@ -1,3 +1,6 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalJson:off */
+/** @effect-diagnostics processEnv:off */
 import { afterEach, describe, expect, it } from "vitest";
 
 import { loadLoginStatus } from "../../src/login/status";

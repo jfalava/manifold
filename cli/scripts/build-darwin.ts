@@ -1,3 +1,6 @@
+/** @effect-diagnostics globalConsole:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
+/** @effect-diagnostics processEnv:off */
 /**
  * Compile the darwin-arm64 CLI binary, then codesign it with an identity
  * resolved from the macOS login keychain — no cert files on disk involved.

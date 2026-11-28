@@ -4,13 +4,15 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "check": "oxlint --fix",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
+    "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
-    "lint": "oxlint --report-unused-disable-directives-severity=error",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "test": "vitest run",
     "test:oauth": "vitest run test/oauth.test.ts",
-    "typecheck": "tsrs --noEmit",
-    "typecheck:test": "tsc --noEmit -p tsconfig.test.json"
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
     "@effect/platform-bun": "catalog:effect",
@@ -26,14 +28,12 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:cloudflare",
-    "bun-types": "1.4.5",
+    "bun-types": "catalog:types",
     "esbuild": "0.28.2",
     "miniflare": "5.20261012.0-beta",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
-    "oxlint-tsgolint": "catalog:build",
     "tsrs": "catalog:build",
-    "typescript": "catalog:build",
     "vitest": "catalog:build"
   }
 }

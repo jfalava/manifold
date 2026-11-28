@@ -1,5 +1,5 @@
 /** @effect-diagnostics asyncFunction:off */
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import type { Fetcher } from "@cloudflare/workers-types";
 import router, { type Env } from "../src/index";
 

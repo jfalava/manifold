@@ -1,3 +1,5 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalJson:off */
 import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
 import { requestHref, requestInitText, type JsonValue } from "@manifold/json";
@@ -200,7 +202,7 @@ describe("MangaDex client", () => {
     );
 
     expect(result.items[0]?.id).toBe("manga-9");
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.searchParams.getAll("ids[]")).toEqual(["a", "b"]);
     expect(url.searchParams.get("order[followedCount]")).toBe("desc");
     expect(url.searchParams.get("createdAtSince")).toBe("2026-07-22T00:00:00Z");
@@ -237,7 +239,7 @@ describe("MangaDex client", () => {
 
     expect(result.items[0]?.id).toBe("chapter-5");
     expect(result.total).toBe(1);
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.pathname).toBe("/chapter");
     expect(url.searchParams.get("order[readableAt]")).toBe("desc");
   });
@@ -275,7 +277,7 @@ describe("MangaDex client", () => {
 
     expect(result.items[0]?.id).toBe("chapter-7");
     expect(result.items[0]?.publishedAt).toBe(Date.parse("2026-08-01T00:00:00Z"));
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.pathname).toBe("/user/follows/manga/feed");
     expect(url.searchParams.get("publishAtSince")).toBe("2026-01-01T00:00:00Z");
     expect(url.searchParams.get("order[readableAt]")).toBe("desc");
@@ -322,7 +324,7 @@ describe("MangaDex client", () => {
 
     expect(chapter?.id).toBe("chapter-9");
     expect(chapter?.publishedAt).toBe(Date.parse("2026-08-02T00:00:00Z"));
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.pathname).toBe("/manga/manga-3/feed");
     expect(url.searchParams.get("limit")).toBe("1");
     expect(url.searchParams.get("publishAtSince")).toBe("2026-01-01T00:00:00Z");
@@ -356,7 +358,7 @@ describe("MangaDex client", () => {
 
     expect(result.items[0]?.id).toBe("manga-8");
     expect(result.total).toBe(1);
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.pathname).toBe("/user/follows/manga");
     expect(url.searchParams.get("offset")).toBe("0");
   });
@@ -380,7 +382,7 @@ describe("MangaDex client", () => {
       }),
     );
 
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.searchParams.getAll("ids[]")).toEqual(["adult-1"]);
     expect(url.searchParams.getAll("contentRating[]")).toEqual([
       "safe",
@@ -478,7 +480,7 @@ describe("MangaDex client", () => {
 
     expect(page.total).toBe(32);
     expect(page.items[0]?.chapterNumber).toBe(145);
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.pathname).toBe("/manga/manga-9/feed");
     expect(url.searchParams.get("limit")).toBe("500");
     expect(url.searchParams.getAll("contentRating[]")).toEqual([
@@ -518,7 +520,7 @@ describe("MangaDex client", () => {
     const none = await Effect.runPromise(client.readMarkersBulk(["manga-3"]));
     expect(none).toEqual({});
 
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.pathname).toBe("/manga/read");
     expect(url.searchParams.getAll("ids[]")).toEqual(["manga-3"]);
     expect(url.searchParams.get("grouped")).toBe("true");
@@ -541,7 +543,7 @@ describe("MangaDex client", () => {
 
     await Effect.runPromise(client.listManga({ ids: ["adult-1"], limit: 100 }));
 
-    const url = new URL(requests[0]);
+    const url = new URL(requests[0] ?? "");
     expect(url.searchParams.getAll("contentRating[]")).toEqual([
       "safe",
       "suggestive",
