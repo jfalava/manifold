@@ -1,3 +1,5 @@
+/** @effect-diagnostics globalJson:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
 // Typed readers for JSON and JSONL output produced by CLI subprocesses in tests.
 import { existsSync, readFileSync } from "node:fs";
 

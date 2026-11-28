@@ -10,13 +10,16 @@
   "scripts": {
     "bundle": "bun ../scripts/bundle-tracker.ts",
     "bundle:debug": "bun ../scripts/bundle-tracker.ts --debug",
-    "check": "oxlint --fix",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
     "dev": "paperback-cli serve --watch",
+    "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
-    "lint": "oxlint --report-unused-disable-directives-severity=error",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "serve": "paperback-cli serve",
     "test": "vitest run",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
     "@manifold/canonical": "workspace:*",
@@ -30,9 +33,7 @@
     "@paperback/toolchain": "catalog:paperback",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
-    "oxlint-tsgolint": "catalog:build",
     "tsrs": "catalog:build",
-    "typescript": "catalog:build",
     "vitest": "catalog:build"
   }
 }

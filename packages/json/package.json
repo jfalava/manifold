@@ -8,11 +8,14 @@
     "./text": "./src/text.ts"
   },
   "scripts": {
-    "check": "oxlint --fix",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
+    "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
-    "lint": "oxlint --report-unused-disable-directives-severity=error",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "test": "vitest run",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
     "effect": "catalog:effect"
@@ -20,9 +23,7 @@
   "devDependencies": {
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
-    "oxlint-tsgolint": "catalog:build",
     "tsrs": "catalog:build",
-    "typescript": "catalog:build",
     "vitest": "catalog:build"
   }
 }

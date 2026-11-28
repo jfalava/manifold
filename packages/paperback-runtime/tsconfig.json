@@ -3,8 +3,18 @@
   "compilerOptions": {
     "composite": true,
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "."
   },
-  "include": ["src/**/*.ts"],
-  "references": [{ "path": "../json" }, { "path": "../canonical" }, { "path": "../contract" }]
+  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "references": [
+    {
+      "path": "../json"
+    },
+    {
+      "path": "../canonical"
+    },
+    {
+      "path": "../contract"
+    }
+  ]
 }

@@ -1,3 +1,5 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalJson:off */
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { isFiniteNumber, isJsonObject, type JsonObject, type JsonValue } from "@manifold/json";
 

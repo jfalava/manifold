@@ -1,3 +1,5 @@
+/** @effect-diagnostics globalDate:off */
+/** @effect-diagnostics globalJson:off */
 import { describe, expect, it } from "vitest";
 import type { Cookie } from "@paperback/types";
 import type { JsonObject } from "@manifold/json";

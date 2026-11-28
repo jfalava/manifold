@@ -1,3 +1,5 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalJson:off */
 import { vi } from "vitest";
 
 import { isJsonObject, isString, type JsonObject } from "@manifold/json";

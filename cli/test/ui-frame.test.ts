@@ -1,3 +1,7 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalTimers:off */
+/** @effect-diagnostics newPromise:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
 import { spawnSync } from "node:child_process";
 import { Socket } from "node:net";
 

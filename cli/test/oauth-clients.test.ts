@@ -1,3 +1,5 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics processEnv:off */
 import { Option } from "effect";
 import { describe, expect, it } from "vitest";
 

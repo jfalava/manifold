@@ -1,7 +1,9 @@
-import { expect, test } from "bun:test";
-
 import { isString } from "@manifold/json";
 import { Effect } from "effect";
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalTimers:off */
+/** @effect-diagnostics newPromise:off */
+import { expect, test, vi } from "vitest";
 
 import { cachedJson, type CacheDecoder, type ComputedSnapshot } from "../src/lib/server-cache";
 
@@ -40,7 +42,12 @@ test("a caller waiting on an in-flight computation is released when that computa
     }),
   ]);
 
-  // Both callers are past the cache lookup once the owner's loader has started.
+  // The cache lookup first tries to import `cloudflare:workers`, which takes a
+  // variable time under vitest's module runner: wait for the owner's loader to
+  // start, then give the waiter the same margin to reach the in-flight entry.
+  await vi.waitFor(() => {
+    expect(computations).toBe(1);
+  });
   await new Promise((resolve) => {
     setTimeout(resolve, 20);
   });

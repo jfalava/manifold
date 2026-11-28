@@ -1,4 +1,6 @@
-import { expect, test } from "bun:test";
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalJson:off */
+import { expect, test } from "vitest";
 
 import {
   ACCESS_AUDIENCE,

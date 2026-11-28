@@ -1,3 +1,4 @@
+/** @effect-diagnostics schemaSync:off */
 import { describe, expect, it } from "vitest";
 import { Effect, Result, Schema } from "effect";
 import {
@@ -11,7 +12,7 @@ import {
   decodeResponseEffect,
   encodeResponse,
   encodeResponseEffect,
-} from "../src/index.ts";
+} from "../src/index";
 
 const sampleEntry = {
   id: "11111111-1111-1111-1111-111111111111",

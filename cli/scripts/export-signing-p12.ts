@@ -1,3 +1,6 @@
+/** @effect-diagnostics globalConsole:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
+/** @effect-diagnostics processEnv:off */
 /**
  * Export the self-signed codesigning identity from the login keychain as a
  * PKCS#12 bundle for reuse outside this machine (e.g. CI secrets).

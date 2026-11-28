@@ -49,11 +49,14 @@ if (!existsSync(filePath)) {
         realm.objects("SourceRepositoryObject"),
         ({ name, url }) => ({ name, url: redactUrl(url) }),
       );
-      output.sourceManga = Array.from(realm.objects("SourceMangaObject"), ({ sourceId, mangaId, mangaInfo }) => ({
-        sourceId,
-        mangaId,
-        title: mangaInfo?.primaryTitle ?? null,
-      }));
+      output.sourceManga = Array.from(
+        realm.objects("SourceMangaObject"),
+        ({ sourceId, mangaId, mangaInfo }) => ({
+          sourceId,
+          mangaId,
+          title: mangaInfo?.primaryTitle ?? null,
+        }),
+      );
     }
 
     console.log(JSON.stringify(output, null, 2));

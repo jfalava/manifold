@@ -1,33 +1,41 @@
-import { defineConfig } from "oxfmt";
+import { defineConfig, type OxfmtConfig } from "oxfmt";
 
-export default defineConfig({
+// Shared formatting options for the root, docs, and workspace configs.
+export const fmtBase: OxfmtConfig = {
   printWidth: 100,
   tabWidth: 2,
   useTabs: false,
-  endOfLine: "lf" as const,
+  endOfLine: "lf",
   semi: true,
   singleQuote: false,
-  trailingComma: "all" as const,
+  trailingComma: "all",
   insertFinalNewline: true,
-  experimentalSortPackageJson: {
-    sortScripts: true,
-  },
-  sharedSortImportsBase: {
-    order: "asc" as const,
-    newlinesBetween: true,
-    sortSideEffects: false,
-    groups: [
-      ["builtin"],
-      ["external", "type-external"],
-      ["internal", "type-internal"],
-      ["parent", "type-parent"],
-      ["sibling", "type-sibling"],
-      ["index", "type-index"],
-      ["unknown"],
-    ],
-  },
-  attributes: ["class", "className"],
-  functions: ["cn", "cva"],
-  preserveDuplicates: false,
-  preserveWhitespace: false,
+  sortPackageJson: true,
+};
+
+// Workspace packages also sort package.json scripts.
+export const workspaceFmt: OxfmtConfig = {
+  ...fmtBase,
+  sortPackageJson: { sortScripts: true },
+};
+
+// Repo root only formats top-level files; each workspace formats itself with
+// its own oxfmt.config.ts.
+export default defineConfig({
+  ...fmtBase,
+  ignorePatterns: [
+    "admin/**",
+    "api/**",
+    "cli/**",
+    "docs/**",
+    "iac/**",
+    "packages/**",
+    "router/**",
+    "tracker/**",
+    // Vendored from upstream anti-slop; not ours to reformat.
+    "tools/**",
+    "node_modules/**",
+    // machine-memory init owns the managed block in this file.
+    "AGENTS.md",
+  ],
 });

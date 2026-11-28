@@ -1,3 +1,5 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalJson:off */
 import { describe, expect, it, vi } from "vitest";
 
 import {

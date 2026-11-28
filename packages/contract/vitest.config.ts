@@ -1,3 +1,8 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
-export default defineConfig({});
+// `bun run build:types` emits compiled tests under dist/; run only the sources.
+export default defineConfig({
+  test: {
+    exclude: [...configDefaults.exclude, "**/dist/**"],
+  },
+});

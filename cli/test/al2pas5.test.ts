@@ -1,3 +1,7 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalDate:off */
+/** @effect-diagnostics globalJson:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 

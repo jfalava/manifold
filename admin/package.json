@@ -6,14 +6,17 @@
   "scripts": {
     "build": "vp build",
     "cf-typegen": "wrangler types",
-    "check": "vp check --fix",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
     "dev": "vp dev",
-    "format": "vp fmt",
-    "lint": "vp lint --report-unused-disable-directives-severity=error",
+    "fix": "bun run lint:fix && bun run format",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "preview": "vp preview",
     "serve": "vp preview",
-    "test": "bun test tests",
-    "typecheck": "tsrs --noEmit"
+    "test": "vitest run",
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
     "@cloudflare/kumo": "2.19.1",
@@ -40,13 +43,13 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "oxc-transform-react": "0.158.0",
+    "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
-    "oxlint-tsgolint": "catalog:build",
     "tailwindcss": "catalog:styling",
     "tsrs": "catalog:build",
-    "typescript": "catalog:build",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "vite-plus": "1.8.0",
+    "vite": "catalog:build",
+    "vite-plus": "catalog:build",
+    "vitest": "catalog:build",
     "wrangler": "catalog:cloudflare"
   }
 }

@@ -9,9 +9,14 @@ sidebar:
 manifold upgrade
 ```
 
-Self-update for the **compiled** `manifold` binary. Release tags are `cli-vX.Y.Z`
-and must match `cli/package.json` `version`. Assets come from GitHub Releases
-(`manifold-cli-<os>-<arch>.zip` + `.sha256`).
+Self-update for the **compiled** `manifold` binary. Release tags are `vX.Y.Z`
+and must match `cli/package.json` `version`; releases up to 0.6.1 are tagged
+`cli-vX.Y.Z`, and `upgrade` reads both and installs the highest version. Assets
+come from GitHub Releases (`manifold-cli-<os>-<arch>.zip` + `.sha256`).
+
+Versions up to 0.6.1 only look for `cli-v` tags. The first `v` release is
+also published as a `cli-v` release with the same assets, so those versions
+can still upgrade to it.
 
 ## Requirements
 

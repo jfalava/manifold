@@ -1,6 +1,5 @@
-import { expect, test } from "bun:test";
-
 import type { RegistryListEntry } from "@manifold/contract";
+import { expect, test } from "vitest";
 
 import { EMPTY_REGISTRY_FILTERS, matchesRegistryFilters } from "../src/lib/registry-filters";
 

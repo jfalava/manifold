@@ -1,18 +1,13 @@
-import {
-  agentIgnores,
-  antiSlopEffectRules,
-  antiSlopJsPlugins,
-  baseConfig,
-} from "../oxlint.config.ts";
+import { agentIgnores, antiSlopEffectRules, antiSlopJsPlugins, base } from "../oxlint.config.ts";
 
 // Object spread instead of oxlint `extends`: extends-based inheritance drops
 // env/globals/overrides from the parent config.
 export default {
-  ...baseConfig,
+  ...base,
   jsPlugins: antiSlopJsPlugins("..", { effect: true }),
   ignorePatterns: [...agentIgnores, "*.d.ts", "**/*.d.ts", "bundles/**", "dist/**"],
   rules: {
-    ...baseConfig.rules,
+    ...base.rules,
     ...antiSlopEffectRules,
     // Paperback's JSCore console has log/warn/error, but no info method.
     "no-console": ["error", { allow: ["log", "warn", "error"] }],

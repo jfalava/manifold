@@ -1,3 +1,5 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalJson:off */
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { isJsonValue, requestHref, requestInitText, type JsonValue } from "@manifold/json";
@@ -166,8 +168,8 @@ describe("AniList canonical source", () => {
     });
 
     const result = await Effect.runPromise(source.getById("42"));
-    expect(result?.metadata.startDate).toBe("2020");
-    expect(result?.metadata.endDate).toBe("2021-03");
+    expect(result?.metadata?.startDate).toBe("2020");
+    expect(result?.metadata?.endDate).toBe("2021-03");
   });
 
   it("includes upstream diagnostics when AniList rejects a request", async () => {

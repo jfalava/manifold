@@ -1,3 +1,4 @@
+/** @effect-diagnostics asyncFunction:off */
 import { requestInitText, type JsonObject } from "@manifold/json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

@@ -1,3 +1,6 @@
+/** @effect-diagnostics asyncFunction:off */
+/** @effect-diagnostics globalJson:off */
+/** @effect-diagnostics nodeBuiltinImport:off */
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -67,6 +70,7 @@ const makeZip = (fileName: string, contents: string): Uint8Array => {
 describe("upgrade command helpers", () => {
   test("compares stable CLI versions", () => {
     expect(parseCliVersion("cli-v1.2.3")).toEqual([1, 2, 3]);
+    expect(parseCliVersion("v1.2.3")).toEqual([1, 2, 3]);
     expect(isNewerVersion("1.3.0", "1.2.9")).toBe(true);
     expect(isNewerVersion("1.2.3", "1.2.3")).toBe(false);
     expect(isNewerVersion("1.2.2", "1.2.3")).toBe(false);
@@ -133,7 +137,8 @@ describe("upgrade command helpers", () => {
     const fetcher = async () =>
       new Response(
         JSON.stringify([
-          { draft: false, prerelease: false, tag_name: "v99.0.0", assets: [] },
+          { draft: false, prerelease: false, tag_name: "docs-v99.0.0", assets: [] },
+          { draft: false, prerelease: true, tag_name: "v98.0.0", assets: [] },
           {
             draft: false,
             prerelease: false,
@@ -169,6 +174,56 @@ describe("upgrade command helpers", () => {
       assetUrl: `${downloads}/${asset}`,
       checksumUrl: `${downloads}/${asset}.sha256`,
       executableName: "manifold",
+    });
+  });
+
+  const releaseWithAssets = (tag: string, asset: string) => ({
+    draft: false,
+    prerelease: false,
+    tag_name: tag,
+    assets: [
+      {
+        name: asset,
+        browser_download_url: `https://github.com/jfalava/manifold/releases/download/${tag}/${asset}`,
+      },
+      {
+        name: `${asset}.sha256`,
+        browser_download_url: `https://github.com/jfalava/manifold/releases/download/${tag}/${asset}.sha256`,
+      },
+    ],
+  });
+
+  // v<version> replaced cli-v<version>: the version decides, not the prefix.
+  test.each([
+    ["cli-v0.6.1", "v0.7.0"],
+    ["v1.9.0", "cli-v1.10.0"],
+  ])("selects %s before %s by version in either API order", async (older, newer) => {
+    const asset = "manifold-cli-linux-x64.zip";
+
+    for (const tags of [
+      [older, newer],
+      [newer, older],
+    ]) {
+      const fetcher = async () => Response.json(tags.map((tag) => releaseWithAssets(tag, asset)));
+
+      await expect(latestCliRelease(asset, "manifold", fetcher)).resolves.toMatchObject({
+        version: newer.replace(/^(?:cli-)?v/, ""),
+        assetUrl: `https://github.com/jfalava/manifold/releases/download/${newer}/${asset}`,
+      });
+    }
+  });
+
+  // The first v release is mirrored as a cli-v bridge with the same version.
+  test.each([
+    ["bridge first", ["cli-v0.7.0", "v0.7.0"]],
+    ["v release first", ["v0.7.0", "cli-v0.7.0"]],
+  ])("selects the v release over its cli-v bridge (%s)", async (_order, tags) => {
+    const asset = "manifold-cli-linux-x64.zip";
+    const fetcher = async () => Response.json(tags.map((tag) => releaseWithAssets(tag, asset)));
+
+    await expect(latestCliRelease(asset, "manifold", fetcher)).resolves.toMatchObject({
+      version: "0.7.0",
+      assetUrl: `https://github.com/jfalava/manifold/releases/download/v0.7.0/${asset}`,
     });
   });
 
