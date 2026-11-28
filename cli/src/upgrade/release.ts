@@ -62,14 +62,26 @@ const selectReleaseAsset = (
   return checksum ? { asset: archive, checksum } : undefined;
 };
 
-const releaseVersion = (tagName: string): string => tagName.replace(/^cli-/, "").replace(/^v/, "");
+// Releases are tagged v<version>; releases up to 0.6.1 were tagged cli-v<version>.
+// Both are read so the newest version wins whichever prefix it has. The first v release
+// also has a cli-v bridge with the same version and assets; the v release wins that tie.
+const CLI_TAG = /^(?:cli-)?v(\d+\.\d+\.\d+)$/;
 
-const isNewerRelease = (candidate: GitHubRelease, current: GitHubRelease): boolean =>
-  isNewerVersion(releaseVersion(candidate.tag_name), releaseVersion(current.tag_name));
+const releaseVersion = (tagName: string): string => tagName.replace(CLI_TAG, "$1");
+
+const outranks = (candidate: GitHubRelease, current: GitHubRelease): boolean => {
+  if (isNewerVersion(candidate.tag_name, current.tag_name)) {
+    return true;
+  }
+
+  return (
+    !isNewerVersion(current.tag_name, candidate.tag_name) && candidate.tag_name.startsWith("v")
+  );
+};
 
 const newestRelease = (releases: ReadonlyArray<GitHubRelease>): GitHubRelease | undefined =>
   releases.reduce<GitHubRelease | undefined>(
-    (newest, candidate) => (!newest || isNewerRelease(candidate, newest) ? candidate : newest),
+    (newest, candidate) => (!newest || outranks(candidate, newest) ? candidate : newest),
     undefined,
   );
 
@@ -80,7 +92,7 @@ const newestReleaseWithAsset = (
   releases.reduce<SelectedCliRelease | undefined>((newest, candidate) => {
     const assets = selectReleaseAsset(candidate, assetName);
 
-    if (!assets || (newest && !isNewerRelease(candidate, newest.release))) {
+    if (!assets || (newest && !outranks(candidate, newest.release))) {
       return newest;
     }
 
@@ -122,8 +134,7 @@ export const latestCliRelease = async (
   });
 
   const stableReleases = releases.filter(
-    (candidate) =>
-      !candidate.draft && !candidate.prerelease && /^cli-v\d+\.\d+\.\d+$/.test(candidate.tag_name),
+    (candidate) => !candidate.draft && !candidate.prerelease && CLI_TAG.test(candidate.tag_name),
   );
 
   const release = newestRelease(stableReleases);
