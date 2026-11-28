@@ -176,13 +176,6 @@ export const packages = [
     "excerpt": "MIT License\nCopyright (c) 2019-present, Yuxi (Evan) You and Vite contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
-    "name": "@voidzero-dev/vite-plus-core",
-    "version": "8.3.8001",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/voidzero-dev/vite-plus/blob/main/LICENSE",
-    "excerpt": "# Vite-Plus core license\nVite-Plus is released under the MIT license:\nMIT License\nCopyright (c) 2026-present, VoidZero Inc.\nPermission is hereby granted, free of charge, to any person obtaining a copy"
-  },
-  {
     "name": "@xterm/headless",
     "version": "6.0.0",
     "license": "MIT",
@@ -428,11 +421,11 @@ export const packages = [
     "excerpt": "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n1. Definitions."
   },
   {
-    "name": "vite-plus",
-    "version": "1.8.0",
+    "name": "vite",
+    "version": "8.3.8",
     "license": "MIT",
-    "licenseUrl": "https://github.com/voidzero-dev/vite-plus/blob/main/LICENSE",
-    "excerpt": "# Vite-Plus CLI license\nVite-Plus is released under the MIT license:\nMIT License\nCopyright (c) 2026-present, VoidZero Inc.\nPermission is hereby granted, free of charge, to any person obtaining a copy"
+    "licenseUrl": "https://github.com/vitejs/vite/blob/main/packages/vite/LICENSE.md",
+    "excerpt": "# Vite core license\nVite is released under the MIT license:\nMIT License\nCopyright (c) 2019-present, VoidZero Inc. and Vite contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy"
   },
   {
     "name": "vitest",
