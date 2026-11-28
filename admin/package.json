@@ -4,17 +4,17 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "vp build",
+    "build": "vite build",
     "cf-typegen": "wrangler types",
     "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
-    "dev": "vp dev",
+    "dev": "vite dev",
     "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
-    "preview": "vp preview",
-    "serve": "vp preview",
+    "preview": "vite preview",
+    "serve": "vite preview",
     "test": "vitest run",
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
@@ -48,7 +48,6 @@
     "tailwindcss": "catalog:styling",
     "tsrs": "catalog:build",
     "vite": "catalog:build",
-    "vite-plus": "catalog:build",
     "vitest": "catalog:build",
     "wrangler": "catalog:cloudflare"
   }
