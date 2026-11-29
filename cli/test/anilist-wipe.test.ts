@@ -11,6 +11,7 @@ import {
   selectWipeActivities,
 } from "../src/anilist-wipe";
 import type { Activity } from "../src/anilist-wipe";
+import type { FetchFn } from "../src/effect-kit";
 
 const mangaListActivity = (id: number): Activity => ({
   type: "MANGA_LIST",
@@ -131,24 +132,26 @@ describe("anilist wipe deletion envelopes", () => {
   });
 
   const stubFetch = (response: Response): ReturnType<typeof vi.fn> => {
-    const fetcher = vi.fn(async () => response);
+    const fetcher = vi.fn<FetchFn>(async () => response);
     vi.stubGlobal("fetch", fetcher);
 
     return fetcher;
   };
 
   const stubFetchSequence = (responses: Response[]): ReturnType<typeof vi.fn> => {
-    if (responses.length === 0) {
+    const last = responses.at(-1);
+
+    if (last === undefined) {
       throw new Error("stubFetchSequence needs at least one response");
     }
 
-    const fetcher = vi.fn();
+    const fetcher = vi.fn<FetchFn>();
 
     for (const response of responses.slice(0, -1)) {
       fetcher.mockResolvedValueOnce(response);
     }
 
-    fetcher.mockResolvedValue(responses[responses.length - 1]);
+    fetcher.mockResolvedValue(last);
     vi.stubGlobal("fetch", fetcher);
 
     return fetcher;

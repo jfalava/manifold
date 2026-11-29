@@ -294,7 +294,7 @@ describe("AniList operation drain failure handling", () => {
     }, 7);
     const { drainAniListOps } = await harness.loadDrain();
 
-    await expect(drainAniListOps()).rejects.toThrow();
+    await expect(drainAniListOps()).rejects.toThrow("AniList rejected this token");
 
     // No request for op-3, and nothing reported for op-2 or op-3.
     expect(harness.urls.slice(1)).toEqual([anilistUrl, anilistUrl, completeUrl]);

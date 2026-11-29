@@ -24,6 +24,7 @@ const program = Command.runWith(makeRootCommand(CLI_VERSION), {
   Effect.ensuring(Effect.sync(finishProgress)),
   // @effect-diagnostics-next-line strictEffectProvide:off -- CLI entry point.
   Effect.provide(BunServices.layer),
+  // oxlint-disable-next-line unicorn/prefer-top-level-await -- Effect.catch is Effect's combinator, not Promise#catch; runMain owns the fiber.
   Effect.catch((error) =>
     Effect.gen(function* () {
       if (terminalSession()?.cancelled) {

@@ -148,7 +148,7 @@ export const tryCopyToClipboard = async (text: string): Promise<boolean> => {
     }
   };
 
-  let tool = false;
+  let tool: boolean;
 
   if (process.platform === "darwin") {
     tool = await write(["pbcopy"], text);

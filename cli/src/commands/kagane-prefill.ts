@@ -388,7 +388,7 @@ export const kaganePrefillCommand = Command.make("kagane", {
                   | "errors"
                   | "deferred" = "unmatched";
 
-                let note = "";
+                let note: string;
                 let retryable = false;
 
                 try {

@@ -126,7 +126,7 @@ export const fmtDuration = (ms: number): string => {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${String(s % 60).padStart(2, "0")}s`;
 };
 
-export interface RunContext {}
+export type RunContext = object;
 
 /** Keep Listr's execution, skip, nesting and cancellation contracts; replace only its UI. */
 export const createRun = <Ctx extends RunContext>(

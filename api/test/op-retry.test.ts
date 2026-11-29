@@ -89,6 +89,7 @@ describe("manual operation retry scheduling", () => {
       expect(response.status).toBe(200);
       const result = Schema.decodeUnknownSync(RetryResult)(await response.json());
       expect(result.before).toBeNull();
+      // oxlint-disable-next-line vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
       expect(result.after).toEqual(scheduled ? expect.any(Number) : null);
       expect(result.op).toMatchObject({
         opId: "blocked-op",

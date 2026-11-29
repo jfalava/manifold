@@ -768,7 +768,7 @@ export const createMangaDexClient = (options: MangaDexClientOptions = {}): Manga
         const body = yield* requestJson(`/manga/${encodeURIComponent(mangaId)}/read`);
         const chapters = body.data;
 
-        return Array.isArray(chapters)
+        return isJsonArray(chapters)
           ? chapters.flatMap((value) => {
               const id = stringValue(value);
 
@@ -792,7 +792,7 @@ export const createMangaDexClient = (options: MangaDexClientOptions = {}): Manga
           const grouped = asObject(body.data);
 
           for (const [mangaId, chapters] of Object.entries(grouped ?? {})) {
-            result[mangaId] = Array.isArray(chapters)
+            result[mangaId] = isJsonArray(chapters)
               ? chapters.flatMap((value) => {
                   const id = stringValue(value);
 

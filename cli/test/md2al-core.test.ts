@@ -144,7 +144,7 @@ describe("md2al MangaDex lookups", () => {
 
     const outcome = phaseExport(async () => "md-token", tmpDir).then(
       () => "exported",
-      (error: Error) => error.message,
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
     );
 
     await vi.advanceTimersByTimeAsync(60_000);
@@ -171,7 +171,7 @@ describe("md2al match phase with a failing AniList", () => {
       tmpDir,
     ).then(
       () => "matched",
-      (error: Error) => error.message,
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
     );
 
     await vi.advanceTimersByTimeAsync(120_000);

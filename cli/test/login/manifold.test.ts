@@ -12,6 +12,7 @@ import {
   pollManifoldDeviceSession,
   startManifoldDeviceLogin,
 } from "../../src/login/manifold";
+import type { FetchFn } from "../../src/effect-kit";
 import { numberAt, parseJsonObject, stringAt } from "../support/report";
 
 afterEach(() => {
@@ -38,7 +39,7 @@ describe("Manifold CLI device login", () => {
     );
 
   it("starts a device authorization for the CLI client", async () => {
-    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const fetcher = vi.fn<FetchFn>(async (input, init) => {
       expect(requestHref(input)).toBe("https://manifold.example/api/v1/oauth/device_authorization");
       expect(formOf(init).get("client_id")).toBe(MANIFOLD_CLI_OAUTH_CLIENT_ID);
 
@@ -84,7 +85,10 @@ describe("Manifold CLI device login", () => {
 
     const result = pollManifoldDeviceSession(origin, grant).then(
       (session) => ({ ok: true as const, session }),
-      (error: Error) => ({ ok: false as const, error: error.message }),
+      (error: unknown) => ({
+        ok: false as const,
+        error: error instanceof Error ? error.message : String(error),
+      }),
     );
 
     for (let step = 0; step < 40 && index < answers.length; step++) {
@@ -340,7 +344,7 @@ describe("Manifold API session recovery", () => {
       vi.stubEnv("MANIFOLD_TOKEN", "");
       vi.stubEnv("MANIFOLD_API_ORIGIN", source === "environment" ? "https://evil.example/api" : "");
       vi.stubGlobal("Bun", { secrets: { get: async () => JSON.stringify(session(0, 0)) } });
-      const fetcher = vi.fn(async () => Response.json({}));
+      const fetcher = vi.fn<FetchFn>(async () => Response.json({}));
       vi.stubGlobal("fetch", fetcher);
 
       await expect(

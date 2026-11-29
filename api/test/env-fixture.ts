@@ -1,6 +1,9 @@
 /** @effect-diagnostics asyncFunction:off */
 import type { Env, ManifoldSyncStub } from "../src/types";
 
+/** `fetch` without Bun's `preconnect`, for typing `vi.fn` stand-ins stubbed over the global. */
+export type FetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
 const unusedBinding = (name: string) => (): never => {
   throw new Error(`${name} is not used by this test`);
 };

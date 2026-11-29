@@ -11,6 +11,8 @@ import {
   runAl2mal,
 } from "../src/al2mal-core";
 import type { Al2malSearch } from "../src/al2mal-core";
+import type { FetchFn } from "../src/effect-kit";
+import type { MalClient } from "../src/mal";
 import type { AniListEntry } from "../src/anilist";
 
 const entry = (
@@ -59,11 +61,13 @@ describe("malSearchQuery", () => {
   });
 });
 
+type Sleep = (ms: number) => Promise<void>;
+
 describe("createMalTitleSearch", () => {
-  const instant = vi.fn(async () => undefined);
+  const instant = vi.fn<Sleep>(async () => undefined);
 
   it("does not log and returns empty for short q without fetching", async () => {
-    const fetcher = vi.fn();
+    const fetcher = vi.fn<FetchFn>();
     const search = createMalTitleSearch("client", fetcher, instant);
     await expect(search("ab")).resolves.toEqual([]);
     expect(fetcher).not.toHaveBeenCalled();
@@ -73,7 +77,7 @@ describe("createMalTitleSearch", () => {
   it("throws quietly (no console) on HTTP 400 so the bar can count errors", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    const fetcher = vi.fn(
+    const fetcher = vi.fn<FetchFn>(
       async () =>
         new Response(JSON.stringify({ message: "invalid q", error: "bad_request" }), {
           status: 400,
@@ -87,7 +91,7 @@ describe("createMalTitleSearch", () => {
   });
 
   it("parses node + alternative_titles on success", async () => {
-    const fetcher = vi.fn(async () =>
+    const fetcher = vi.fn<FetchFn>(async () =>
       Response.json({
         data: [
           {
@@ -112,8 +116,8 @@ describe("createMalTitleSearch", () => {
   });
 
   it("spaces real searches by 1.5s after the first (same floor as createMalClient)", async () => {
-    const fetcher = vi.fn(async () => Response.json({ data: [] }));
-    const sleep = vi.fn(async () => undefined);
+    const fetcher = vi.fn<FetchFn>(async () => Response.json({ data: [] }));
+    const sleep = vi.fn<Sleep>(async () => undefined);
     const search = createMalTitleSearch("client", fetcher, sleep);
     await search("One Piece");
     await search("Berserk");
@@ -127,11 +131,11 @@ describe("createMalTitleSearch", () => {
 
   it("retries 429 with backoff before giving up", async () => {
     const fetcher = vi
-      .fn()
+      .fn<FetchFn>()
       .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "retry-after": "1" } }))
       .mockResolvedValueOnce(Response.json({ data: [] }));
 
-    const sleep = vi.fn(async () => undefined);
+    const sleep = vi.fn<Sleep>(async () => undefined);
     const search = createMalTitleSearch("client", fetcher, sleep);
     await expect(search("One Piece")).resolves.toEqual([]);
     expect(fetcher).toHaveBeenCalledTimes(2);
@@ -140,7 +144,7 @@ describe("createMalTitleSearch", () => {
 });
 
 describe("matchAniListToMal", () => {
-  const search: Al2malSearch = vi.fn(async () => []);
+  const search = vi.fn<Al2malSearch>(async () => []);
 
   it("prefers AniList idMal without searching", async () => {
     const result = await matchAniListToMal(
@@ -220,7 +224,7 @@ describe("matchAniListToMal", () => {
   });
 
   it("does not call MAL search when no title is usable as q", async () => {
-    const titleSearch = vi.fn(async () => [{ id: 1, title: "X", aliases: [] }]);
+    const titleSearch = vi.fn<Al2malSearch>(async () => [{ id: 1, title: "X", aliases: [] }]);
 
     const result = await matchAniListToMal(
       entry({ mediaId: 5, title: "OK", status: "CURRENT", titles: ["OK", "A"] }),
@@ -230,10 +234,9 @@ describe("matchAniListToMal", () => {
 
     expect(titleSearch).not.toHaveBeenCalled();
     expect(result.kind).toBe("unmatched");
-
-    if (result.kind === "unmatched") {
-      expect(result.value.reason).toContain("3–64 characters");
-    }
+    expect(result.kind === "unmatched" ? result.value.reason : undefined).toContain(
+      "3–64 characters",
+    );
   });
 
   it("treats a thrown title search as unmatched instead of aborting", async () => {
@@ -248,16 +251,15 @@ describe("matchAniListToMal", () => {
     );
 
     expect(result.kind).toBe("unmatched");
-
-    if (result.kind === "unmatched") {
-      expect(result.value.reason).toContain("MAL title search failed");
-    }
+    expect(result.kind === "unmatched" ? result.value.reason : undefined).toContain(
+      "MAL title search failed",
+    );
   });
 });
 
 describe("runAl2mal", () => {
   it("dry-run never writes", async () => {
-    const updateManga = vi.fn();
+    const updateManga = vi.fn<MalClient["updateManga"]>();
 
     const report = await runAl2mal({
       entries: [entry({ mediaId: 1, title: "A", status: "CURRENT", malId: "10", progress: 2 })],
@@ -278,7 +280,7 @@ describe("runAl2mal", () => {
   });
 
   it("apply PATCHes status, reread, and chapter progress", async () => {
-    const updateManga = vi.fn(async () => undefined);
+    const updateManga = vi.fn<MalClient["updateManga"]>(async () => undefined);
 
     const report = await runAl2mal({
       entries: [
@@ -308,7 +310,7 @@ describe("runAl2mal", () => {
   });
 
   it("records per-entry write failures without aborting the rest", async () => {
-    const updateManga = vi.fn(async (id: number) => {
+    const updateManga = vi.fn<MalClient["updateManga"]>(async (id: number) => {
       if (id === 1) {
         throw new Error("HTTP 500");
       }

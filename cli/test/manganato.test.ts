@@ -1486,7 +1486,7 @@ describe("MangaNato identity and complete search", () => {
       clientFor([{ status: 200, challenged: false, data: { items: [], next: null } }]).search(
         "pseudo",
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow("Missing key");
   });
 
   it.each<JsonValue | Error>([
@@ -1527,7 +1527,7 @@ describe("MangaNato identity and complete search", () => {
       clientFor([new Error("Timeout after 30000ms")]).search("pseudo"),
     ).rejects.toBeInstanceOf(ManganatoBlockedError);
     const error = new Error("Invalid browser script");
-    const onBlocked = vi.fn();
+    const onBlocked = vi.fn<(error: ManganatoBlockedError) => Promise<void>>();
     await expect(clientFor([error], 5, { onBlocked }).search("pseudo")).rejects.toBe(error);
     expect(onBlocked).not.toHaveBeenCalled();
   });

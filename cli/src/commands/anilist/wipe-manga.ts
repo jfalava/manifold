@@ -162,7 +162,7 @@ export const wipeAlMangaCommand = Command.make("manga", {
 
       yield* Effect.tryPromise({
         try: async () => {
-          interface DeleteCtx extends RunContext {}
+          type DeleteCtx = RunContext;
 
           const deleteTasks: Parameters<typeof createRun<DeleteCtx>>[0] = [];
           let failed = 0;

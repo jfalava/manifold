@@ -451,6 +451,7 @@ describe("registry kagane", () => {
       expect(searches).toHaveLength(stage === "startup" ? 1 : 2);
 
       if (stage === "request") {
+        // oxlint-disable-next-line vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
         expect(searches[1]).toEqual(searches[0]);
       }
 
@@ -486,6 +487,7 @@ describe("registry kagane", () => {
     expect(result.stdout).not.toContain("SEARCH Nothing");
 
     if (action !== "cancel") {
+      // oxlint-disable-next-line vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
       expect(result.stdout).toContain("BROWSER_CLOSED");
     }
 
@@ -724,6 +726,7 @@ describe("registry kagane", () => {
       expect(result.status, result.stderr).toBe(0);
       const entry = findLine(result.report, (item) => item.entryId === "target");
 
+      // oxlint-disable vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
       if (pool === "mixed") {
         expect(entry).toMatchObject({ outcome: "matched", selectedId: "series/one" });
         expect(result.stdout).toContain('"externalId":"series/one"');
@@ -742,6 +745,7 @@ describe("registry kagane", () => {
         expect(entry.note).toContain("1 exact matches excluded as MangaDex");
         expect(result.stdout).not.toContain("WRITE");
       }
+      // oxlint-enable vitest/no-conditional-expect
 
       expect(objectsAt(entry, "candidates").map((candidate) => candidate.id)).not.toContain(
         "mangadex-series",
@@ -940,6 +944,7 @@ describe("registry kagane", () => {
     const result = run(["--apply"], scenario);
     expect(result.status).toBe(1);
 
+    // oxlint-disable vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
     if (scenario === "owned") {
       expect(result.stdout).toContain("CONFLICT target");
       expect(result.stdout).not.toContain("WRITE");
@@ -950,6 +955,7 @@ describe("registry kagane", () => {
       expect(result.stdout).not.toContain("LINKED target");
       expect(result.stdout).toContain("Provider link conflict");
     }
+    // oxlint-enable vitest/no-conditional-expect
   });
 
   it.each(["malformed", "failure", "challenge"])(
@@ -961,6 +967,7 @@ describe("registry kagane", () => {
       expect(result.stdout).not.toContain("WRITE");
 
       if (scenario === "challenge") {
+        // oxlint-disable-next-line vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
         expect(result.stdout + result.stderr).toContain("--chrome-cdp-url");
       }
     },

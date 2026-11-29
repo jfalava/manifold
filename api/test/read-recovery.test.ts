@@ -173,6 +173,7 @@ describe("queued reads with stale registry IDs", () => {
       expect(await request(input)).toEqual(progress);
       expect(await request({ action: "get", id: input.id })).toBeNull();
 
+      // oxlint-disable vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
       if (provider === "mangadex") {
         const ops = Schema.decodeUnknownSync(Schema.Array(SyncOp))(
           await request({ action: "ops" }),
@@ -189,6 +190,7 @@ describe("queued reads with stale registry IDs", () => {
 
         expect(ops.filter((op) => op.opId === input.read.eventId)).toEqual([]);
       }
+      // oxlint-enable vitest/no-conditional-expect
     },
   );
 

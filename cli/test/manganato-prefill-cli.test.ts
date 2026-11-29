@@ -823,6 +823,7 @@ describe("registry manganato resume", () => {
         candidateIds: ["one", "two"],
       });
 
+      // oxlint-disable vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
       if (mode === "fulltitleknown") {
         expect(
           objectAt(
@@ -833,6 +834,7 @@ describe("registry manganato resume", () => {
       } else {
         expect(result.stdout).not.toContain("SEARCH 1 the_summer_you_were_there");
       }
+      // oxlint-enable vitest/no-conditional-expect
     },
   );
 
@@ -966,6 +968,7 @@ describe("registry manganato resume", () => {
       );
       expect(result.stdout).toContain("SELECTION");
 
+      // oxlint-disable vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
       if (acceptance === "dry-run") {
         expect(result.stdout).not.toContain("WRITE");
       } else {
@@ -973,8 +976,10 @@ describe("registry manganato resume", () => {
         expect(result.stdout).toContain("WRITE");
         expect(result.stdout.indexOf("SELECTION")).toBeLessThan(result.stdout.indexOf("WRITE"));
       }
+      // oxlint-enable vitest/no-conditional-expect
 
       if (acceptance === "resume") {
+        // oxlint-disable-next-line vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
         expect(findLine(result.first, (line) => line.event === "entry").outcome).toBe("ambiguous");
       }
     },
