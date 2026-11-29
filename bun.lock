@@ -7,6 +7,7 @@
       "devDependencies": {
         "@cloudflare/oxlint-config": "catalog:build",
         "@effect/tsgo": "catalog:build",
+        "@jfalava/ts-standard": "catalog:build",
         "@oxlint/plugins": "catalog:build",
         "@types/node": "catalog:types",
         "mime": "4.1.2",
@@ -117,7 +118,7 @@
         "@fontsource/zilla-slab": "catalog:fonts",
         "@iconify-json/ph": "1.2.2",
         "@manifold/json": "workspace:*",
-        "astro": "~7.4.13",
+        "astro": "7.4.13",
         "astro-icon": "1.2.0",
         "astro-og-canvas": "0.13.3",
         "canvaskit-wasm": "0.42.0",
@@ -274,6 +275,7 @@
     "build": {
       "@cloudflare/oxlint-config": "0.2.0",
       "@effect/tsgo": "0.74.1",
+      "@jfalava/ts-standard": "0.2.3",
       "@oxlint/plugins": "1.95.0",
       "oxfmt": "0.80.0",
       "oxlint": "1.95.0",
@@ -707,6 +709,8 @@
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.35.5", "", { "os": "win32", "cpu": "x64" }, "sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg=="],
 
     "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.0", "", {}, "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="],
+
+    "@jfalava/ts-standard": ["@jfalava/ts-standard@0.2.3", "", { "bin": { "ts-standard": "src/cli.ts" } }, "sha512-vyb6y/rfyUT0+tFnHg9u50dHvA0Yxda28qcoBdbLGranL1LfHquPhPuHYHN8OLeDgLFS3TW8ncIV4YeA13+Hag=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
