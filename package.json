@@ -28,6 +28,7 @@
       "build": {
         "@cloudflare/oxlint-config": "0.2.0",
         "@effect/tsgo": "0.74.1",
+        "@jfalava/ts-standard": "0.2.3",
         "@oxlint/plugins": "1.95.0",
         "oxfmt": "0.80.0",
         "oxlint": "1.95.0",
@@ -64,7 +65,7 @@
     "backup": "bun api/scripts/backup.ts",
     "build:catalog": "bun scripts/build-catalog.ts",
     "build:types": "effect-tsgo tsrs -b tsconfig.json",
-    "check": "bun run build:types && bun run --workspaces check && oxfmt --check && bun run lint-directives:check && bun run licenses:check",
+    "check": "bun run build:types && bun run --workspaces check && oxfmt --check && bun run lint-directives:check && bun run licenses:check && bun run standard:check",
     "ci:build": "bun run check",
     "ci:deploy": "ENV=manifold-stable bun run build:catalog && bun run --cwd iac ci:deploy",
     "deploy": "bun run build:catalog && bun run --cwd iac deploy",
@@ -80,12 +81,14 @@
     "manifold": "bun run --cwd cli manifold",
     "plan": "bun run build:catalog && bun run --cwd iac plan",
     "prepare": "effect-tsgo patch --no-typescript --tsrs --oxlint",
+    "standard:check": "ts-standard",
     "test": "bun run --workspaces --if-present test",
     "typecheck": "bun run build:types && bun run --workspaces --if-present typecheck"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "catalog:build",
     "@effect/tsgo": "catalog:build",
+    "@jfalava/ts-standard": "catalog:build",
     "@oxlint/plugins": "catalog:build",
     "@types/node": "catalog:types",
     "mime": "4.1.2",
