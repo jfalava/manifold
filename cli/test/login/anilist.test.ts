@@ -12,6 +12,8 @@ import {
   resolveAniListToken,
   validateAniListSession,
 } from "../../src/login/anilist";
+import type { AniListSecretStore } from "../../src/login/anilist";
+import type { FetchFn } from "../../src/effect-kit";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -31,7 +33,7 @@ describe("AniList authorization", () => {
   });
 
   it("exchanges a code without leaking malformed token payloads", async () => {
-    const fetcher = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+    const fetcher = vi.fn<FetchFn>(async () =>
       Response.json({ access_token: "SECRET_TOKEN", expires_in: "SECRET_VALUE" }),
     );
 
@@ -90,7 +92,7 @@ describe("AniList authorization", () => {
 
 describe("resolveAniListToken", () => {
   const secrets = (value: string | null) => ({
-    get: vi.fn(async () => value),
+    get: vi.fn<AniListSecretStore["get"]>(async () => value),
   });
 
   it("prefers an explicit flag, then MANIFOLD_ANILIST_TOKEN, over the keychain", async () => {

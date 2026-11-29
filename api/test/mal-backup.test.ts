@@ -6,6 +6,7 @@ import type { CanonicalSearchResult, CanonicalSearchSource } from "@manifold/can
 import type { ListStatus, RegistryEntry } from "@manifold/contract";
 import { chooseMalMatch, resolveMalBackup, writeMalBackupStatus } from "../src/mal-backup";
 import type { Env } from "../src/types";
+import type { FetchFn } from "./env-fixture";
 
 const candidate = (
   id: string,
@@ -193,7 +194,7 @@ describe("MAL backup status write", () => {
   ];
 
   it.each(statuses)("projects %s without overwriting other list fields", async (status) => {
-    const fetcher = vi.fn(async () => new Response("{}"));
+    const fetcher = vi.fn<FetchFn>(async () => new Response("{}"));
     vi.stubGlobal("fetch", fetcher);
     await writeMalBackupStatus("7", status, "test-token");
     expect(fetcher).toHaveBeenCalledWith(

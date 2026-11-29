@@ -8,7 +8,10 @@ import { isJsonObject, isString } from "@manifold/json";
 import type { JsonValue } from "@manifold/json";
 import { MANIFOLD_API_TOKEN_KEY, ANILIST_SESSION_KEY } from "@manifold/paperback-runtime";
 
-let ManifoldTrackerSource: typeof import("../src/MANIFOLD/main").ManifoldTrackerSource;
+// Type only: the module itself is imported after the test stubs its globals.
+import type { ManifoldTrackerSource as ManifoldTrackerSourceClass } from "../src/MANIFOLD/main";
+
+let ManifoldTrackerSource: typeof ManifoldTrackerSourceClass;
 
 const entry = {
   id: "a998f88c-1a5d-46a8-81b7-a3ac92021598",
@@ -98,7 +101,7 @@ describe("Paperback canonical fallback", () => {
         requests.push(request);
         const url = new URL(request.url);
         let status = 200;
-        let body: JsonValue = {};
+        let body: JsonValue;
 
         const stored = {
           ...entry,

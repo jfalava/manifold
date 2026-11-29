@@ -73,12 +73,9 @@ describe("decodeResponse", () => {
       Effect.result(decodeResponseEffect(RegistryEntry, { nope: true }, "entry")),
     );
 
-    expect(Result.isFailure(result)).toBe(true);
-
-    if (Result.isFailure(result)) {
-      expect(result.failure).toBeInstanceOf(ResponseDecodeError);
-      expect(result.failure.label).toBe("entry");
-    }
+    const failure = Result.isFailure(result) ? result.failure : undefined;
+    expect(failure).toBeInstanceOf(ResponseDecodeError);
+    expect(failure?.label).toBe("entry");
   });
 });
 
@@ -87,8 +84,11 @@ describe("SetListStateInput", () => {
 
   // AniList stores volumes read as a whole number, so any other value becomes
   // an op that fails on every drain until it is blocked.
-  it.each([1.5, -2])("refuses the volume progress %s", (volumeProgress) => {
-    expect(() => decode({ volumeProgress })).toThrow();
+  it.each([
+    [1.5, "Expected an integer"],
+    [-2, "Expected a value greater than or equal to 0"],
+  ])("refuses the volume progress %s", (volumeProgress, message) => {
+    expect(() => decode({ volumeProgress })).toThrow(message);
   });
 
   it.each([0, 12, null])("accepts the volume progress %s", (volumeProgress) => {

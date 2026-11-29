@@ -142,6 +142,8 @@ const builtinRules: DummyRuleMap = {
   "max-statements": ["error", 200],
   "import/no-duplicates": "error",
   "import/no-mutable-exports": "error",
+  // Vitest's expect takes a failure message as its second argument.
+  "vitest/valid-expect": ["error", { maxArgs: 2 }],
 };
 
 // Rules that may never be disabled: casts, non-null assertions and setState in
@@ -167,35 +169,12 @@ const policyRules: DummyRuleMap = {
   "array-callback-return": "off",
 };
 
-// @cloudflare/oxlint-config rules that fail today, with their finding counts.
-// Off until each is fixed or kept off with a reason (its migrate-oxlint-config skill).
-// Correctness rules that warn until their findings are fixed (counts in the lint output).
-const warnRules: DummyRuleMap = {
-  "vitest/valid-expect": "warn",
-  "vitest/require-mock-type-parameters": "warn",
-  "vitest/no-conditional-expect": "warn",
-  "vitest/require-to-throw-message": "warn",
-};
-
-const pendingRules: DummyRuleMap = {
-  "eslint/no-useless-assignment": "off", // 3
-  "typescript/consistent-type-imports": "off", // 4, `typeof import()` beside dynamic imports and mocks
-  "typescript/no-empty-object-type": "off", // 3, Effect `TaggedError<{}>` and context markers
-  "typescript/no-misused-promises": "off", // 3, docs click handlers
-  "typescript/no-unsafe-argument": "off", // 4
-  "typescript/use-unknown-in-catch-callback-variable": "off", // 6
-  "unicorn/prefer-at": "off", // 4; `.at()` is possibly undefined where code indexes directly
-  "unicorn/prefer-top-level-await": "off", // 1, the CLI entry point's Effect.runPromise chain
-};
-
 const rules: DummyRuleMap = {
   ...preset.rules,
   ...recommended.rules,
   ...builtinRules,
   ...antiSlopRules,
   ...policyRules,
-  ...pendingRules,
-  ...warnRules,
   ...strictRules,
 };
 

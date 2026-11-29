@@ -39,8 +39,10 @@ const installApplication = (
   respond: (request: ScheduledRequest, index: number) => ResponseBody,
 ) => {
   const requests: ScheduledRequest[] = [];
-  const setState = vi.fn();
-  const setSecureState = vi.fn((value: string, key: string) => secureState.set(key, value));
+  const setState = vi.fn<typeof Application.setState>();
+  const setSecureState = vi.fn<(value: string, key: string) => void>((value, key) => {
+    secureState.set(key, value);
+  });
   let index = 0;
   Object.assign(globalThis, {
     Application: {
@@ -82,6 +84,7 @@ describe("Manifold OAuth session runtime", () => {
     ]);
 
     const { requests } = installApplication(secureState, (request): ResponseBody => {
+      // oxlint-disable vitest/no-conditional-expect -- asserts the request inside the fetch double; recording requests to check afterwards is a test rewrite.
       if (request.url === OAUTH_TOKEN_URL) {
         const form = new URLSearchParams(request.body);
         expect(form.get("grant_type")).toBe("refresh_token");
@@ -96,6 +99,7 @@ describe("Manifold OAuth session runtime", () => {
           },
         };
       }
+      // oxlint-enable vitest/no-conditional-expect
 
       return { status: 200, body: entry };
     });

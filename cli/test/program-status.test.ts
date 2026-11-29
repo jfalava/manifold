@@ -119,7 +119,7 @@ describe("OSC 7501 reports", () => {
     await expect(encode({ ...report, message: `${report.message}a` })).rejects.toThrow(
       "2048 UTF-8 bytes",
     );
-    await expect(encode({ ...report, id: `${report.id}a` })).rejects.toThrow();
+    await expect(encode({ ...report, id: `${report.id}a` })).rejects.toThrow("at most 128");
   });
 
   it.each([
@@ -138,6 +138,7 @@ describe("OSC 7501 reports", () => {
     { state: "idle", message: "line\nbreak" },
     { state: "idle", title: "control\u009f" },
   ] satisfies ProgramStatus[])("rejects invalid report %j", async (report) => {
+    // oxlint-disable-next-line vitest/require-to-throw-message -- each row trips a different validator; the case is that the report is refused.
     await expect(encode(report)).rejects.toThrow();
   });
 });
@@ -419,6 +420,7 @@ describe("command program status", () => {
       expect(result.status).toBe(failure === "rows" ? 0 : 1);
 
       if (failure !== "rows") {
+        // oxlint-disable-next-line vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
         expect(result.stderr).toContain(
           failure === "cleanup" ? "cleanup failed" : "original defect",
         );

@@ -152,6 +152,7 @@ describe("loopback callback pages", () => {
     expect(body).not.toContain("<script");
     expect(body.includes("You can close this tab.")).toBe(status === 200);
 
+    // oxlint-disable vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
     if (outcome === "secret-code") {
       expect(codes).toEqual(["secret-code"]);
       expect(failures).toEqual([]);
@@ -164,6 +165,7 @@ describe("loopback callback pages", () => {
       expect(failures).toHaveLength(1);
       expect(failures[0]).toContain(outcome);
     }
+    // oxlint-enable vitest/no-conditional-expect
   });
 
   it("escapes provider text in the title and body", async () => {

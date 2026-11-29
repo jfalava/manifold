@@ -29,6 +29,7 @@ import {
 import type { SqlHost } from "../src/manifold-sync/host";
 import type { Env } from "../src/types";
 import { testEnv } from "./env-fixture";
+import type { FetchFn } from "./env-fixture";
 
 const isBigInt = (value: SQLOutputValue): value is bigint => typeof value === "bigint";
 
@@ -126,9 +127,10 @@ describe("Manifold GitHub OAuth", () => {
       expect(authorizationUrl.searchParams.get("code_challenge_method")).toBe("S256");
       expect(authorizationUrl.searchParams.get("scope")).toBe("read:user");
 
-      const githubFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const githubFetch = vi.fn<FetchFn>(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = requestHref(input);
 
+        // oxlint-disable vitest/no-conditional-expect -- asserts the request inside the fetch double; recording requests to check afterwards is a test rewrite.
         if (url === "https://github.com/login/oauth/access_token") {
           const body =
             init?.body instanceof URLSearchParams
@@ -141,6 +143,7 @@ describe("Manifold GitHub OAuth", () => {
 
           return Response.json({ access_token: "github-access-token" });
         }
+        // oxlint-enable vitest/no-conditional-expect
 
         expect(url).toBe("https://api.github.com/user");
         expect(new Headers(init?.headers).get("authorization")).toBe("Bearer github-access-token");
@@ -343,7 +346,7 @@ describe("Manifold GitHub OAuth", () => {
 });
 
 const stubGithub = (userId: number) => {
-  const githubFetch = vi.fn(async (input: RequestInfo | URL) =>
+  const githubFetch = vi.fn<FetchFn>(async (input: RequestInfo | URL) =>
     requestHref(input).includes("access_token")
       ? Response.json({ access_token: "github-access-token" })
       : Response.json({ id: userId }),

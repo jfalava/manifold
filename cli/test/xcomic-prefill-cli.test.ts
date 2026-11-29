@@ -205,10 +205,12 @@ describe("registry xcomic", () => {
 
       expect(ids).toContain("small");
 
+      // oxlint-disable vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
       if (stage !== "pager") {
         expect(ids).toContain("large");
         expect(failed.stdout).not.toContain("READ detail large");
       }
+      // oxlint-enable vitest/no-conditional-expect
 
       for (const cache of ["removed", "expired"]) {
         const resume = failed.report.flatMap((line) =>

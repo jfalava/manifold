@@ -8,6 +8,7 @@ import { getRegistryCanonical, searchCanonical } from "../src/canonical";
 import { handleCanonical } from "../src/routes/canonical";
 import type { Env } from "../src/types";
 import { testEnv } from "./env-fixture";
+import type { FetchFn } from "./env-fixture";
 
 const environment = (clientId = "not-configured"): Env => {
   const emptyEmbeddings: number[][] = [];
@@ -106,7 +107,7 @@ describe("personal canonical search", () => {
   it.each([400, 404, 422])(
     "does not hide AniList HTTP %s with automatic fallback",
     async (status) => {
-      const fetcher = vi.fn(async () => new Response("Invalid request", { status }));
+      const fetcher = vi.fn<FetchFn>(async () => new Response("Invalid request", { status }));
       vi.stubGlobal("fetch", fetcher);
       const result = await searchCanonical(environment("client"), "example", "auto", 3);
       expect(result.providers).toHaveLength(1);
@@ -118,7 +119,7 @@ describe("personal canonical search", () => {
   it.each([anilistBody, { data: { Page: { media: [] } } }])(
     "does not call MAL on a successful AniList response",
     async (body) => {
-      const fetcher = vi.fn(async () => Response.json(body));
+      const fetcher = vi.fn<FetchFn>(async () => Response.json(body));
       vi.stubGlobal("fetch", fetcher);
       const result = await searchCanonical(environment("client"), "example", "auto", 3);
       expect(result.providers).toHaveLength(1);
@@ -158,6 +159,7 @@ describe("personal canonical search", () => {
       expect(result.providers[0]?.error).toBeDefined();
 
       if (failure === "graphql") {
+        // oxlint-disable-next-line vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
         expect(result.providers[0]?.error?.status).toBe(403);
       }
     },
@@ -185,7 +187,7 @@ describe("personal canonical search", () => {
   });
 
   it("keeps an explicit AniList search strict", async () => {
-    const fetcher = vi.fn(async () => new Response("Blocked", { status: 403 }));
+    const fetcher = vi.fn<FetchFn>(async () => new Response("Blocked", { status: 403 }));
     vi.stubGlobal("fetch", fetcher);
     const result = await searchCanonical(environment("client"), "example", "anilist", 3);
     expect(result.providers).toHaveLength(1);
@@ -236,8 +238,9 @@ describe("registry metadata fallback", () => {
   it("uses the linked MAL id and retains the UUID across outage and recovery", async () => {
     let blocked = true;
 
-    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const fetcher = vi.fn<FetchFn>(async (input: RequestInfo | URL, init?: RequestInit) => {
       if (requestHref(input).includes("anilist.co")) {
+        // oxlint-disable-next-line vitest/no-conditional-expect -- asserts the request inside the fetch double; recording requests to check afterwards is a test rewrite.
         expect(parseJsonText(requestInitText(init) ?? "")).toMatchObject({ variables: { id: 42 } });
 
         return blocked
@@ -270,7 +273,7 @@ describe("registry metadata fallback", () => {
   });
 
   it("reads MAL-only entries without calling AniList", async () => {
-    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+    const fetcher = vi.fn<FetchFn>(async (input: RequestInfo | URL) => {
       expect(requestHref(input)).toContain("/manga/77?");
 
       return Response.json({ id: 77, title: "MAL title" });
@@ -292,7 +295,7 @@ describe("registry metadata fallback", () => {
   it.each([true, false])(
     "returns registry data when providers fail, with MAL link=%s",
     async (hasMal) => {
-      const fetcher = vi.fn(async () => new Response("Unavailable", { status: 503 }));
+      const fetcher = vi.fn<FetchFn>(async () => new Response("Unavailable", { status: 503 }));
       vi.stubGlobal("fetch", fetcher);
 
       const result = await getRegistryCanonical(environment("client"), {

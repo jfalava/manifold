@@ -107,7 +107,7 @@ import { filterAndRankCanonicalResults, filterAndRankRegistryEntries } from "./s
 
 const piggybackDrain = (): void => {
   maybeDrainAniListOps();
-  void flushPendingNukes().catch((error) => {
+  void flushPendingNukes().catch((error: unknown) => {
     console.error(`[MANIFOLD] pending nuke flush failed:${errorMessage(error)}`);
   });
 };

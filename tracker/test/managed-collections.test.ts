@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AniListLibraryItem, PersonalApiClient } from "@manifold/paperback-runtime";
+import type * as PaperbackRuntime from "@manifold/paperback-runtime";
 
 import {
   commitManagedCollectionChanges,
@@ -28,7 +29,7 @@ import {
 } from "./managed-collections-fixtures";
 
 const mocks = vi.hoisted(() => {
-  type Runtime = typeof import("@manifold/paperback-runtime");
+  type Runtime = typeof PaperbackRuntime;
 
   // Holder starts empty; tests install a makeApi() double before use.
   type ApiHolder = { api: PersonalApiClient | undefined };
@@ -48,7 +49,7 @@ const mocks = vi.hoisted(() => {
 // boundaries so tests exercise the real queueing logic.
 // oxlint-disable-next-line anti-slop/no-module-mocking
 vi.mock("@manifold/paperback-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@manifold/paperback-runtime")>();
+  const actual = await importOriginal<typeof PaperbackRuntime>();
 
   return {
     ...actual,

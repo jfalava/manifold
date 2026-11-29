@@ -287,7 +287,7 @@ export const maybeDrainAniListOps = (): void => {
     .then(() => {
       lastDrainAt = Date.now();
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       console.error(`[manifold] op drain error:${errorMessage(error)}`);
     })
     .finally(() => {
