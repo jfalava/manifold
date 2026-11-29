@@ -13,8 +13,8 @@ import {
   parseJsonValue,
   platformFetch,
   runHost,
-  type CliEffectError,
 } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 
 export const ANILIST_REDIRECT_URI = "http://127.0.0.1:8767/callback";
 export const ANILIST_SECRET = { service: "manifold", name: "anilist-session" };

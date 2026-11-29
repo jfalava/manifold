@@ -1,12 +1,6 @@
 import { Effect } from "effect";
-import {
-  cliError,
-  decodeJsonOrThrow,
-  fromPromise,
-  parseJsonValue,
-  runHost,
-  type CliEffectError,
-} from "@/effect-kit";
+import { cliError, decodeJsonOrThrow, fromPromise, parseJsonValue, runHost } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 
 import { MalSession } from "@/mal";
 import { toJsonText } from "@manifold/json/text";

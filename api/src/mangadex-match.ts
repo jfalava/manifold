@@ -1,13 +1,14 @@
 import { hostLogWarn } from "./effect-host";
 import { Effect } from "effect";
-import {
-  type MangaDexMatchInput,
-  type MangaDexMatchCandidate,
-  type MangaDexMatchResult,
-  type MangaDexMatchMethod,
+import type {
+  MangaDexMatchInput,
+  MangaDexMatchCandidate,
+  MangaDexMatchResult,
+  MangaDexMatchMethod,
 } from "@manifold/contract";
 import { errorMessage, isFiniteNumber, isString, manifoldUserAgent } from "@manifold/json";
-import { createMangaDexClient, type MangaDexManga } from "@manifold/mangadex";
+import { createMangaDexClient } from "@manifold/mangadex";
+import type { MangaDexManga } from "@manifold/mangadex";
 import type { VectorizeIndex } from "@cloudflare/workers-types";
 import type { EmbeddingAi, Env, MangaDexVectorIndex } from "./types";
 import { apiError, fromPromise } from "./manifold-sync/from-promise";
@@ -105,8 +106,8 @@ export const normalizeTitle = (value: string): string =>
   value
     .normalize("NFKC")
     .toLocaleLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .replace(/\s+/g, " ")
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .replaceAll(/\s+/g, " ")
     .trim();
 
 const yearFromDate = (value: string | undefined): number | undefined => {

@@ -1,6 +1,7 @@
 import { epochMillisNow } from "./effect-host";
 import { ListStatus, RegistryProvider } from "@manifold/contract";
-import { isFiniteNumber, isJsonObject, type JsonObject } from "@manifold/json";
+import { isFiniteNumber, isJsonObject } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { parseJsonText } from "@manifold/json/text";
 import { Schema } from "effect";
 import type {

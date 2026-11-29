@@ -13,14 +13,8 @@ import {
   requireMangaDexCredentials,
   runMangaDexWrites,
 } from "@/mangadex-session";
-import {
-  abortFrame,
-  closeFrame,
-  createRun,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
+import { abortFrame, closeFrame, createRun, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
 import { MangaDexReadingStatus } from "@manifold/mangadex";
 
 interface UnfollowCtx extends RunContext {

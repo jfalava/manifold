@@ -85,7 +85,9 @@ describe("registry search aliases", () => {
 
         signals.push(init.signal);
 
-        return new Promise<Response>(() => undefined);
+        return new Promise<Response>(() => {
+          // Never settles, so the abort signal ends the request.
+        });
       });
 
       const anilist = loadRegistrySearchTitles(

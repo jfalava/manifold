@@ -2,12 +2,10 @@
 /** @effect-diagnostics globalDate:off */
 /** @effect-diagnostics globalJson:off */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  ContentRating,
-  type SourceManga,
-  type TrackedMangaChapterReadAction,
-} from "@paperback/types";
-import { AniListUnavailableError, type PersonalReadInput } from "@manifold/paperback-runtime";
+import { ContentRating } from "@paperback/types";
+import type { SourceManga, TrackedMangaChapterReadAction } from "@paperback/types";
+import { AniListUnavailableError } from "@manifold/paperback-runtime";
+import type { PersonalReadInput } from "@manifold/paperback-runtime";
 
 import { ProgressPushRefused } from "../src/MANIFOLD/effect-error.js";
 import { processReadActions } from "../src/MANIFOLD/read-queue.js";

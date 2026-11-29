@@ -7,7 +7,8 @@ import { MAX_ERROR_LENGTH, now, SYNC_MAX_ATTEMPTS } from "./constants";
 import { isJsonObject, stringField } from "@manifold/json";
 import { parseJsonText } from "@manifold/json/text";
 import type { CompleteOpsInput, OpState, SyncOp, OpsSummary } from "../domain";
-import { type OpRow, toOp } from "../sync-rows";
+import { toOp } from "../sync-rows";
+import type { OpRow } from "../sync-rows";
 
 export function listPendingSync(host: SyncHost): readonly SyncOp[] {
   return readOps(host, "mangadex", "pending");

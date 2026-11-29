@@ -11,17 +11,10 @@ import {
   ResolveEntryInput,
 } from "@manifold/contract";
 import { isJsonArray } from "@manifold/json";
-import { getCanonical, searchCanonical, type CanonicalProviderFilter } from "../canonical";
-import {
-  attempt,
-  boundedInteger,
-  jsonEncoded,
-  parseJson,
-  routeId,
-  tryPromise,
-  type RouteContext,
-  type RouteEffect,
-} from "../http";
+import { getCanonical, searchCanonical } from "../canonical";
+import type { CanonicalProviderFilter } from "../canonical";
+import { attempt, boundedInteger, jsonEncoded, parseJson, routeId, tryPromise } from "../http";
+import type { RouteContext, RouteEffect } from "../http";
 import { resolveMangaDex } from "../mangadex-match";
 
 const canonicalProvider = (value: string | null): CanonicalProviderFilter | undefined => {

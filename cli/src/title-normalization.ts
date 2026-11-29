@@ -1,7 +1,7 @@
 export const normalizeTitle = (value: string): string =>
   value
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replaceAll(/[^a-z0-9]+/g, " ")
     .trim();
 
 export const uniqueTitles = (titles: readonly string[]): readonly string[] => {

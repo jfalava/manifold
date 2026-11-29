@@ -36,7 +36,7 @@ const makeZip = (fileName: string, contents: string): Uint8Array => {
   const compressed = new Uint8Array(deflateRawSync(uncompressed));
   const local = new Uint8Array(30 + name.length + compressed.length);
   const localView = new DataView(local.buffer);
-  localView.setUint32(0, 0x04034b50, true);
+  localView.setUint32(0, 0x04_03_4b_50, true);
   localView.setUint16(4, 20, true);
   localView.setUint16(8, 8, true);
   localView.setUint32(18, compressed.length, true);
@@ -47,7 +47,7 @@ const makeZip = (fileName: string, contents: string): Uint8Array => {
 
   const central = new Uint8Array(46 + name.length);
   const centralView = new DataView(central.buffer);
-  centralView.setUint32(0, 0x02014b50, true);
+  centralView.setUint32(0, 0x02_01_4b_50, true);
   centralView.setUint16(4, 20, true);
   centralView.setUint16(6, 20, true);
   centralView.setUint16(10, 8, true);
@@ -58,7 +58,7 @@ const makeZip = (fileName: string, contents: string): Uint8Array => {
 
   const end = new Uint8Array(22);
   const endView = new DataView(end.buffer);
-  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint32(0, 0x06_05_4b_50, true);
   endView.setUint16(8, 1, true);
   endView.setUint16(10, 1, true);
   endView.setUint32(12, central.length, true);
@@ -90,8 +90,11 @@ describe("upgrade command helpers", () => {
       "/Users/test/.local/bin/manifold",
     );
     expect(
-      executablePath("B:\\~BUN\\root\\manifold.exe", "C:\\Users\\test\\.local\\bin\\manifold.exe"),
-    ).toBe("C:\\Users\\test\\.local\\bin\\manifold.exe");
+      executablePath(
+        String.raw`B:\~BUN\root\manifold.exe`,
+        String.raw`C:\Users\test\.local\bin\manifold.exe`,
+      ),
+    ).toBe(String.raw`C:\Users\test\.local\bin\manifold.exe`);
   });
 
   test("parses release checksum files", () => {

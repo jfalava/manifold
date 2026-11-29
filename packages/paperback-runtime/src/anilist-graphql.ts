@@ -8,26 +8,18 @@
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalDate:off */
 /** @effect-diagnostics globalDateInEffect:off */
-import { parseAniListDate, type FuzzyDateInput } from "@manifold/canonical/sources";
-import {
-  isFiniteNumber,
-  isJsonArray,
-  isJsonObject,
-  isString,
-  type JsonObject,
-  type JsonValue,
-} from "@manifold/json";
+import { parseAniListDate } from "@manifold/canonical/sources";
+import type { FuzzyDateInput } from "@manifold/canonical/sources";
+import { isFiniteNumber, isJsonArray, isJsonObject, isString } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import type { MalBackupIdentity } from "@manifold/canonical";
 import { Data, Effect, Option, Schema } from "effect";
 import { fromPromise } from "./from-promise.js";
-import { toAniListGraphqlStatus, type AniListFieldChange } from "@manifold/contract";
+import { toAniListGraphqlStatus } from "@manifold/contract";
+import type { AniListFieldChange } from "@manifold/contract";
 import type { AniListReadingStatus } from "./anilist-types.js";
-import {
-  bridgeErrorDetail,
-  errorMessage,
-  PaperbackRuntimeError,
-  paperbackError,
-} from "./errors.js";
+import type { PaperbackRuntimeError } from "./errors.js";
+import { bridgeErrorDetail, errorMessage, paperbackError } from "./errors.js";
 
 const ANILIST_GRAPHQL_ENDPOINT = "https://graphql.anilist.co";
 const JsonBodyString = Schema.fromJsonString(Schema.Unknown);
@@ -164,10 +156,10 @@ export const fromAniListPromise = <A>(action: () => Promise<A>): Effect.Effect<A
 // request starts are spaced MIN_REQUEST_SPACING_MS apart, and any 429 freezes
 // ALL AniList calls for the server-provided retry-after window before the
 // failed call is retried.
-const MIN_REQUEST_SPACING_MS = 3_000;
+const MIN_REQUEST_SPACING_MS = 3000;
 const MAX_THROTTLED_RETRIES = 3;
 const DEFAULT_RETRY_AFTER_SECONDS = 60;
-const COOLDOWN_BUFFER_MS = 1_000;
+const COOLDOWN_BUFFER_MS = 1000;
 const THROTTLE_MESSAGE = /too many requests/i;
 const INVALID_TOKEN_MESSAGE = /^invalid token\.?$/i;
 

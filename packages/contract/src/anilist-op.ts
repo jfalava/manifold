@@ -1,5 +1,6 @@
 /** Parses pending anilist.* outbox ops. Shared by the CLI and Paperback drains. */
-import { isFiniteNumber, isString, type JsonObject, type JsonValue } from "@manifold/json";
+import { isFiniteNumber, isString } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import { Schema } from "effect";
 
 import { ListStatus } from "./literals";

@@ -5,20 +5,17 @@
 // global JSON costs nothing, while @manifold/json/text adds Schema codecs.
 /** @effect-diagnostics globalJson:off */
 
-import {
-  ContentRating,
-  type SourceManga,
-  type TrackedMangaChapterReadAction,
-} from "@paperback/types";
+import { ContentRating } from "@paperback/types";
+import type { SourceManga, TrackedMangaChapterReadAction } from "@paperback/types";
 
-import { isFiniteNumber, isJsonObject, isString, type JsonValue } from "@manifold/json";
+import { isFiniteNumber, isJsonObject, isString } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import {
   errorMessage,
   isAniListServiceFailure,
-  type PersonalReadInput,
-  type PersonalReadingProgress,
   ContentProvider,
 } from "@manifold/paperback-runtime";
+import type { PersonalReadInput, PersonalReadingProgress } from "@manifold/paperback-runtime";
 import { Clock, Effect, Result, Schema } from "effect";
 import { fromPromise, ProgressPushRefused, trackerError } from "./effect-error.js";
 

@@ -68,7 +68,7 @@ export class LiveProgress {
     }
 
     // Each logical status occupies one terminal row.
-    this.lines = lines.map((line) => line.replace(/\r?\n/g, " "));
+    this.lines = lines.map((line) => line.replaceAll(/\r?\n/g, " "));
 
     if (!this.isTTY || this.suspended) {
       return;
@@ -262,7 +262,7 @@ export const createProgress = (title: string, total?: number, options: ProgressO
       update("");
     },
     detail: (label: string) => update(label),
-    log: (message: string) => writeOutput(`${message.replace(/\n+$/g, "")}\n`, live.stream),
+    log: (message: string) => writeOutput(`${message.replaceAll(/\n+$/g, "")}\n`, live.stream),
     track: <A, E, R>(label: string, effect: Effect.Effect<A, E, R>) =>
       Effect.suspend(() => {
         update(label);

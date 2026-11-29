@@ -5,9 +5,11 @@ import { appendEvent, enqueueOp, getProgressSync } from "./sql-helpers";
 import type { SyncHost } from "./host";
 import { now } from "./constants";
 import { hostLogError, newId } from "../effect-host";
-import { errorMessage, type JsonObject } from "@manifold/json";
+import { errorMessage } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import type { ReadingProgress, RecordReadInput } from "../domain";
-import { type ProgressRow, shouldAdvanceProgress } from "../sync-rows";
+import { shouldAdvanceProgress } from "../sync-rows";
+import type { ProgressRow } from "../sync-rows";
 
 const recordReadEffect = (host: SyncHost, entryId: string, input: RecordReadInput) =>
   Effect.gen(function* () {

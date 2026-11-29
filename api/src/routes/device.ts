@@ -7,19 +7,10 @@
  */
 import { Effect } from "effect";
 
-import {
-  formatUserCode,
-  normalizeUserCode,
-  type DeviceApprovalResult,
-  type DeviceGrantStatus,
-} from "../manifold-sync/device-grant";
-import {
-  json,
-  publicSiteOrigin,
-  resolveRedirectBase,
-  tryPromise,
-  type RouteContext,
-} from "../http";
+import { formatUserCode, normalizeUserCode } from "../manifold-sync/device-grant";
+import type { DeviceApprovalResult, DeviceGrantStatus } from "../manifold-sync/device-grant";
+import { json, publicSiteOrigin, resolveRedirectBase, tryPromise } from "../http";
+import type { RouteContext } from "../http";
 
 const BINDING_COOKIE = "manifold_device_binding";
 

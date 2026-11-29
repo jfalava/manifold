@@ -1,7 +1,8 @@
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalDate:off */
 import { Badge, Banner, Button, Dialog, Input, Surface, Table, Text } from "@cloudflare/kumo";
-import { isString, type JsonValue } from "@manifold/json";
+import { isString } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { XIcon } from "@phosphor-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -16,9 +17,8 @@ import {
   loadAuthConnections,
   loginMangaDex,
   startMalOAuth,
-  type AuthConnection,
-  type AuthProvider,
 } from "../lib/registry";
+import type { AuthConnection, AuthProvider } from "../lib/registry";
 import { useRefreshingLoad } from "../lib/use-load";
 
 type CredentialsSearch = {
@@ -134,7 +134,7 @@ function CredentialsPage() {
         <Text>
           Upstream tracker tokens stored on the personal Durable Object. MangaDex uses deployment
           secrets; MAL uses browser OAuth; AniList needs a browser-minted token pasted in (Worker
-          IPs are blocked on AniList's token endpoint).
+          IPs are blocked on AniList&apos;s token endpoint).
         </Text>
       </div>
 

@@ -1,5 +1,6 @@
 /** @effect-diagnostics asyncFunction:off */
-import { DatabaseSync, type SQLInputValue, type SQLOutputValue } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
+import type { SQLInputValue, SQLOutputValue } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { requestHref, requestInitText } from "@manifold/json";
 
@@ -144,7 +145,7 @@ describe("Manifold GitHub OAuth", () => {
         expect(url).toBe("https://api.github.com/user");
         expect(new Headers(init?.headers).get("authorization")).toBe("Bearer github-access-token");
 
-        return Response.json({ id: 12345 });
+        return Response.json({ id: 12_345 });
       });
 
       vi.stubGlobal("fetch", githubFetch);
@@ -205,7 +206,7 @@ describe("Manifold GitHub OAuth", () => {
           return Response.json({ access_token: "github-access-token" });
         }
 
-        return Response.json({ id: 12345 });
+        return Response.json({ id: 12_345 });
       });
       const callback = await completeGithubOAuth(host, providerState, "github-code");
       const code = requiredSearchParam(callback.redirectUri, "code");
@@ -252,7 +253,7 @@ describe("Manifold GitHub OAuth", () => {
     const { host, close } = makeHost();
 
     try {
-      stubGithub(12345);
+      stubGithub(12_345);
 
       const issueCode = async (state: string): Promise<string> => {
         const start = await createManifoldOAuthAuthorization(host, {
@@ -308,7 +309,7 @@ describe("Manifold GitHub OAuth", () => {
       vi.stubGlobal("fetch", async (input: RequestInfo | URL) =>
         requestHref(input).includes("access_token")
           ? Response.json({ access_token: "github-access-token" })
-          : Response.json({ id: 99999 }),
+          : Response.json({ id: 99_999 }),
       );
 
       const callback = await completeGithubOAuth(host, providerState, "github-code");
@@ -402,7 +403,7 @@ describe("Manifold CLI device grant", () => {
         "https://manifold.example/api/v1/oauth/github/callback",
       );
 
-      const githubFetch = stubGithub(12345);
+      const githubFetch = stubGithub(12_345);
 
       // A callback without the binding cookie (another browser) leaves the grant pending.
       expect(await completeDeviceGithub(host, providerState, undefined, "github-code")).toBe(
@@ -500,7 +501,7 @@ describe("Manifold CLI device grant", () => {
         throw new Error("expected a GitHub redirect");
       }
 
-      stubGithub(99999);
+      stubGithub(99_999);
       expect(
         await completeDeviceGithub(
           host,

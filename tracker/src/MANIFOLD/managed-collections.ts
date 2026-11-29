@@ -6,12 +6,8 @@
 /** @effect-diagnostics globalJson:off */
 
 /** @effect-diagnostics globalConsole:off */
-import {
-  ContentRating,
-  type ManagedCollection,
-  type ManagedCollectionChangeset,
-  type SourceManga,
-} from "@paperback/types";
+import { ContentRating } from "@paperback/types";
+import type { ManagedCollection, ManagedCollectionChangeset, SourceManga } from "@paperback/types";
 
 import { isFiniteNumber, isJsonArray, isJsonObject, isString } from "@manifold/json";
 import type { MalBackupIdentity } from "@manifold/canonical";
@@ -26,12 +22,15 @@ import {
   parseAniListReadingStatus,
   saveAniListStatus,
   safeImageUrl,
-  type AniListLibraryItem,
-  type PersonalApiClient,
-  type AniListReadingStatus,
+} from "@manifold/paperback-runtime";
+import type {
+  AniListLibraryItem,
+  PersonalApiClient,
+  AniListReadingStatus,
 } from "@manifold/paperback-runtime";
 import { Clock, Effect, Result } from "effect";
-import { fromPromise, trackerError, type TrackerEffectError } from "./effect-error.js";
+import { fromPromise, trackerError } from "./effect-error.js";
+import type { TrackerEffectError } from "./effect-error.js";
 
 export const MANAGED_COLLECTIONS: ManagedCollection[] = [
   { id: "reading", title: "Reading" },

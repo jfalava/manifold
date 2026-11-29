@@ -38,7 +38,7 @@ const b64url = (json: string): string => {
     out += alphabet[c & 63];
   }
 
-  return out.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return out.replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 };
 
 /** Minimal unsigned JWT with exp + email for decode tests. */

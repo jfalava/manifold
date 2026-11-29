@@ -2,7 +2,8 @@ import { Effect, Result } from "effect";
 
 import { errorMessage } from "@manifold/json";
 import { hostLogError } from "../effect-host";
-import { json, tryPromise, type RouteContext, type RouteEffect } from "../http";
+import { json, tryPromise } from "../http";
+import type { RouteContext, RouteEffect } from "../http";
 import { DEVICE_CODE_GRANT_TYPE, isDeviceGithubState } from "../manifold-sync/device-grant";
 import { clearBindingCookie, deviceApprovalResultPage, readBindingCookie } from "./device";
 

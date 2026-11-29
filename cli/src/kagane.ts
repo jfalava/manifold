@@ -3,11 +3,13 @@
 import { Data, Effect, Schema } from "effect";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { manifoldUserAgent, type JsonObject, type JsonValue } from "@manifold/json";
+import { manifoldUserAgent } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import { cliError, epochMillisNow, platformFetch, runHost, sleepPromise } from "@/effect-kit";
 import type { BrowserView } from "@/browser-view";
-import { chapterCoverage, mostCovered, type ChapterCoverage } from "@/chapter-coverage";
+import { chapterCoverage, mostCovered } from "@/chapter-coverage";
+import type { ChapterCoverage } from "@/chapter-coverage";
 import { registryCatalog, RegistryPageBudgetError } from "@/registry-catalog";
 
 export const KAGANE_ORIGIN = "https://kagane.org";
@@ -87,7 +89,7 @@ export const normalizeKaganeTitle = (title: string): string =>
   title
     .normalize("NFKC")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
 export const hasExactKaganeTitle = (
@@ -279,7 +281,7 @@ export const createKaganeClient = (options: {
         }
 
         const raw = response.retryAfter;
-        const seconds = raw === null ? NaN : Number(raw);
+        const seconds = raw === null ? Number.NaN : Number(raw);
 
         const retryAfter =
           raw === null

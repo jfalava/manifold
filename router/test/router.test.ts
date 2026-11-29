@@ -1,7 +1,8 @@
 /** @effect-diagnostics asyncFunction:off */
 import { expect, test } from "vitest";
 import type { Fetcher } from "@cloudflare/workers-types";
-import router, { type Env } from "../src/index";
+import router from "../src/index";
+import type { Env } from "../src/index";
 
 interface RecordedRequest {
   pathname: string;

@@ -124,7 +124,7 @@ describe("registry manganato program status", () => {
       result.journal.filter((line) => line.event === "entry").map((line) => line.outcome),
     ).toEqual(["matched", "matched", "matched"]);
     expect(result.stdout.match(/WRITE /g) ?? []).toHaveLength(apply ? 3 : 0);
-    expect(result.stdout).not.toContain("\x1b]7501;");
+    expect(result.stdout).not.toContain("\u001b]7501;");
 
     if (apply) {
       expect(result.stdout).toContain('"onConflict":"reject"');
@@ -137,8 +137,10 @@ describe("registry manganato program status", () => {
       const result = run(scenario);
       expect(result.status, result.stderr).toBe(scenario === "unmatched" ? 0 : 1);
       expect(result.reports.at(-1)?.state).toBe(scenario === "unmatched" ? "done" : "error");
-      // oxlint-disable-next-line no-control-regex -- Match the final record, then the title reset.
-      expect(result.stderr).toMatch(/\x1b\]7501;state=(?:done|error):[^\x1b]*\x1b\\\x1b\]2;\x1b\\/);
+      expect(result.stderr).toMatch(
+        // oxlint-disable-next-line no-control-regex -- Match the final record, then the title reset.
+        /\u001b\]7501;state=(?:done|error):[^\u001b]*\u001b\\\u001b\]2;\u001b\\/,
+      );
       expect(result.titles.at(-1)).toBe("");
       expect(result.reports.some((report) => report.state === "blocked")).toBe(false);
       expect(result.reports.at(-1)?.msg).toContain(
@@ -166,10 +168,10 @@ describe("registry manganato program status", () => {
   it.each(["pipe", "off", "dumb"])("does not emit either OSC with terminal mode %s", (terminal) => {
     const result = run("matched", ["--limit", "1"], terminal);
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).not.toContain("\x1b]7501;");
-    expect(result.stdout).not.toContain("\x1b]2;");
-    expect(result.stderr).not.toContain("\x1b]7501;");
-    expect(result.stderr).not.toContain("\x1b]2;");
+    expect(result.stdout).not.toContain("\u001b]7501;");
+    expect(result.stdout).not.toContain("\u001b]2;");
+    expect(result.stderr).not.toContain("\u001b]7501;");
+    expect(result.stderr).not.toContain("\u001b]2;");
     expect(result.journal.find((line) => line.event === "entry")?.outcome).toBe("matched");
   });
 });

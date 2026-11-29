@@ -14,15 +14,8 @@ import { Effect } from "effect";
 import type { AniListEntry } from "@/anilist";
 import type { MalClient, MalMangaUpdate } from "@/mal";
 import { normalizeTitle } from "@/migration";
-import {
-  cliError,
-  epochMillisNow,
-  fromPromise,
-  runHost,
-  sleepPromise,
-  type CliEffectError,
-  type FetchFn,
-} from "@/effect-kit";
+import { cliError, epochMillisNow, fromPromise, runHost, sleepPromise } from "@/effect-kit";
+import type { CliEffectError, FetchFn } from "@/effect-kit";
 
 /** AniList MediaListStatus → MAL list_status fields (status + optional reread). */
 export const ANILIST_TO_MAL = {
@@ -133,7 +126,7 @@ export const malSearchQuery = (query: string): string | undefined => {
 };
 
 /** Same floor as createMalClient (~40 req/min); MAL publishes no hard quota. */
-export const MAL_SEARCH_INTERVAL_MS = 1_500;
+export const MAL_SEARCH_INTERVAL_MS = 1500;
 
 /**
  * Public-client MAL title search (no user OAuth). Talks to MAL directly so a
@@ -185,11 +178,11 @@ export const createMalTitleSearch = (
 
         if ((response.status === 429 || response.status >= 500) && attempt < 3) {
           const retryAfter = response.headers.get("retry-after");
-          const seconds = retryAfter === null ? NaN : Number(retryAfter);
+          const seconds = retryAfter === null ? Number.NaN : Number(retryAfter);
 
           const wait =
             retryAfter === null
-              ? NaN
+              ? Number.NaN
               : Number.isFinite(seconds)
                 ? seconds * 1000
                 : Date.parse(retryAfter) - epochMillisNow();
@@ -216,7 +209,7 @@ export const createMalTitleSearch = (
           const body = (yield* fromPromise(() => response.text().catch(() => "")).pipe(
             Effect.mapError((cause) => cliError(errorMessage(cause))),
           ))
-            .replace(/\s+/g, " ")
+            .replaceAll(/\s+/g, " ")
             .trim()
             .slice(0, 200);
 

@@ -1,12 +1,10 @@
 import { Button, Combobox, cn } from "@cloudflare/kumo";
 import { CheckIcon, MagnifyingGlassIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
-import {
-  EMPTY_REGISTRY_FILTERS,
-  registryFilterLabel,
-  type RegistryFilters,
-} from "../lib/registry-filters";
+import { EMPTY_REGISTRY_FILTERS, registryFilterLabel } from "../lib/registry-filters";
+import type { RegistryFilters } from "../lib/registry-filters";
 
 type FilterKind = "status" | "has" | "missing" | "unlinked";
 

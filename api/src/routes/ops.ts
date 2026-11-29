@@ -9,15 +9,8 @@ import {
   SyncOp,
   UpdatedCountResponse,
 } from "@manifold/contract";
-import {
-  jsonEncoded,
-  boundedInteger,
-  parseJson,
-  routeId,
-  tryPromise,
-  type RouteContext,
-  type RouteEffect,
-} from "../http";
+import { jsonEncoded, boundedInteger, parseJson, routeId, tryPromise } from "../http";
+import type { RouteContext, RouteEffect } from "../http";
 
 export const handleOps = (ctx: RouteContext): RouteEffect =>
   Effect.gen(function* () {

@@ -1,6 +1,11 @@
 import type { DummyRuleMap, OxlintConfig } from "oxlint";
 
-import { agentIgnores, antiSlopEffectRules, antiSlopJsPlugins, base } from "../oxlint.config.ts";
+import {
+  agentIgnores,
+  antiSlopEffectJsPlugin,
+  antiSlopEffectRules,
+  base,
+} from "../oxlint.config.ts";
 
 // Rules where the admin panel is stricter than, or differs from, the shared base.
 const adminRules: DummyRuleMap = {
@@ -34,7 +39,7 @@ const adminRules: DummyRuleMap = {
 const config: OxlintConfig = {
   ...base,
   plugins: ["eslint", "react", "typescript", "jsx-a11y", "unicorn", "oxc", "import", "promise"],
-  jsPlugins: antiSlopJsPlugins("..", { effect: true }),
+  jsPlugins: [...(base.jsPlugins ?? []), antiSlopEffectJsPlugin],
   categories: {
     correctness: "error",
     suspicious: "warn",
@@ -56,6 +61,14 @@ const config: OxlintConfig = {
     ...antiSlopEffectRules,
     ...adminRules,
   },
+  overrides: [
+    ...(base.overrides ?? []),
+    {
+      // Correctness is an error here, including in tests.
+      files: ["**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts}"],
+      rules: { "typescript/unbound-method": "error" },
+    },
+  ],
 };
 
 export default config;

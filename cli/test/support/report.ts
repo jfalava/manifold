@@ -3,15 +3,8 @@
 // Typed readers for JSON and JSONL output produced by CLI subprocesses in tests.
 import { existsSync, readFileSync } from "node:fs";
 
-import {
-  isFiniteNumber,
-  isJsonArray,
-  isJsonObject,
-  isJsonValue,
-  isString,
-  type JsonObject,
-  type JsonValue,
-} from "@manifold/json";
+import { isFiniteNumber, isJsonArray, isJsonObject, isJsonValue, isString } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 
 export const parseJson = (text: string): JsonValue => {
   const value: unknown = JSON.parse(text);

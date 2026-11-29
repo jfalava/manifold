@@ -1,4 +1,4 @@
-import path from "path";
+import path from "node:path";
 
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";

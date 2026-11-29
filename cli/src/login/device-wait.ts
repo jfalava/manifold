@@ -13,7 +13,8 @@ import pc from "picocolors";
 
 import { cliError } from "@/effect-kit";
 import { canOpenBrowser, openInBrowser, tryCopyToClipboard } from "@/login/oauth-loopback";
-import { createWaitView, type WaitKey } from "@/login/oauth-wait-view";
+import { createWaitView } from "@/login/oauth-wait-view";
+import type { WaitKey } from "@/login/oauth-wait-view";
 import { terminalSession } from "@/terminal-alert";
 import { frameDetail, frameUrl } from "@/ui";
 

@@ -5,14 +5,8 @@ import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { Schema } from "effect";
 import { ReadingProgress, RegistryEntry, SyncOp } from "@manifold/contract";
-import {
-  arrayField,
-  isFiniteNumber,
-  isJsonObject,
-  isJsonValue,
-  type JsonObject,
-  type JsonValue,
-} from "@manifold/json";
+import { arrayField, isFiniteNumber, isJsonObject, isJsonValue } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 
 const requiredArrayField = (record: JsonObject, key: string): readonly JsonValue[] => {

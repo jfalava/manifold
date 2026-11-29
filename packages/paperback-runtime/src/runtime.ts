@@ -1,13 +1,7 @@
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalDate:off */
-import {
-  isJsonObject,
-  isJsonValue,
-  isString,
-  numberField,
-  stringField,
-  type JsonValue,
-} from "@manifold/json";
+import { isJsonObject, isJsonValue, isString, numberField, stringField } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { Effect, Schema } from "effect";
 import { fromPromise } from "./from-promise.js";
 import {
@@ -20,10 +14,10 @@ import {
   MANIFOLD_API_TOKEN_KEY,
   MANIFOLD_OAUTH_CLIENT_ID,
   MANIFOLD_OAUTH_TOKEN_ENDPOINT,
-  type PersonalApiClient,
-  type PersonalApiRequest,
 } from "./api.js";
-import { bridgeErrorDetail, PaperbackRuntimeError, paperbackError } from "./errors.js";
+import type { PersonalApiClient, PersonalApiRequest } from "./api.js";
+import type { PaperbackRuntimeError } from "./errors.js";
+import { bridgeErrorDetail, paperbackError } from "./errors.js";
 
 export { MANIFOLD_API_TOKEN_KEY } from "./api.js";
 

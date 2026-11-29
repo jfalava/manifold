@@ -1,6 +1,7 @@
 import { platformFetch } from "./effect-host";
 import { Effect, Schema } from "effect";
-import { MalBackupIdentity, type ListStatus, type RegistryEntry } from "@manifold/contract";
+import { MalBackupIdentity } from "@manifold/contract";
+import type { ListStatus, RegistryEntry } from "@manifold/contract";
 import type { CanonicalSearchResult, CanonicalSearchSource } from "@manifold/canonical";
 import { createMyAnimeListSource } from "@manifold/canonical/sources";
 import { manifoldUserAgent } from "@manifold/json";

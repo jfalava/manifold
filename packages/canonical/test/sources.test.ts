@@ -2,8 +2,10 @@
 /** @effect-diagnostics globalJson:off */
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
-import { isJsonValue, requestHref, requestInitText, type JsonValue } from "@manifold/json";
-import { CanonicalSourceError, type CanonicalSearchSource } from "../src/index";
+import { isJsonValue, requestHref, requestInitText } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
+import { CanonicalSourceError } from "../src/index";
+import type { CanonicalSearchSource } from "../src/index";
 import { createAniListSource, createMyAnimeListSource, parseAniListDate } from "../src/sources";
 
 const jsonResponse = (body: JsonValue, status = 200): Response =>

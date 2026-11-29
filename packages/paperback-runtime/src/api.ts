@@ -7,14 +7,20 @@ import type {
   CanonicalListStateChange,
   CanonicalSearchResult,
 } from "@manifold/canonical";
+import type {
+  CompleteOpsInput,
+  RecordReadInput,
+  CanonicalIdentity as CanonicalIdentityBody,
+  IngestCandidateInput,
+  RegistryListEntry,
+  RegistryProvider,
+  SetProviderLinkInput,
+} from "@manifold/contract";
 import {
   CanonicalIdentity,
-  type CanonicalIdentity as CanonicalIdentityBody,
   CanonicalSearchResponse,
-  CompleteOpsInput,
   decodeResponse,
   EntryByProviderResponse,
-  type IngestCandidateInput,
   ListState,
   ListStateResponse,
   MangaDexFeedPage,
@@ -24,27 +30,17 @@ import {
   OpsListResponse,
   ProgressResponse,
   ReadingProgress,
-  RecordReadInput,
   RegistryEntriesResponse,
   RegistryEntry,
   RegistryListResponse,
-  type RegistryListEntry,
-  type RegistryProvider,
-  type SetProviderLinkInput,
   UpdatedCountResponse,
 } from "@manifold/contract";
-import {
-  arrayField,
-  isJsonObject,
-  isString,
-  objectField,
-  stringField,
-  type JsonObject,
-  type JsonValue,
-} from "@manifold/json";
-import { Data, Effect, Schema } from "effect";
+import { arrayField, isJsonObject, isString, objectField, stringField } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
+import type { Schema } from "effect";
+import { Data, Effect } from "effect";
 import { fromPromise } from "./from-promise.js";
-import { PaperbackRuntimeError } from "./errors.js";
+import type { PaperbackRuntimeError } from "./errors.js";
 
 export const MANIFOLD_API_ORIGIN = "https://manifold.jfa.dev/api";
 export const MANIFOLD_API_TOKEN_KEY = "manifold.api-token";

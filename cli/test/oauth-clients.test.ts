@@ -7,8 +7,8 @@ import {
   loadStoredOAuthClient,
   resolveOAuthClient,
   saveStoredOAuthClient,
-  type OAuthClientSecretStore,
 } from "../src/login/oauth-clients";
+import type { OAuthClientSecretStore } from "../src/login/oauth-clients";
 
 const memoryStore = (): OAuthClientSecretStore & {
   readonly data: Map<string, string>;

@@ -5,7 +5,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
-import { isJsonObject, isString, type JsonValue } from "@manifold/json";
+import { isJsonObject, isString } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 
 const repositoryRoot = resolve(import.meta.dirname, "../..");
 

@@ -1,4 +1,5 @@
-import { ContentRating, type SearchResultItem } from "@paperback/types";
+import { ContentRating } from "@paperback/types";
+import type { SearchResultItem } from "@paperback/types";
 import type { CanonicalSearchResult } from "@manifold/canonical";
 import { safeImageUrl } from "./image-url.js";
 

@@ -12,13 +12,14 @@ import {
   createMangaDexClient,
   MANGADEX_CONTENT_RATINGS,
   MangaDexSourceError,
-  type MangaDexClient,
-  type MangaDexPersonalClientCredentials,
 } from "@manifold/mangadex";
+import type { MangaDexClient, MangaDexPersonalClientCredentials } from "@manifold/mangadex";
 
-import { cliError, envString, runHost, sleepPromise, type CliEffectError } from "@/effect-kit";
+import { cliError, envString, runHost, sleepPromise } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 import { createMangaDexTokenManager } from "@/mangadex-token";
-import { frameDetail, type PhaseReporter } from "@/ui";
+import { frameDetail } from "@/ui";
+import type { PhaseReporter } from "@/ui";
 
 const TOKEN_CACHE_PATH = ".tmp/mangadex-token.json";
 const TITLE_BATCH_SIZE = 100;

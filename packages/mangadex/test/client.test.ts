@@ -2,7 +2,8 @@
 /** @effect-diagnostics globalJson:off */
 import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
-import { requestHref, requestInitText, type JsonValue } from "@manifold/json";
+import { requestHref, requestInitText } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { createMangaDexClient, MangaDexSourceError } from "../src/index";
 
 const jsonResponse = (body: JsonValue, status = 200): Response =>

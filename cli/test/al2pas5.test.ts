@@ -15,8 +15,8 @@ import {
   pas5EntryFromAniList,
   pas5EntryFromRegistry,
   sourceFreeEntities as sourceFreeEntitiesSource,
-  type Pas5Entry,
 } from "../src/commands/pas5";
+import type { Pas5Entry } from "../src/commands/pas5";
 import type { RegistryRow } from "../src/commands/toolbox";
 import {
   buildPas5Zip,
@@ -1000,7 +1000,7 @@ describe("readZipText", () => {
 
   it("names the entry whose local header offset is outside the file", () => {
     const buf = archive();
-    buf.writeUInt32LE(0xffff_fff0, centralStart(buf) + 42);
+    buf.writeUInt32LE(0xff_ff_ff_f0, centralStart(buf) + 42);
 
     expect(() => readZipText(buf)).toThrow("Corrupt zip archive: the header of a.json");
   });

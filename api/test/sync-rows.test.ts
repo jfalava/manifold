@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { encodeResponse, RegistryEntry } from "@manifold/contract";
-import {
-  shouldAdvanceProgress,
-  toRegistryEntry,
-  type EntryRow,
-  type StoredProviderRow,
-} from "../src/sync-rows.js";
+import { shouldAdvanceProgress, toRegistryEntry } from "../src/sync-rows.js";
+import type { EntryRow, StoredProviderRow } from "../src/sync-rows.js";
 
 const baseRow = (
   overrides: Partial<StoredProviderRow<EntryRow>> = {},

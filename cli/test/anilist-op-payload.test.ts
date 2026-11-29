@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { JsonObject } from "@manifold/json";
 
-import {
-  parsePendingAniListOp,
-  toAniListGraphqlStatus,
-  type PendingAniListOp,
-} from "@manifold/contract";
+import { parsePendingAniListOp, toAniListGraphqlStatus } from "@manifold/contract";
+import type { PendingAniListOp } from "@manifold/contract";
 
 const pendingOp = (opId: string, kind: string, payload: JsonObject): PendingAniListOp => ({
   opId,

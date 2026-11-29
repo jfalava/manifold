@@ -6,17 +6,18 @@ import {
   numberField,
   stringField,
 } from "@manifold/json";
-import {
-  createMangaDexClient,
-  type MangaDexChapter,
-  type MangaDexClient,
-  type MangaDexReadingStatus,
+import type {
   MangaDexSourceError,
+  MangaDexChapter,
+  MangaDexClient,
+  MangaDexReadingStatus,
 } from "@manifold/mangadex";
+import { createMangaDexClient } from "@manifold/mangadex";
 
 import type { AniListEntry } from "./anilist";
 import type { MangaDexTokenManager } from "./mangadex-token";
-import { fromPromise, runHost, sleep, type CliEffectError } from "@/effect-kit";
+import { fromPromise, runHost, sleep } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 
 /** MangaDex global API limit is ~5 req/s; 250ms spacing stays under it. */
 const MD_REQUEST_INTERVAL_MS = 250;
@@ -79,8 +80,8 @@ export const normalizeTitle = (value: string): string =>
   value
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
+    .replaceAll(/[\u0300-\u036f]/g, "")
+    .replaceAll(/[^a-z0-9]+/g, " ")
     .trim();
 
 interface MangaDexAuthErrorPayload {

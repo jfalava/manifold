@@ -10,9 +10,8 @@ import {
   runHost,
   sleep,
   sleepPromise,
-  type CliEffectError,
-  type FetchFn,
 } from "@/effect-kit";
+import type { CliEffectError, FetchFn } from "@/effect-kit";
 
 const API = "https://api.myanimelist.net/v2";
 const TOKEN_URL = "https://myanimelist.net/v1/oauth2/token";
@@ -241,11 +240,11 @@ export const createMalClient = (options: {
 
         if ((response.status === 429 || response.status >= 500) && attempt < 3) {
           const retryAfter = response.headers.get("retry-after");
-          const seconds = retryAfter === null ? NaN : Number(retryAfter);
+          const seconds = retryAfter === null ? Number.NaN : Number(retryAfter);
 
           const wait =
             retryAfter === null
-              ? NaN
+              ? Number.NaN
               : Number.isFinite(seconds)
                 ? seconds * 1000
                 : Date.parse(retryAfter) - epochMillisNow();

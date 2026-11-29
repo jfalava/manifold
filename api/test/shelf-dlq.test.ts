@@ -304,13 +304,13 @@ describe("MangaDex shelf DLQ", () => {
     const before = Date.now();
     expect(await attemptsAfterDrain()).toBe(1);
     expect((await readRows(nonce))[0]?.last_error).toContain("mangadex");
-    expect(await scheduledAlarm(nonce)).toBeGreaterThanOrEqual(before + 5_000);
+    expect(await scheduledAlarm(nonce)).toBeGreaterThanOrEqual(before + 5000);
 
     // Not due yet: a drain right away does not try it again.
     expect(await attemptsAfterDrain()).toBe(1);
 
     // 5 s after the first failure it is due; the second failure waits 20 s.
-    await age(5_000);
+    await age(5000);
     expect(await attemptsAfterDrain()).toBe(2);
     await age(15_000);
     expect(await attemptsAfterDrain()).toBe(2);

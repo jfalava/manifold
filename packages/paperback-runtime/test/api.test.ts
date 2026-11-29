@@ -1,7 +1,8 @@
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalJson:off */
 import { describe, expect, it } from "vitest";
-import { createPersonalApiClient, PersonalApiError, type PersonalApiResponse } from "../src/api";
+import { createPersonalApiClient, PersonalApiError } from "../src/api";
+import type { PersonalApiResponse } from "../src/api";
 
 describe("Paperback personal API client", () => {
   it("adds the secure bearer token and normalizes canonical search", async () => {

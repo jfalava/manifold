@@ -7,14 +7,14 @@ import { now } from "./constants";
 import { fromPromise } from "./from-promise";
 import { readSecret } from "../read-secret";
 import type { RegistryBackupMetadata } from "../domain";
-import {
-  type EntryRow,
-  type ListEventRow,
-  type ListStateRow,
-  type OAuthTokenRow,
-  type OpRow,
-  type ProgressRow,
-  type ProviderRow,
+import type {
+  EntryRow,
+  ListEventRow,
+  ListStateRow,
+  OAuthTokenRow,
+  OpRow,
+  ProgressRow,
+  ProviderRow,
 } from "../sync-rows";
 import {
   backupKey,
@@ -26,8 +26,8 @@ import {
   readBackupBody,
   sha256,
   toBackupRows,
-  type RegistryBackup,
 } from "../registry-backup";
+import type { RegistryBackup } from "../registry-backup";
 
 const JsonString = Schema.fromJsonString(Schema.Unknown);
 

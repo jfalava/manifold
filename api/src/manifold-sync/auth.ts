@@ -7,17 +7,16 @@ import {
 } from "@manifold/mangadex";
 import type { AuthConnection, AuthProvider, OAuthProvider } from "../domain";
 import { hostLogError, platformFetch } from "../effect-host";
+import type { OAuthTokenResponse, OAuthStart } from "../oauth";
 import {
   createAuthorizationUrl,
   createPkceChallenge,
   createRandomValue,
   getOAuthClientConfig,
-  OAuthTokenResponse,
   OAuthTokenResponse as OAuthTokenResponseSchema,
-  type OAuthStart,
 } from "../oauth";
 import { readSecret } from "../read-secret";
-import { type OAuthSessionRow, type OAuthTokenRow } from "../sync-rows";
+import type { OAuthSessionRow, OAuthTokenRow } from "../sync-rows";
 import { decryptToken, encryptToken } from "../token-crypto";
 import { now } from "./constants";
 import { apiError, fromPromise } from "./from-promise";

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isString, type JsonObject } from "@manifold/json";
+import { isString } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 
 import { groupOutboxForDrain } from "../src/outbox-drain";

@@ -1,21 +1,14 @@
-import {
-  useTable,
-  type ColumnDef,
-  type OnChangeFn,
-  type RowData,
-  type SortingState,
-} from "@tanstack/react-table";
+import { useTable } from "@tanstack/react-table";
+import type { ColumnDef, OnChangeFn, RowData, SortingState } from "@tanstack/react-table";
 import { useCallback, useMemo } from "react";
 
 import type { TablePaginationSearch } from "../../lib/table-view-state";
 
-import { adminTableFeatures, type AdminTableFeatures } from "./features";
+import { adminTableFeatures } from "./features";
+import type { AdminTableFeatures } from "./features";
 import { TablePagination } from "./table-pagination";
-import {
-  useClientPagination,
-  type ClientPagination,
-  type ClientPaginationControls,
-} from "./use-client-pagination";
+import { useClientPagination } from "./use-client-pagination";
+import type { ClientPagination, ClientPaginationControls } from "./use-client-pagination";
 
 const DEFAULT_PAGE_SIZE = 25;
 

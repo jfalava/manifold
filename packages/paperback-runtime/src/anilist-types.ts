@@ -2,7 +2,8 @@
 /* Copyright © 2026 Jorge Fernando Álava. */
 /* Modified by Manifold on 2026-09-05. See ATTRIBUTIONS.md. */
 
-import { parseListStatus, type ListStatus } from "@manifold/contract";
+import { parseListStatus } from "@manifold/contract";
+import type { ListStatus } from "@manifold/contract";
 
 export type AniListReadingStatus = ListStatus;
 

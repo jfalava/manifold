@@ -2,7 +2,8 @@
 import { closeSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { errorMessage, isJsonObject, isString, type JsonObject } from "@manifold/json";
+import { errorMessage, isJsonObject, isString } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import type { RegistryRow } from "@/commands/toolbox";
 import { cliError, epochMillisNow, jsonBodyString, newId, parseJsonValue } from "@/effect-kit";

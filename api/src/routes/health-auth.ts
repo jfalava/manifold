@@ -19,9 +19,8 @@ import {
   publicSiteOrigin,
   resolveRedirectBase,
   tryPromise,
-  type RouteContext,
-  type RouteEffect,
 } from "../http";
+import type { RouteContext, RouteEffect } from "../http";
 import { createRandomValue } from "../oauth";
 
 // Served with a nonce-only Content-Security-Policy: a nonce covers the style

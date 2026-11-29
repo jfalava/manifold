@@ -3,19 +3,13 @@ import { Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
 import type { ListrTask } from "listr2";
 import { createAniListSource } from "@manifold/canonical/sources";
-import { RegistryEntry, RegistryListResponse, type RegistryListEntry } from "@manifold/contract";
+import { RegistryEntry, RegistryListResponse } from "@manifold/contract";
+import type { RegistryListEntry } from "@manifold/contract";
 import { errorMessage, manifoldUserAgent } from "@manifold/json";
 import { apiCall, apiConfig } from "@/commands/toolbox";
 import { openRegistryReport } from "@/registry-report";
-import {
-  abortFrame,
-  closeFrame,
-  createRun,
-  frameDetail,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
+import { abortFrame, closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
 import {
   cliError,
   platformFetch,
@@ -25,7 +19,7 @@ import {
 } from "@/effect-kit";
 
 /** AniList is currently degraded to 30 requests/minute; keep a safety margin. */
-const ANILIST_LOOKUP_INTERVAL_MS = 2_500;
+const ANILIST_LOOKUP_INTERVAL_MS = 2500;
 
 // MAL discovery remains exclusively AniList's explicit idMal mapping.
 const MAL_SEARCH_POLICY = "anilist-idmal-v1";
@@ -150,7 +144,7 @@ export const malPrefillCommand = Command.make("mal", {
                 Math.min(48, cols - baseTitle.length - 16 - suffix.length),
               );
 
-              const clean = rowTitle.replace(/\s+/g, " ").trim();
+              const clean = rowTitle.replaceAll(/\s+/g, " ").trim();
               const short = clean.length > budget ? `${clean.slice(0, budget - 1)}…` : clean;
 
               return suffix ? `${short}${suffix}` : short;

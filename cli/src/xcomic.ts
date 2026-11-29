@@ -1,10 +1,13 @@
 /** @effect-diagnostics asyncFunction:off */
 import { Data, Schema } from "effect";
-import { manifoldUserAgent, type JsonObject } from "@manifold/json";
+import { manifoldUserAgent } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import { cliError, platformFetch, runHost, sleepPromise } from "@/effect-kit";
-import { chapterCoverage, mostCovered, type ChapterCoverage } from "@/chapter-coverage";
-import { hasExactKaganeTitle, identityFromUrl, type ProviderIdentity } from "@/kagane";
+import { chapterCoverage, mostCovered } from "@/chapter-coverage";
+import type { ChapterCoverage } from "@/chapter-coverage";
+import { hasExactKaganeTitle, identityFromUrl } from "@/kagane";
+import type { ProviderIdentity } from "@/kagane";
 import { searchTitlesFor } from "@/registry-titles";
 import { registryCatalog, RegistryPageBudgetError } from "@/registry-catalog";
 

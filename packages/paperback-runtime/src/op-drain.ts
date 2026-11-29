@@ -4,15 +4,16 @@ import { isFiniteNumber, isString } from "@manifold/json";
 import { Effect } from "effect";
 import { fromPromise } from "./from-promise.js";
 import { ANILIST_SESSION_KEY, ANILIST_VIEWER_ID_KEY } from "./anilist-types.js";
-import { errorMessage, PaperbackRuntimeError, paperbackError } from "./errors.js";
+import type { PaperbackRuntimeError } from "./errors.js";
+import { errorMessage, paperbackError } from "./errors.js";
 import {
   AniListUnavailableError,
   decodeAniListViewer,
   fromAniListPromise,
   isAniListServiceFailure,
   viewerQuery,
-  type AniListServiceFailure,
 } from "./anilist-graphql.js";
+import type { AniListServiceFailure } from "./anilist-graphql.js";
 import {
   aniListRequest,
   deleteAniListEntry,

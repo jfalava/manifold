@@ -5,10 +5,11 @@ import {
   isString,
   objectField,
   stringField,
-  type JsonObject,
 } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { Effect } from "effect";
-import { cliError, type CliEffectError, runHost } from "@/effect-kit";
+import { cliError, runHost } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 import { aniListGraphqlEffect } from "@/anilist-request";
 
 export interface AniListEntry {

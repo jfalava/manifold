@@ -7,13 +7,8 @@ import { Duration, Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
 
 import { cliError, fromPromise, sleepPromise } from "@/effect-kit";
-import {
-  BLOCKED_KINDS,
-  emitProgramStatus,
-  PROGRAM_STATES,
-  type ProgramStatus,
-  type StatusTerminator,
-} from "@/program-status";
+import { BLOCKED_KINDS, emitProgramStatus, PROGRAM_STATES } from "@/program-status";
+import type { ProgramStatus, StatusTerminator } from "@/program-status";
 import { terminalSession } from "@/terminal-alert";
 import {
   closeFrame,

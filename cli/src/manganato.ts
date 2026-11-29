@@ -1,9 +1,11 @@
 /** @effect-diagnostics asyncFunction:off */
 import { Data, DateTime, Effect, Option, Schema } from "effect";
 import { createAniListSource } from "@manifold/canonical/sources";
-import { errorMessage, manifoldUserAgent, type JsonObject, type JsonValue } from "@manifold/json";
+import { errorMessage, manifoldUserAgent } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
-import { isChallengeText, type BrowserView } from "@/browser-view";
+import { isChallengeText } from "@/browser-view";
+import type { BrowserView } from "@/browser-view";
 import type { ChapterCoverage } from "@/chapter-coverage";
 import { cliError, epochMillisNow, platformFetch, runHost, sleepPromise } from "@/effect-kit";
 import { providerIdOf } from "@/registry-titles";
@@ -101,15 +103,15 @@ const titleKey = (value: string): string =>
   value
     .normalize("NFKD")
     .toLowerCase()
-    .replace(/\p{M}/gu, "")
-    .replace(/[^\p{L}\p{N}]/gu, "");
+    .replaceAll(/\p{M}/gu, "")
+    .replaceAll(/[^\p{L}\p{N}]/gu, "");
 
 const authorKey = (value: string): string =>
   value
-    .replace(/\([^)]*\)/g, "")
+    .replaceAll(/\([^)]*\)/g, "")
     .normalize("NFKD")
     .toLowerCase()
-    .replace(/\p{M}/gu, "")
+    .replaceAll(/\p{M}/gu, "")
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
     .sort()
@@ -402,8 +404,8 @@ const editionKey = (title: string): string =>
   (
     title
       .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .replaceAll(/\p{M}/gu, "")
+      .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
       .match(
         /\b(?:side\s*stor(?:y|ies)|spin\s*off|pre\s*serialization|one\s*shot|novel|anthology|sequel|remake|full\s*colou?r)\b/gi,
       ) ?? []
@@ -780,7 +782,7 @@ const manganatoSearchWords = (title: string): readonly string[] => {
     ...new Set(
       title
         .normalize("NFKD")
-        .replace(/\p{M}/gu, "")
+        .replaceAll(/\p{M}/gu, "")
         .toLowerCase()
         .match(/[a-z0-9]+/g) ?? [],
     ),
@@ -1042,7 +1044,7 @@ export const loadManganatoChapterReference = async (
     const source = createAniListSource({
       userAgent: manifoldUserAgent("cli"),
       fetcher: async (input, init) => {
-        const wait = 2_500 - (epochMillisNow() - lastChapterReferenceAt);
+        const wait = 2500 - (epochMillisNow() - lastChapterReferenceAt);
 
         if (wait > 0) {
           await sleepPromise(wait);
@@ -1430,7 +1432,7 @@ export const createManganatoClient = (options: {
           const timestamp =
             date && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(date)
               ? Date.parse(date)
-              : NaN;
+              : Number.NaN;
 
           if (
             !date ||
@@ -1512,13 +1514,13 @@ export const createManganatoClient = (options: {
       throw cliError(`MangaNato ${id}: chapter inventory exceeded --max-pages; no link selected`);
     },
     // Yield each validated page so callers can stop at proven ambiguity, never at a lone match.
-    search: async function* (
+    async *search(
       query: string,
       maxPages = options.maxPages,
     ): AsyncGenerator<readonly ManganatoDetails[]> {
       // MangaNato returns HTTP 404 for search routes ending in a period, even when escaped.
       // Strip only terminal periods from discovery; identity matching keeps the original title.
-      const key = query.toLowerCase().replace(/\s+/g, "_").replace(/\.+$/, "");
+      const key = query.toLowerCase().replaceAll(/\s+/g, "_").replace(/\.+$/, "");
       // Older reports stored complete queries rather than individual pages.
       const saved = cached("search", key);
 

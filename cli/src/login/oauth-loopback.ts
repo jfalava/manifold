@@ -19,9 +19,11 @@ import pc from "picocolors";
 
 import { cliError, envString } from "@/effect-kit";
 import { frameDetail, frameUrl } from "@/ui";
-import { createWaitView, type WaitKey } from "@/login/oauth-wait-view";
+import { createWaitView } from "@/login/oauth-wait-view";
+import type { WaitKey } from "@/login/oauth-wait-view";
 import { terminalSession } from "@/terminal-alert";
-import { renderCallbackPage, type CallbackPageState } from "@/login/oauth-pages";
+import { renderCallbackPage } from "@/login/oauth-pages";
+import type { CallbackPageState } from "@/login/oauth-pages";
 
 const asError = (cause: unknown): Error =>
   cause instanceof Error ? cause : cliError(errorMessage(cause));
@@ -325,7 +327,7 @@ export const isBulkPasteChunk = (text: string): boolean => {
     return false;
   }
 
-  return text.replace(/[\r\n]+$/g, "").length > 1;
+  return text.replaceAll(/[\r\n]+$/g, "").length > 1;
 };
 
 /**
@@ -565,7 +567,7 @@ const waitForPasteOrKey = async (
       // Terminals without bracketed paste often deliver the whole paste in one
       // multi-byte chunk. Treat that as the callback payload, not keybinds.
       if (!inBracketedPaste && buffer.length === 0 && isBulkPasteChunk(text)) {
-        succeed(text.replace(/[\r\n]+$/g, ""));
+        succeed(text.replaceAll(/[\r\n]+$/g, ""));
 
         return;
       }
