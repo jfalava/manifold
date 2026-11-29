@@ -30,7 +30,7 @@ const adminRules: DummyRuleMap = {
   // TanStack Table column defs pass cell renderers as config props.
   "react/no-unstable-nested-components": ["error", { allowAsProps: true }],
   // Side-effect-only stylesheet imports are the standard Vite pattern.
-  "import/no-unassigned-import": ["warn", { allow: ["**/*.css"] }],
+  "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
 };
 
 // Object spread instead of oxlint `extends`: extends-based inheritance drops
