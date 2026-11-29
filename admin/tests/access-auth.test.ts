@@ -2,12 +2,8 @@
 /** @effect-diagnostics globalJson:off */
 import { expect, test } from "vitest";
 
-import {
-  ACCESS_AUDIENCE,
-  ACCESS_ISSUER,
-  type AccessKeySet,
-  createAccessVerifier,
-} from "../src/lib/access-auth";
+import { ACCESS_AUDIENCE, ACCESS_ISSUER, createAccessVerifier } from "../src/lib/access-auth";
+import type { AccessKeySet } from "../src/lib/access-auth";
 
 interface TokenHeader {
   readonly alg: string;

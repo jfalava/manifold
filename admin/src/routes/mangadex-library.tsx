@@ -6,33 +6,31 @@ import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
-  adminTableFeatures,
   DataTable,
   FilterToggle,
   HoverCoverRow,
-  type FilterToggleVariant,
   usePagedTable,
   useSearchPagination,
 } from "../components/data-table";
+import type { adminTableFeatures, FilterToggleVariant } from "../components/data-table";
 import { MangaDexLibraryPending } from "../components/loading";
 import {
   formatMangaDexStatus,
   MANGADEX_STATUSES,
   isMangaDexReadingStatus,
   proxiedCoverUrl,
-  type MangaDexLibraryItem,
-  type MangaDexReadingStatus,
-  type MangaDexStat,
 } from "../lib/mangadex";
+import type { MangaDexLibraryItem, MangaDexReadingStatus, MangaDexStat } from "../lib/mangadex";
 import {
   mergeMangaDexStatusShelf,
   patchMangaDexLibraryEntry,
   readMangaDexLibraryCache,
   replaceMangaDexLibraryCache,
-  type MangaDexLibrarySnapshotMeta,
 } from "../lib/mangadex-idb";
+import type { MangaDexLibrarySnapshotMeta } from "../lib/mangadex-idb";
 import { loadMangaDexLibrary, loadMangaDexStats, setMangaDexStatus } from "../lib/registry";
-import { parseTablePaginationSearch, type TablePaginationSearch } from "../lib/table-view-state";
+import { parseTablePaginationSearch } from "../lib/table-view-state";
+import type { TablePaginationSearch } from "../lib/table-view-state";
 
 export const Route = createFileRoute("/mangadex-library")({
   validateSearch: parseTablePaginationSearch,

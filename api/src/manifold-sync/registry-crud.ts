@@ -17,7 +17,8 @@ import type {
   RegistrySummary,
   UpsertEntryInput,
 } from "../domain";
-import { type EntryRow, type ProgressRow, toProgress } from "../sync-rows";
+import { toProgress } from "../sync-rows";
+import type { EntryRow, ProgressRow } from "../sync-rows";
 
 export function upsertEntry(host: SyncHost, input: UpsertEntryInput): RegistryEntry {
   const timestamp = now();

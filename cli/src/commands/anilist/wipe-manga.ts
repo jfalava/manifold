@@ -9,9 +9,8 @@ import {
   fetchMangaActivities,
   fetchMangaEntries,
   fetchViewer,
-  type Activity,
-  type WipeListEntry,
 } from "@/anilist-wipe";
+import type { Activity, WipeListEntry } from "@/anilist-wipe";
 import {
   abortFrame,
   closeFrame,
@@ -19,8 +18,8 @@ import {
   createRun,
   makePhaseReporter,
   openFrame,
-  type RunContext,
 } from "@/ui";
+import type { RunContext } from "@/ui";
 import { cliError } from "@/effect-kit";
 import { terminalSession } from "@/terminal-alert";
 

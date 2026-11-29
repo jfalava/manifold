@@ -5,9 +5,8 @@ import {
   isJsonObject,
   isString,
   manifoldUserAgent,
-  type JsonObject,
-  type JsonValue,
 } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import { createServerFn } from "@tanstack/react-start";
 import { DateTime, Effect } from "effect";
@@ -20,7 +19,8 @@ import {
   tryPromise,
   workersRuntime,
 } from "./effect-host";
-import { cachedJsonProgram, type CacheDecoder, type ComputedSnapshot } from "./server-cache";
+import { cachedJsonProgram } from "./server-cache";
+import type { CacheDecoder, ComputedSnapshot } from "./server-cache";
 
 const GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
 const REST_URL = "https://api.cloudflare.com/client/v4";

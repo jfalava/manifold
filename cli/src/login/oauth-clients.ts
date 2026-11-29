@@ -9,16 +9,11 @@
  * with Enter-to-keep defaults even when they are already resolved.
  */
 /** @effect-diagnostics asyncFunction:off */
-import { Effect, Option, Schema } from "effect";
+import type { Option } from "effect";
+import { Effect, Schema } from "effect";
 
-import {
-  cliError,
-  decodeJsonOrThrow,
-  fromPromise,
-  parseJsonValue,
-  runHost,
-  type CliEffectError,
-} from "@/effect-kit";
+import { cliError, decodeJsonOrThrow, fromPromise, parseJsonValue, runHost } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 import { resolveValue } from "@/env-resolve";
 import { frameDetail, promptInFrameWithDefault, promptSecretInFrame } from "@/ui";
 import { toJsonText } from "@manifold/json/text";

@@ -1,5 +1,7 @@
-import { ContentRating, type SearchResultItem } from "@paperback/types";
-import { type IngestCandidateInput, RegistryProvider } from "@manifold/contract";
+import { ContentRating } from "@paperback/types";
+import type { SearchResultItem } from "@paperback/types";
+import { RegistryProvider } from "@manifold/contract";
+import type { IngestCandidateInput } from "@manifold/contract";
 import type { CanonicalEntry } from "@manifold/canonical";
 import { Schema } from "effect";
 import { safeImageUrl } from "./image-url.js";

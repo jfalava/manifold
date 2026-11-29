@@ -5,7 +5,8 @@ import { Effect } from "effect";
 /** @effect-diagnostics newPromise:off */
 import { expect, test, vi } from "vitest";
 
-import { cachedJson, type CacheDecoder, type ComputedSnapshot } from "../src/lib/server-cache";
+import { cachedJson } from "../src/lib/server-cache";
+import type { CacheDecoder, ComputedSnapshot } from "../src/lib/server-cache";
 
 const decodeString: CacheDecoder<string> = (value) => (isString(value) ? value : undefined);
 

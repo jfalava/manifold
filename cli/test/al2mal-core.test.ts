@@ -9,8 +9,8 @@ import {
   malUpdateForAniList,
   matchAniListToMal,
   runAl2mal,
-  type Al2malSearch,
 } from "../src/al2mal-core";
+import type { Al2malSearch } from "../src/al2mal-core";
 import type { AniListEntry } from "../src/anilist";
 
 const entry = (
@@ -121,8 +121,8 @@ describe("createMalTitleSearch", () => {
     await search("Vinland Saga");
     expect(fetcher).toHaveBeenCalledTimes(3);
     expect(sleep).toHaveBeenCalledTimes(2);
-    expect(sleep).toHaveBeenNthCalledWith(1, 1_500);
-    expect(sleep).toHaveBeenNthCalledWith(2, 1_500);
+    expect(sleep).toHaveBeenNthCalledWith(1, 1500);
+    expect(sleep).toHaveBeenNthCalledWith(2, 1500);
   });
 
   it("retries 429 with backoff before giving up", async () => {
@@ -135,7 +135,7 @@ describe("createMalTitleSearch", () => {
     const search = createMalTitleSearch("client", fetcher, sleep);
     await expect(search("One Piece")).resolves.toEqual([]);
     expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(sleep).toHaveBeenCalledWith(1_500);
+    expect(sleep).toHaveBeenCalledWith(1500);
   });
 });
 

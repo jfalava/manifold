@@ -5,7 +5,8 @@ import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { Schema } from "effect";
 import { EventsListResponse, RegistryEntry, RegistryListResponse } from "@manifold/contract";
-import { isJsonValue, type JsonValue } from "@manifold/json";
+import { isJsonValue } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import { newId } from "../src/effect-host";
 

@@ -7,22 +7,12 @@ import { resolveAniListToken } from "@/login/anilist";
 import { openRegistryReport } from "@/registry-report";
 import { loadRegistrySearchTitles } from "@/registry-titles";
 import { matchesStatusFilter, parseStatusFilter, STATUS_FILTER_HINT } from "@/registry-status";
-import {
-  abortFrame,
-  closeFrame,
-  createRun,
-  frameDetail,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
-import {
-  MangaDexMatchResult,
-  type MangaDexMatchResult as MangaDexMatchResultBody,
-  RegistryEntry,
-  RegistryListResponse,
-} from "@manifold/contract";
-import { apiCall, apiConfig, type ApiConfig, type RegistryRow } from "@/commands/toolbox";
+import { abortFrame, closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
+import { MangaDexMatchResult, RegistryEntry, RegistryListResponse } from "@manifold/contract";
+import type { MangaDexMatchResult as MangaDexMatchResultBody } from "@manifold/contract";
+import { apiCall, apiConfig } from "@/commands/toolbox";
+import type { ApiConfig, RegistryRow } from "@/commands/toolbox";
 import { cliError, sleepPromise, validateNonNegativeLimit, validateDelayMs } from "@/effect-kit";
 
 const sleep = sleepPromise;
@@ -227,7 +217,7 @@ export const mangadexPrefillCommand = Command.make("mangadex", {
                 Math.min(48, cols - baseTitle.length - 16 - suffix.length),
               );
 
-              const clean = rowTitle.replace(/\s+/g, " ").trim();
+              const clean = rowTitle.replaceAll(/\s+/g, " ").trim();
               const short = clean.length > budget ? `${clean.slice(0, budget - 1)}…` : clean;
 
               return suffix ? `${short}${suffix}` : short;

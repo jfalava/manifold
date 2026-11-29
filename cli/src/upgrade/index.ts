@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 
-import { cliError, fromPromise, type CliEffectError } from "@/effect-kit";
+import { cliError, fromPromise } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 import { abortFrame, closeFrame, openFrame, withActivity } from "@/ui";
 import { installRelease } from "@/upgrade/install";
 import { assetNameFor, executableNameFor, executablePath } from "@/upgrade/platform";

@@ -5,9 +5,8 @@ import {
   manifoldUserAgent,
   objectField,
   stringField,
-  type JsonObject,
-  type ManifoldUserAgentSurface,
 } from "@manifold/json";
+import type { JsonObject, ManifoldUserAgentSurface } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import { Effect } from "effect";
 
@@ -18,11 +17,11 @@ import {
   jsonFromResponseEffect,
   platformFetch,
   sleep,
-  type CliEffectError,
 } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 
 /** AniList's degraded limit is ~30 req/min; 2.5 s spacing keeps every CLI caller at ≤24 req/min. */
-const REQUEST_INTERVAL_MS = 2_500;
+const REQUEST_INTERVAL_MS = 2500;
 const MAX_RATE_LIMIT_RETRIES = 5;
 const REQUEST_TIMEOUT_MS = 30_000;
 

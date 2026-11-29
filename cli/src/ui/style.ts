@@ -2,8 +2,8 @@ import pc from "picocolors";
 
 const statusLine = (icon: string, color: (value: string) => string, message: string): string =>
   message
-    .replace(/\r\n?/g, "\n")
-    .replace(/\n+$/g, "")
+    .replaceAll(/\r\n?/g, "\n")
+    .replaceAll(/\n+$/g, "")
     .split("\n")
     .map((line, index) => (index === 0 ? `  ${color(icon)} ${line}` : `    ${line}`))
     .join("\n");

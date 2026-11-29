@@ -102,7 +102,7 @@ describe("registry mal CLI", () => {
     expect(result.stdout).toContain("UNMAPPED entry-43");
     expect(result.stdout).not.toContain("WRITE");
     expect(result.stdout.match(/LOOKUP \d+/g)).toEqual(["LOOKUP 42", "LOOKUP 43"]);
-    expect(Number(result.stdout.match(/LOOKUP_GAP (\d+)/)?.[1])).toBeGreaterThanOrEqual(2_400);
+    expect(Number(result.stdout.match(/LOOKUP_GAP (\d+)/)?.[1])).toBeGreaterThanOrEqual(2400);
     expect(result.stderr).toContain("Load registry rows");
     expect(result.stderr).toContain("Check MAL links");
     expect(result.stdout + result.stderr).not.toContain("eta=");

@@ -1,5 +1,6 @@
 import { Table } from "@cloudflare/kumo";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 const ZOOM_HEIGHT = 480;

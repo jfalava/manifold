@@ -1,13 +1,10 @@
 /** @effect-diagnostics asyncFunction:off */
-import { requestInitText, type JsonObject } from "@manifold/json";
+import { requestInitText } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  drainAniListOpsPass,
-  __drainTest,
-  type DrainApiClient,
-  type PendingAniListOp,
-} from "../src/anilist-drain";
+import { drainAniListOpsPass, __drainTest } from "../src/anilist-drain";
+import type { DrainApiClient, PendingAniListOp } from "../src/anilist-drain";
 
 const op = (opId: string, kind: string, payload: JsonObject): PendingAniListOp => ({
   opId,

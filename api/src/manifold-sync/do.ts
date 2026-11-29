@@ -33,10 +33,12 @@ import {
   createManifoldOAuthAuthorization,
   exchangeManifoldOAuthToken,
   revokeManifoldSession,
-  type ManifoldOAuthAuthorizationInput,
-  type ManifoldOAuthRedirect,
-  type ManifoldOAuthTokenInput,
-  type ManifoldOAuthTokenResponse,
+} from "./manifold-oauth";
+import type {
+  ManifoldOAuthAuthorizationInput,
+  ManifoldOAuthRedirect,
+  ManifoldOAuthTokenInput,
+  ManifoldOAuthTokenResponse,
 } from "./manifold-oauth";
 import {
   beginDeviceApproval,
@@ -45,11 +47,13 @@ import {
   lookupDeviceGrant,
   pollDeviceToken,
   startDeviceAuthorization,
-  type DeviceApprovalResult,
-  type DeviceApprovalStart,
-  type DeviceAuthorizationResponse,
-  type DeviceGrantStatus,
-  type DevicePollResult,
+} from "./device-grant";
+import type {
+  DeviceApprovalResult,
+  DeviceApprovalStart,
+  DeviceAuthorizationResponse,
+  DeviceGrantStatus,
+  DevicePollResult,
 } from "./device-grant";
 import type { MangaDexChapter, MangaDexPaged } from "@manifold/mangadex";
 import type { MangaDexEntryStat } from "../mangadex-stats";

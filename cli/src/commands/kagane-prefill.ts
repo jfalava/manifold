@@ -5,10 +5,12 @@ import { Command, Flag } from "effect/cli";
 import type { ListrTask } from "listr2";
 import { RegistryEntry } from "@manifold/contract";
 import { errorMessage } from "@manifold/json";
-import { apiCall, apiConfig, listRegistryRows, type RegistryRow } from "@/commands/toolbox";
+import { apiCall, apiConfig, listRegistryRows } from "@/commands/toolbox";
+import type { RegistryRow } from "@/commands/toolbox";
 import { loadRegistrySearchTitles, searchTitlesFor } from "@/registry-titles";
 import { coverageComparisons, coverageDifference } from "@/chapter-coverage";
-import { classifyPage, openBunBrowserView, type BrowserView } from "@/browser-view";
+import { classifyPage, openBunBrowserView } from "@/browser-view";
+import type { BrowserView } from "@/browser-view";
 import { resolveValue } from "@/env-resolve";
 import {
   cliError,
@@ -27,22 +29,15 @@ import {
   kaganeSearchQuery,
   selectKaganeCandidate,
   verifyKaganeCandidate,
-  type KaganeBook,
-  type KaganeCandidate,
 } from "@/kagane";
+import type { KaganeBook, KaganeCandidate } from "@/kagane";
 import { resolveAniListToken } from "@/login/anilist";
 import { openRegistryReport } from "@/registry-report";
 import { RegistryPageBudgetError } from "@/registry-catalog";
 import { matchesStatusFilter, parseStatusFilter, STATUS_FILTER_HINT } from "@/registry-status";
 import { terminalSession } from "@/terminal-alert";
-import {
-  closeFrame,
-  createRun,
-  frameDetail,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
+import { closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
 
 interface KaganeCtx extends RunContext {
   rows: readonly RegistryRow[];
@@ -72,7 +67,7 @@ export const kaganePrefillCommand = Command.make("kagane", {
     Flag.withDescription("Kagane content language (default en)."),
   ),
   delay: Flag.Int("delay").pipe(
-    Flag.withDefault(1_500),
+    Flag.withDefault(1500),
     Flag.withDescription("Milliseconds between Kagane requests."),
   ),
   maxPages: Flag.Int("max-pages").pipe(

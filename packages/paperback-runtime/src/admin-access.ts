@@ -2,7 +2,8 @@
 // Bundled into the Paperback tracker, which stays as small as possible: the
 // global JSON costs nothing, while @manifold/json/text adds Schema codecs.
 /** @effect-diagnostics globalJson:off */
-import { isFiniteNumber, isJsonObject, isString, type JsonObject } from "@manifold/json";
+import { isFiniteNumber, isJsonObject, isString } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import type { Cookie, Request } from "@paperback/types";
 
 /** Public admin SPA origin (CF Access gate sits in front). */
@@ -93,7 +94,7 @@ export const decodeJwtPayloadJson = (token: string): JsonObject | undefined => {
 
 const base64UrlToUtf8 = (segment: string): string | undefined => {
   try {
-    const base64 = segment.replace(/-/g, "+").replace(/_/g, "/");
+    const base64 = segment.replaceAll("-", "+").replaceAll("_", "/");
     const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
 
     // Prefer Paperback's decoder when the host injects Application.

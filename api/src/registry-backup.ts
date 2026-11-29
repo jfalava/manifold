@@ -1,12 +1,7 @@
 import { Effect, Schema } from "effect";
 import { newId } from "./effect-host";
-import {
-  isFiniteNumber,
-  isJsonObject,
-  isJsonValue,
-  isString,
-  type JsonValue,
-} from "@manifold/json";
+import { isFiniteNumber, isJsonObject, isJsonValue, isString } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 
 export const REGISTRY_BACKUP_PREFIX = "registry/";
 export const REGISTRY_BACKUP_VERSION = 1 as const;

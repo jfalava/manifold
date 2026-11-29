@@ -11,15 +11,8 @@ import {
   SetMangaDexStatusInput,
 } from "@manifold/contract";
 import { isJsonArray, isJsonObject, isString } from "@manifold/json";
-import {
-  jsonEncoded,
-  boundedInteger,
-  parseJson,
-  routeId,
-  tryPromise,
-  type RouteContext,
-  type RouteEffect,
-} from "../http";
+import { jsonEncoded, boundedInteger, parseJson, routeId, tryPromise } from "../http";
+import type { RouteContext, RouteEffect } from "../http";
 
 export const handleMangaDex = (ctx: RouteContext): RouteEffect =>
   Effect.gen(function* () {

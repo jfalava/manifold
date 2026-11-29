@@ -2,13 +2,10 @@
 /** @effect-diagnostics globalDate:off */
 /** @effect-diagnostics globalJson:off */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  ContentRating,
-  Form,
-  type Request as PaperbackRequest,
-  type TrackedMangaChapterReadAction,
-} from "@paperback/types";
-import { isJsonObject, isString, type JsonValue } from "@manifold/json";
+import { ContentRating, Form } from "@paperback/types";
+import type { Request as PaperbackRequest, TrackedMangaChapterReadAction } from "@paperback/types";
+import { isJsonObject, isString } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { MANIFOLD_API_TOKEN_KEY, ANILIST_SESSION_KEY } from "@manifold/paperback-runtime";
 
 let ManifoldTrackerSource: typeof import("../src/MANIFOLD/main").ManifoldTrackerSource;

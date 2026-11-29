@@ -12,11 +12,9 @@ import {
   isJsonObject,
   isString,
   manifoldUserAgent,
-  type JsonObject,
-  type JsonValue,
-  type FetchResponse,
   uniqueStrings,
 } from "@manifold/json";
+import type { JsonObject, JsonValue, FetchResponse } from "@manifold/json";
 
 export const MANGADEX_TOKEN_ENDPOINT =
   "https://auth.mangadex.org/realms/mangadex/protocol/openid-connect/token";

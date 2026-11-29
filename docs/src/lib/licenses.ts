@@ -36,6 +36,13 @@ export const packages = [
     "excerpt": "MIT License Copyright (c) 2025 Cloudflare, Inc.\nPermission is hereby granted, free of\ncharge, to any person obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the Software without\nrestriction, including without limitation the rights to use, copy, modify, merge,"
   },
   {
+    "name": "@cloudflare/oxlint-config",
+    "version": "0.2.0",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/cloudflare/oxlint-config/blob/main/LICENSE",
+    "excerpt": "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n1. Definitions."
+  },
+  {
     "name": "@cloudflare/vite-plugin",
     "version": "1.70.2",
     "license": "MIT",

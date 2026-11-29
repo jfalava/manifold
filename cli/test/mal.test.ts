@@ -273,7 +273,7 @@ describe("MAL authentication and retries", () => {
         clientId: "client",
         accessToken: "old",
         refreshToken: "refresh",
-        expiresAt: Date.now() + 3600_000,
+        expiresAt: Date.now() + 3_600_000,
       },
       saveSession,
       sleep: ctx.sleep,

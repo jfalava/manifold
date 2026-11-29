@@ -5,7 +5,8 @@ import { anilistLoginCommand } from "@/commands/login/anilist";
 import { malLoginCommand } from "@/commands/login/mal";
 import { manifoldLoginCommand } from "@/commands/login/manifold";
 import { fromPromise } from "@/effect-kit";
-import { loadLoginStatus, type LoginStatus } from "@/login/status";
+import { loadLoginStatus } from "@/login/status";
+import type { LoginStatus } from "@/login/status";
 import { ui, writeOutput } from "@/ui";
 
 const day = (at: number): string => DateTime.formatIso(DateTime.makeUnsafe(at)).slice(0, 10);

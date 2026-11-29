@@ -5,19 +5,16 @@
 import { cliError, newId, validateNonNegativeLimit } from "@/effect-kit";
 import { Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
-import { errorMessage, isFiniteNumber, type JsonObject } from "@manifold/json";
+import { errorMessage, isFiniteNumber } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-import { fetchAniListRichEntries, type AniListRichEntry } from "@/anilist";
+import { fetchAniListRichEntries } from "@/anilist";
+import type { AniListRichEntry } from "@/anilist";
 import { resolveAniListToken } from "@/login/anilist";
-import {
-  buildPas5Zip,
-  filterPas5Providers,
-  parsePas5,
-  pas5ArchiveFiles,
-  type Pas5Entities,
-} from "@/pas5";
+import { buildPas5Zip, filterPas5Providers, parsePas5, pas5ArchiveFiles } from "@/pas5";
+import type { Pas5Entities } from "@/pas5";
 import {
   coreDataFromUnix,
   coreDataNow,
@@ -27,27 +24,17 @@ import {
   mangaInfoKey,
   tabForStatus,
   TAB_ORDER,
-  type LibraryManga,
-  type LibraryTab,
-  type MangaInfo,
-  type SourceManga,
 } from "@/pas5-model";
+import type { LibraryManga, LibraryTab, MangaInfo, SourceManga } from "@/pas5-model";
 import {
   apiConfig,
   getRegistryCanonical,
   listRegistryRows,
-  type RegistryRow,
   registryByAnilistId,
 } from "@/commands/toolbox";
-import {
-  abortFrame,
-  closeFrame,
-  createRun,
-  frameDetail,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
+import type { RegistryRow } from "@/commands/toolbox";
+import { abortFrame, closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
 
 const SOURCE_ID = "ManifoldSource";
 const TRACKER_SOURCE_ID = "MANIFOLD";

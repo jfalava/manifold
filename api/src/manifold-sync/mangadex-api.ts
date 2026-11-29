@@ -6,7 +6,8 @@ import { epochMillisNow } from "../effect-host";
 import { Effect, Result, Schema } from "effect";
 import { fromPromise } from "./from-promise";
 import { manifoldUserAgent } from "@manifold/json";
-import { createMangaDexClient, type MangaDexChapter, type MangaDexPaged } from "@manifold/mangadex";
+import { createMangaDexClient } from "@manifold/mangadex";
+import type { MangaDexChapter, MangaDexPaged } from "@manifold/mangadex";
 import type {
   RegistryEntry,
   SetMangaDexStatusInput,
@@ -21,9 +22,8 @@ import {
   MD_STATS_TTL_MS,
   parseMdFeedStatsPayload,
   sampleFeedStats,
-  type MangaDexEntryStat,
-  type MdFeedStatsPayload,
 } from "../mangadex-stats";
+import type { MangaDexEntryStat, MdFeedStatsPayload } from "../mangadex-stats";
 
 const JsonString = Schema.fromJsonString(Schema.Unknown);
 

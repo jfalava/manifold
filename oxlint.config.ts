@@ -1,27 +1,19 @@
+import cloudflare from "@cloudflare/oxlint-config";
 import { recommended } from "@effect/tsgo/oxlint-presets";
 import { defineConfig, type DummyRule, type DummyRuleMap, type OxlintConfig } from "oxlint";
 
-// Oxlint rejects relative jsPlugins specifiers inside configs consumed via
-// `extends`, so the base exposes a factory and each workspace registers the
-// plugins itself with a path prefix relative to its own directory
-// (".." for workspace roots like api/cli/admin/docs/router/tracker/iac, "../.." for packages/*).
-//
-// Effect plugin is opt-in: only packages with a direct `effect` dependency
-// should pass `{ effect: true }` (skill: install-anti-slop).
-export const antiSlopJsPlugins = (specifierPrefix: string, options: { effect?: boolean } = {}) => {
-  const plugins = [
-    {
-      name: "anti-slop",
-      specifier: `${specifierPrefix}/tools/oxlint/anti-slop/index.ts`,
-    },
-  ];
-  if (options.effect) {
-    plugins.push({
-      name: "anti-slop-effect",
-      specifier: `${specifierPrefix}/tools/oxlint/anti-slop/effect/index.ts`,
-    });
-  }
-  return plugins;
+// @cloudflare/oxlint-config without its root-only options, which the default export adds.
+const { options: presetOptions, ...preset } = cloudflare;
+
+// The anti-slop rules the preset does not carry (tools/oxlint/anti-slop/UPSTREAM.md). Absolute
+// specifiers, as the preset uses, resolve the same from every workspace config.
+const antiSlop = new URL("./tools/oxlint/anti-slop/", import.meta.url).pathname;
+
+// Effect plugin is opt-in: only packages with a direct `effect` dependency add it, with
+// antiSlopEffectRules (skill: install-anti-slop).
+export const antiSlopEffectJsPlugin = {
+  name: "anti-slop-effect",
+  specifier: `${antiSlop}effect/index.ts`,
 };
 
 // Agent-tool directories can appear anywhere; never lint them as source.
@@ -47,23 +39,10 @@ export const agentIgnores = [
 // into JsonObject / named domain types (`@manifold/json`).
 export const antiSlopRules: Record<string, DummyRule> = {
   "oxc/no-accumulating-spread": "error",
-  "anti-slop/no-reduce-accumulator-copy": "error",
-  "anti-slop/no-array-filter-map": "error",
-  "anti-slop/require-readable-spacing": "error",
-  "anti-slop/no-chained-type-assertions": "error",
-  "anti-slop/no-conditional-empty-object-spread": "error",
-  "anti-slop/no-known-value-widening": "error",
   "anti-slop/no-module-mocking": "error",
-  "anti-slop/no-object-parameters": "error",
-  "anti-slop/no-reflect-apply": "error",
-  "anti-slop/no-reflect-get": "error",
   "anti-slop/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
   "anti-slop/no-shape-in-symbol-names": "error",
   "anti-slop/no-unknown-parameters": "error",
-  "anti-slop/no-unknown-returns": "error",
-  "anti-slop/no-unknown-type-aliases": "error",
-  "anti-slop/no-unsafe-dictionary-type": "error",
-  "anti-slop/no-widen-then-assert": "error",
   "anti-slop/require-safety-comment-for-type-assertion": "error",
 };
 
@@ -104,7 +83,8 @@ const builtinRules: DummyRuleMap = {
   "no-dupe-keys": "error",
   "no-dupe-class-members": "error",
   "no-fallthrough": "error",
-  "no-duplicate-imports": "error",
+  // Type imports stay separate, as consistent-type-specifier-style requires.
+  "no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
   "no-implied-eval": "error",
   "no-eval": "error",
   "no-debugger": "error",
@@ -177,17 +157,91 @@ export const strictRules = {
   "react/set-state-in-effect": "error",
 } satisfies DummyRuleMap;
 
-// Strict application base: the built-in plugins plus the vendored anti-slop
-// rules. Workspace configs spread this and add their own jsPlugins
-// registration and ignorePatterns.
+// Preset rules left as this repo had them, or turned off for good.
+const policyRules: DummyRuleMap = {
+  // Off as before the preset; admin turns it on for itself.
+  "typescript/no-unsafe-type-assertion": "off",
+  // Taste: `T[]` and `Array<T>` are both fine.
+  "typescript/array-type": "off",
+  // anti-slop/no-unknown-parameters only accepts an unparsed `cause`, so catch callbacks keep
+  // that name.
+  "unicorn/catch-error-name": "off",
+  // Effect idioms: `import * as Schema`, Data.TaggedError classes checked with instanceof, and
+  // generator callbacks declared next to their Effect.gen.
+  "import/no-namespace": "off",
+  "@nkzw/no-instanceof": "off",
+  "unicorn/consistent-function-scoping": "off",
+  "array-callback-return": "off",
+};
+
+// @cloudflare/oxlint-config rules that fail today, with their finding counts.
+// Off until each is fixed or kept off with a reason (its migrate-oxlint-config skill).
+// Correctness rules that warn until their findings are fixed (counts in the lint output).
+const warnRules: DummyRuleMap = {
+  "vitest/valid-expect": "warn",
+  "vitest/require-mock-type-parameters": "warn",
+  "vitest/no-conditional-expect": "warn",
+  "vitest/require-to-throw-message": "warn",
+};
+
+const pendingRules: DummyRuleMap = {
+  "eslint/no-useless-assignment": "off", // 3
+  "typescript/consistent-type-imports": "off", // 4, `typeof import()` beside dynamic imports and mocks
+  "typescript/no-empty-object-type": "off", // 3, Effect `TaggedError<{}>` and context markers
+  "typescript/no-misused-promises": "off", // 3, docs click handlers
+  "typescript/no-unsafe-argument": "off", // 5
+  "typescript/use-unknown-in-catch-callback-variable": "off", // 6
+  "unicorn/prefer-at": "off", // 4; `.at()` is possibly undefined where code indexes directly
+  "unicorn/prefer-top-level-await": "off", // 1, the CLI entry point's Effect.runPromise chain
+};
+
+const rules: DummyRuleMap = {
+  ...preset.rules,
+  ...recommended.rules,
+  ...builtinRules,
+  ...antiSlopRules,
+  ...policyRules,
+  ...pendingRules,
+  ...warnRules,
+  ...strictRules,
+};
+
+// The preset relaxes these in test files; tests stay as strict as the rest of the code.
+const testStrictRules = [
+  "typescript/no-explicit-any",
+  "typescript/no-non-null-assertion",
+  "typescript/no-unsafe-argument",
+  "typescript/no-unsafe-assignment",
+  "typescript/no-unsafe-member-access",
+  "typescript/only-throw-error",
+].map((rule): [string, DummyRule] => [rule, rules[rule] ?? "off"]);
+
+const plugins: NonNullable<OxlintConfig["plugins"]> = [
+  ...(preset.plugins ?? []),
+  ...(recommended.plugins ?? []),
+  "eslint",
+  "react",
+  "typescript",
+  "unicorn",
+  "oxc",
+  "import",
+  "promise",
+];
+
+// Strict application base: @cloudflare/oxlint-config, the @effect/tsgo recommended preset, the
+// vendored anti-slop remainder and this repo's rules, which win where they overlap. Workspace
+// configs spread this and add their own ignorePatterns, and antiSlopEffectJsPlugin where they
+// use Effect.
 //
-// Oxlint accepts `options.typeAware` and `options.typeCheck` only in the root
-// config, so `base` carries no `options`: every workspace `lint` script passes
-// `--type-aware --type-check` on the command line instead. The default export
-// below sets them for a lint run from the repository root.
+// Oxlint accepts `options` only in the root config, so `base` carries no `options`: every
+// workspace `lint` script passes `--type-aware --type-check` on the command line instead. The
+// default export below sets them for a lint run from the repository root.
 export const base: OxlintConfig = {
-  extends: [recommended],
-  plugins: ["eslint", "react", "typescript", "unicorn", "oxc", "import", "promise"],
+  ...preset,
+  plugins: plugins.filter((plugin, index) => plugins.indexOf(plugin) === index),
+  jsPlugins: [...(preset.jsPlugins ?? []), { name: "anti-slop", specifier: `${antiSlop}index.ts` }],
+  // The preset turns oxlint's correctness category off.
+  categories: { correctness: "error" },
   env: {
     node: true,
     browser: false,
@@ -200,6 +254,18 @@ export const base: OxlintConfig = {
     Application: "readonly",
   },
   overrides: [
+    ...(preset.overrides ?? []),
+    {
+      files: [
+        "**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts}",
+        "**/__tests__/**/*.{ts,tsx,mts,cts}",
+      ],
+      rules: {
+        ...Object.fromEntries(testStrictRules),
+        // A correctness rule, so it ran in tests before the preset turned it off there.
+        "typescript/unbound-method": "error",
+      },
+    },
     {
       files: ["*.test.ts", "**/*.test.ts", "scripts/**"],
       rules: {
@@ -207,17 +273,15 @@ export const base: OxlintConfig = {
       },
     },
   ],
-  rules: {
-    ...builtinRules,
-    ...antiSlopRules,
-    ...strictRules,
-  },
+  rules,
 };
 
 export default defineConfig({
   ...base,
-  jsPlugins: antiSlopJsPlugins("."),
+  // The anti-slop remainder is vendored; lint it where it comes from.
+  ignorePatterns: [...preset.ignorePatterns, "tools/**"],
   options: {
+    ...presetOptions,
     typeAware: true,
     typeCheck: true,
   },

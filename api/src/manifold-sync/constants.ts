@@ -3,7 +3,7 @@ import { epochMillisNow } from "../effect-host";
 export const now = (): number => epochMillisNow();
 
 export const SYNC_DRAIN_LIMIT = 500;
-export const SYNC_RETRY_DELAY_MS = 5_000;
+export const SYNC_RETRY_DELAY_MS = 5000;
 export const SYNC_MAX_ATTEMPTS = 5;
 
 /**
@@ -16,7 +16,7 @@ export const SYNC_MAX_ATTEMPTS = 5;
 export const SYNC_DUE_AT_SQL = `CASE WHEN attempts = 0 OR updated_at IS NULL THEN 0 ELSE updated_at + (${SYNC_RETRY_DELAY_MS} << (2 * (attempts - 1))) END`;
 
 /** Stored op errors carry titles, ids and upstream bodies; keep room for them. */
-export const MAX_ERROR_LENGTH = 2_000;
+export const MAX_ERROR_LENGTH = 2000;
 
 /** MangaDex status shelves: one idempotent PUT per entry; small cap per alarm. */
 export const MD_STATUS_DRAIN_LIMIT = 50;

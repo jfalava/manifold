@@ -1,28 +1,30 @@
 /** Hono / Worker entry — platform async callbacks. */
 /** @effect-diagnostics asyncFunction:off */
 import { hostLogError } from "./effect-host";
-import { Data, Effect, Schema } from "effect";
-import {
-  encodeResponse,
-  type AuthConnection,
-  type CanonicalSearchResponse,
-  type ListEvent,
-  type ListState,
-  type MangaDexEntryStat,
-  type MangaDexFeedPage,
-  type MangaDexLibraryItem,
-  type MangaDexLibrarySummary,
-  type MangaDexMatchResult,
-  type OAuthStart,
-  type OpsSummary,
-  type ReadingProgress,
-  type RegistryEntry,
-  type RegistryBackupMetadata,
-  type RegistryListEntry,
-  type RegistrySummary,
-  type SyncOp,
+import type { Schema } from "effect";
+import { Data, Effect } from "effect";
+import { encodeResponse } from "@manifold/contract";
+import type {
+  AuthConnection,
+  CanonicalSearchResponse,
+  ListEvent,
+  ListState,
+  MangaDexEntryStat,
+  MangaDexFeedPage,
+  MangaDexLibraryItem,
+  MangaDexLibrarySummary,
+  MangaDexMatchResult,
+  OAuthStart,
+  OpsSummary,
+  ReadingProgress,
+  RegistryEntry,
+  RegistryBackupMetadata,
+  RegistryListEntry,
+  RegistrySummary,
+  SyncOp,
 } from "@manifold/contract";
-import { errorMessage, isJsonObject, isJsonValue, isString, type JsonValue } from "@manifold/json";
+import { errorMessage, isJsonObject, isJsonValue, isString } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import type { AuthProvider, OAuthProvider } from "./domain";
 import type { DeviceAuthorizationResponse } from "./manifold-sync/device-grant";
 import type { ManifoldOAuthTokenResponse } from "./manifold-sync/manifold-oauth";

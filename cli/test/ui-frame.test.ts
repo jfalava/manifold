@@ -130,7 +130,9 @@ describe("hierarchical terminal output", () => {
       });
 
       const read = async () => {
-        await new Promise<void>((resolve) => terminal.write("", resolve));
+        await new Promise<void>((resolve) => {
+          terminal.write("", resolve);
+        });
 
         return Array.from({ length: terminal.buffer.active.length }, (_, index) =>
           required(
@@ -140,12 +142,15 @@ describe("hierarchical terminal output", () => {
         ).filter(Boolean);
       };
 
-      const tick = () => new Promise((resolve) => setTimeout(resolve, 230));
+      const tick = () =>
+        new Promise((resolve) => {
+          setTimeout(resolve, 230);
+        });
       const reports: string[] = [];
 
       const stdout = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
         reports.push(String(chunk));
-        terminal.write(String(chunk).replace(/\n/g, "\r\n"));
+        terminal.write(String(chunk).replaceAll("\n", "\r\n"));
 
         return true;
       });
@@ -248,8 +253,8 @@ describe("hierarchical terminal output", () => {
         expect((await read()).join("\n")).toContain("SELECTION");
         expect((await read()).join("\n")).not.toContain("Push entries");
         expect(reports.join("").match(/SELECTION/g)).toHaveLength(1);
-        expect(raw).toContain("\x1b[?25h");
-        expect(raw).toContain("\x1b[?7h");
+        expect(raw).toContain("\u001b[?25h");
+        expect(raw).toContain("\u001b[?7h");
       } finally {
         stdout.mockRestore();
         vi.unstubAllEnvs();
@@ -263,14 +268,14 @@ describe("hierarchical terminal output", () => {
     const result = spawnSync("bun", ["index.ts", "debug", "ui", "--interval", "0.001"], {
       cwd: new URL("..", import.meta.url).pathname,
       encoding: "utf8",
-      timeout: 10000,
+      timeout: 10_000,
       env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" },
     });
 
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain("SELECTION sample-entry");
-    expect(result.stdout).not.toContain("\x1b");
-    expect(result.stderr).not.toContain("\x1b");
+    expect(result.stdout).not.toContain("\u001b");
+    expect(result.stderr).not.toContain("\u001b");
     expect(result.stderr.match(/Search MangaNato/g)).toHaveLength(1);
     expect(result.stdout + result.stderr).not.toContain("Searching catalog · update");
   });

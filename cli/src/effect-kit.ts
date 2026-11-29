@@ -1,6 +1,7 @@
 /** @effect-diagnostics globalFetch:off */
 /** @effect-diagnostics processEnv:off */
-import { errorMessage, isJsonValue, type JsonValue } from "@manifold/json";
+import { errorMessage, isJsonValue } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { parseJsonText } from "@manifold/json/text";
 import { Data, DateTime, Effect, Option, Schema } from "effect";
 

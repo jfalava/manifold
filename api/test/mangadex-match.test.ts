@@ -5,8 +5,8 @@ import {
   embedMangaTitles,
   normalizeTitle,
   rankEmbeddedCandidates,
-  type MangaDexMatchInput,
 } from "../src/mangadex-match";
+import type { MangaDexMatchInput } from "../src/mangadex-match";
 import type { MangaDexManga } from "@manifold/mangadex";
 
 const entry = (overrides: Partial<MangaDexMatchInput> = {}): MangaDexMatchInput => ({

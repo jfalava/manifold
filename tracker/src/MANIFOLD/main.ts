@@ -14,22 +14,24 @@ import {
   LabelRow,
   OAuthButtonRow,
   SelectRow,
-  type Chapter,
-  type Extension,
-  type MangaProgress,
-  type ManagedCollection,
-  type ManagedCollectionChangeset,
-  type ManagedCollectionProviding,
-  type Metadata,
-  type MangaProgressProviding,
-  type PagedResults,
-  type SearchQuery,
-  type SearchResultItem,
-  type SearchResultsProviding,
-  type SettingsFormProviding,
-  type SortingOption,
-  type SourceManga,
-  type TrackedMangaChapterReadAction,
+} from "@paperback/types";
+import type {
+  Chapter,
+  Extension,
+  MangaProgress,
+  ManagedCollection,
+  ManagedCollectionChangeset,
+  ManagedCollectionProviding,
+  Metadata,
+  MangaProgressProviding,
+  PagedResults,
+  SearchQuery,
+  SearchResultItem,
+  SearchResultsProviding,
+  SettingsFormProviding,
+  SortingOption,
+  SourceManga,
+  TrackedMangaChapterReadAction,
 } from "@paperback/types";
 import type {
   CanonicalListState,
@@ -43,12 +45,13 @@ import {
   manifoldUserAgent,
   requestHref,
   requestInitText,
-  type FetchResponse,
 } from "@manifold/json";
+import type { FetchResponse } from "@manifold/json";
 import { Clock, DateTime, Result } from "effect";
 import * as Effect from "effect/Effect";
 import type { CanonicalFetcher } from "@manifold/canonical/sources";
-import { createMangaDexClient, type MangaDexSourceError } from "@manifold/mangadex";
+import { createMangaDexClient } from "@manifold/mangadex";
+import type { MangaDexSourceError } from "@manifold/mangadex";
 import {
   ANILIST_OAUTH_CLIENT_ID,
   ANILIST_SESSION_KEY,
@@ -87,9 +90,8 @@ import {
   safeImageUrl,
   toProviderCandidateSearchResult,
   viewerQuery,
-  type AniListServiceFailure,
-  type ProviderCandidate,
 } from "@manifold/paperback-runtime";
+import type { AniListServiceFailure, ProviderCandidate } from "@manifold/paperback-runtime";
 import {
   aniListSessionToken,
   commitManagedCollectionChanges,
@@ -99,12 +101,8 @@ import {
 } from "./managed-collections.js";
 import { processReadActions } from "./read-queue.js";
 import { canonicalResultForRegistryEntry } from "./registry-details.js";
-import {
-  fromPromise,
-  ProgressPushRefused,
-  trackerError,
-  type TrackerEffectError,
-} from "./effect-error.js";
+import { fromPromise, ProgressPushRefused, trackerError } from "./effect-error.js";
+import type { TrackerEffectError } from "./effect-error.js";
 import { filterAndRankCanonicalResults, filterAndRankRegistryEntries } from "./search-relevance.js";
 
 const piggybackDrain = (): void => {

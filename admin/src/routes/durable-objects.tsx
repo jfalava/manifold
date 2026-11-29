@@ -4,9 +4,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { TableSkeleton } from "../components/loading";
-import { getAnalyticsSnapshot, type AnalyticsSnapshot } from "../lib/analytics";
-import { getLibraryOverview, type OpsSummary } from "../lib/registry";
-import { useLoad, type LoadState } from "../lib/use-load";
+import { getAnalyticsSnapshot } from "../lib/analytics";
+import type { AnalyticsSnapshot } from "../lib/analytics";
+import { getLibraryOverview } from "../lib/registry";
+import type { OpsSummary } from "../lib/registry";
+import { useLoad } from "../lib/use-load";
+import type { LoadState } from "../lib/use-load";
 
 export const Route = createFileRoute("/durable-objects")({
   component: DurableObjectsPage,

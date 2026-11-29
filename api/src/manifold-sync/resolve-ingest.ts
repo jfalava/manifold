@@ -8,7 +8,7 @@ import type {
   LinkProviderInput,
   ResolveEntryInput,
 } from "../domain";
-import { type ProviderRow } from "../sync-rows";
+import type { ProviderRow } from "../sync-rows";
 
 export function resolveEntry(host: SyncHost, input: ResolveEntryInput): RegistryEntry {
   return resolveEntrySync(host, input);

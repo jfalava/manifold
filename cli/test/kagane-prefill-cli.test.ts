@@ -5,7 +5,8 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { arrayField, type JsonObject } from "@manifold/json";
+import { arrayField } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { describe, expect, it } from "vitest";
 
 import {

@@ -102,7 +102,7 @@ function signWithP12(p12: string, password: string): void {
 
     const searchList = output("security", ["list-keychains", "-d", "user"])
       .split("\n")
-      .map((line) => line.trim().replace(/^"|"$/g, ""))
+      .map((line) => line.trim().replaceAll(/^"|"$/g, ""))
       .filter((line) => line !== "");
 
     run(

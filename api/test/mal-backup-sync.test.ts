@@ -5,7 +5,8 @@ import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare, Response as WorkerResponse } from "miniflare";
 import { Schema } from "effect";
 import { RegistryEntry, SyncOp, ListState } from "@manifold/contract";
-import { isJsonValue, type JsonObject, type JsonValue } from "@manifold/json";
+import { isJsonValue } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 
 // The production DO and its actual SQLite schema run in workerd. Only alarm
@@ -320,8 +321,8 @@ describe("Worker-side MAL backup outbox", () => {
     expect(writes).toHaveLength(sent);
 
     // The second failure waits 20 s, so another 5 s is not enough.
-    expect(await attemptsAfterDrain(5_000)).toBe(2);
-    expect(await attemptsAfterDrain(5_000)).toBe(2);
+    expect(await attemptsAfterDrain(5000)).toBe(2);
+    expect(await attemptsAfterDrain(5000)).toBe(2);
     expect(await attemptsAfterDrain(15_000)).toBe(3);
 
     upstreamStatus = 200;

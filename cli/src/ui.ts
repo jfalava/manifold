@@ -3,12 +3,14 @@ import { BunServices } from "@effect/platform-bun";
 import cliProgress from "cli-progress";
 import { Effect, Redacted, Terminal } from "effect";
 import { Prompt } from "effect/cli";
-import { Listr, type ListrTask } from "listr2";
+import { Listr } from "listr2";
+import type { ListrTask } from "listr2";
 import pc from "picocolors";
 
 import { envString, epochMillisNow } from "@/effect-kit";
 import { terminalSession, withTerminalInput } from "@/terminal-alert";
-import { withProgressPaused, writeOutput, type ProgressOptions } from "@/ui/progress";
+import { withProgressPaused, writeOutput } from "@/ui/progress";
+import type { ProgressOptions } from "@/ui/progress";
 import { ProgressRenderer, taskOutputs } from "@/ui/renderer";
 import { ui } from "@/ui/style";
 

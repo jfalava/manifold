@@ -21,8 +21,8 @@ import {
   githubSubjectEffect,
   hashOpaque,
   MANIFOLD_CLI_OAUTH_CLIENT_ID,
-  type ManifoldOAuthTokenResponse,
 } from "./manifold-oauth";
+import type { ManifoldOAuthTokenResponse } from "./manifold-oauth";
 
 export const DEVICE_CODE_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code";
 export const DEVICE_GRANT_TTL_SECONDS = 600;

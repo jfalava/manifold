@@ -3,11 +3,8 @@ import * as Effect from "effect/Effect";
 import { Schema } from "effect";
 import { manifoldUserAgent } from "@manifold/json";
 import type { CanonicalSearchProviderFilter, RegistryEntry } from "@manifold/contract";
-import {
-  createAniListSource,
-  createMyAnimeListSource,
-  type CanonicalFetcher,
-} from "@manifold/canonical/sources";
+import { createAniListSource, createMyAnimeListSource } from "@manifold/canonical/sources";
+import type { CanonicalFetcher } from "@manifold/canonical/sources";
 import type {
   CanonicalEntry,
   CanonicalSearchResult,
@@ -67,7 +64,7 @@ const selectedSourcesEffect = (env: Env, provider: CanonicalProviderFilter) =>
     const userAgent = manifoldUserAgent("api");
 
     const fetcher: CanonicalFetcher = (input, init) =>
-      platformFetch(input, { ...init, signal: AbortSignal.timeout(5_000) });
+      platformFetch(input, { ...init, signal: AbortSignal.timeout(5000) });
 
     if (provider === "all" || provider === "anilist") {
       sources.push(createAniListSource({ userAgent, fetcher }));

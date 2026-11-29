@@ -10,19 +10,16 @@ import {
   numberField,
   objectField,
   stringField,
-  type JsonObject,
-  type JsonValue,
-  type FetchResponse,
   uniqueStrings,
 } from "@manifold/json";
-import {
-  canonicalId,
-  type CanonicalEntry,
-  type CanonicalMetadata,
-  type CanonicalSearchOptions,
-  type CanonicalSearchResult,
-  type CanonicalSearchSource,
-  CanonicalSourceError,
+import type { JsonObject, JsonValue, FetchResponse } from "@manifold/json";
+import { canonicalId, CanonicalSourceError } from "./index";
+import type {
+  CanonicalEntry,
+  CanonicalMetadata,
+  CanonicalSearchOptions,
+  CanonicalSearchResult,
+  CanonicalSearchSource,
 } from "./index";
 
 export const ANILIST_GRAPHQL_ENDPOINT = "https://graphql.anilist.co";
@@ -136,7 +133,7 @@ const requestJson = (
         catch: () => sourceError(provider, "failed to read error body"),
       }).pipe(Effect.orElseSucceed(() => ""));
 
-      const detail = responseBody.replace(/\s+/g, " ").trim().slice(0, 500);
+      const detail = responseBody.replaceAll(/\s+/g, " ").trim().slice(0, 500);
 
       const headers = [
         response.headers.get("retry-after")

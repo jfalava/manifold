@@ -7,27 +7,22 @@ import { Badge, Banner, Button, Input, Tabs, Text } from "@cloudflare/kumo";
 import { stringField } from "@manifold/json";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
 import {
-  adminTableFeatures,
   DataTable,
   FilterToggle,
-  type FilterToggleVariant,
   usePagedTable,
   useSearchPagination,
 } from "../components/data-table";
-import {
-  EVENTS_LIST_LIMIT,
-  loadOperations,
-  OPS_LIST_LIMIT,
-  retryOp,
-  type ListEventItem,
-  type LoadOperationsResult,
-  type SyncOpItem,
-} from "../lib/registry";
-import { parseTablePaginationSearch, type TablePaginationSearch } from "../lib/table-view-state";
-import { useRefreshingLoad, type Act } from "../lib/use-load";
+import type { adminTableFeatures, FilterToggleVariant } from "../components/data-table";
+import { EVENTS_LIST_LIMIT, loadOperations, OPS_LIST_LIMIT, retryOp } from "../lib/registry";
+import type { ListEventItem, LoadOperationsResult, SyncOpItem } from "../lib/registry";
+import { parseTablePaginationSearch } from "../lib/table-view-state";
+import type { TablePaginationSearch } from "../lib/table-view-state";
+import { useRefreshingLoad } from "../lib/use-load";
+import type { Act } from "../lib/use-load";
 
 type OperationsSearch = {
   readonly tab?: "operations" | "logs";
@@ -37,7 +32,7 @@ type OperationsSearch = {
   readonly logsPageSize?: number;
 };
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: TanStack Router search values are narrowed by this route boundary
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: TanStack Router search values are narrowed by this route boundary
 function validateOperationsSearch(search: Record<string, unknown>): OperationsSearch {
   const ops = parseTablePaginationSearch(search, "ops");
   const logs = parseTablePaginationSearch(search, "logs");

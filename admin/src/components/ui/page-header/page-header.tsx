@@ -1,4 +1,5 @@
-import { Tabs, cn, type TabsItem } from "@cloudflare/kumo";
+import { Tabs, cn } from "@cloudflare/kumo";
+import type { TabsItem } from "@cloudflare/kumo";
 import type { ReactNode } from "react";
 
 export const KUMO_PAGE_HEADER_VARIANTS = {

@@ -5,18 +5,13 @@ import { Command, Flag } from "effect/cli";
 import { errorMessage } from "@manifold/json";
 
 import { ANILIST_REDIRECT_URI, resolveAniListToken } from "@/login/anilist";
-import { fetchAniListMangaEntries, type AniListEntry } from "@/anilist";
+import { fetchAniListMangaEntries } from "@/anilist";
+import type { AniListEntry } from "@/anilist";
 import { runMigration } from "@/migration";
 import { createMangaDexTokenManager } from "@/mangadex-token";
 import { mangadexCredentialFlags, requireMangaDexCredentials } from "@/mangadex-session";
-import {
-  abortFrame,
-  closeFrame,
-  createRun,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
+import { abortFrame, closeFrame, createRun, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
 
 interface Al2mdCtx extends RunContext {
   entries: readonly AniListEntry[];
