@@ -55,13 +55,12 @@ export const DisconnectAuthInput = Schema.Struct({ provider: AuthProvider });
  * Decode one server-function input, keeping only the declared fields. The
  * error names the function and nothing else: an input can carry a token.
  */
-export const decodeInput = <A, I>(
+export const decodeInput = <A>(
   schema: Schema.ConstraintDecoder<A>,
   name: string,
-  input: I,
+  input: unknown,
 ): A => {
-  const untrusted: unknown = input;
-  const decoded = Schema.decodeUnknownOption(schema)(untrusted);
+  const decoded = Schema.decodeUnknownOption(schema)(input);
 
   if (Option.isNone(decoded)) {
     throw new Error(`Invalid input for ${name}`);

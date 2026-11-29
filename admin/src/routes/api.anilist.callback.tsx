@@ -69,14 +69,15 @@ const NO_TOKEN =
   "No access_token in the URL. Use Credentials → paste token, or try Authorize again.";
 
 function initialDetail(capture: Capture): string {
-  switch (capture.kind) {
-    case "token":
-      return "Importing the AniList token…";
-    case "error":
-      return capture.message;
-    case "empty":
-      return NO_TOKEN;
+  if (capture.kind === "token") {
+    return "Importing the AniList token…";
   }
+
+  if (capture.kind === "error") {
+    return capture.message;
+  }
+
+  return NO_TOKEN;
 }
 
 function AniListCallbackPage() {
