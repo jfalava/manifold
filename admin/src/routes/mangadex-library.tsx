@@ -200,8 +200,8 @@ function MangaDexLibraryPage() {
           ? `Loaded ${library.length} titles from MangaDex. ${NO_LOCAL_CACHE}`
           : `Cached ${library.length} titles from MangaDex.`,
       );
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+    } catch (error_) {
+      setError(error_ instanceof Error ? error_.message : String(error_));
     } finally {
       setSyncing(false);
       setLoading(false);
@@ -223,8 +223,8 @@ function MangaDexLibraryPage() {
             merged.meta === undefined ? ` ${NO_LOCAL_CACHE}` : ""
           }`,
         );
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : String(cause));
+      } catch (error_) {
+        setError(error_ instanceof Error ? error_.message : String(error_));
       } finally {
         setRefreshingStatus(undefined);
       }
@@ -286,8 +286,8 @@ function MangaDexLibraryPage() {
       setNotice(
         `${item.title ?? item.mangaDexId} → ${formatMangaDexStatus(isUnset ? "unset" : next)}`,
       );
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+    } catch (error_) {
+      setError(error_ instanceof Error ? error_.message : String(error_));
     } finally {
       setSavingId(undefined);
     }

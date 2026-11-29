@@ -251,7 +251,7 @@ export const drainAniListOpsPassEffect = (
           ok: true as const,
           mediaListEntryId,
         })),
-        Effect.catch((cause) => Effect.succeed({ ok: false as const, cause })),
+        Effect.catch((error) => Effect.succeed({ ok: false as const, cause: error })),
       );
 
       if (!outcome.ok && isAniListServiceFailure(outcome.cause)) {

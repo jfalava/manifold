@@ -274,7 +274,7 @@ describe("aniListRequest throttling", () => {
 
     const rejected = await saveAniListStatus("t", "42", "reading").then(
       () => undefined,
-      (cause: unknown) => cause,
+      (error: unknown) => error,
     );
 
     expect(rejected).toMatchObject({ message: "AniList error: Not Found." });

@@ -32,8 +32,6 @@ export default defineConfig({
     "packages/**",
     "router/**",
     "tracker/**",
-    // Vendored from upstream anti-slop; not ours to reformat.
-    "tools/**",
     "node_modules/**",
     // machine-memory init owns the managed block in this file.
     "AGENTS.md",

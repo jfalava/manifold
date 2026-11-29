@@ -381,10 +381,10 @@ const matchAniListToMalEffect = (
             candidates.set(hit.id, hit);
           }
         }),
-        Effect.catch((cause) =>
+        Effect.catch((error) =>
           Effect.sync(() => {
             // One bad title must not abort the whole library import or spam stdout.
-            searchError = errorMessage(cause);
+            searchError = errorMessage(error);
           }),
         ),
       );
@@ -475,10 +475,10 @@ const runAl2malEffect = (options: {
           Effect.map(() => {
             written += 1;
           }),
-          Effect.catch((cause) =>
+          Effect.catch((error) =>
             Effect.sync(() => {
               failed += 1;
-              entry.error = errorMessage(cause);
+              entry.error = errorMessage(error);
             }),
           ),
         );

@@ -27,15 +27,10 @@ if (listed.status !== 0) {
   throw new Error(`git ls-files failed: ${listed.stderr}`);
 }
 
-// Vendored upstream code and generated files are not ours to edit.
+// Generated files are not ours to edit.
 const files = listed.stdout
   .split("\0")
-  .filter(
-    (file) =>
-      file !== "" &&
-      !file.startsWith("tools/oxlint/anti-slop/") &&
-      !file.endsWith("routeTree.gen.ts"),
-  );
+  .filter((file) => file !== "" && !file.endsWith("routeTree.gen.ts"));
 
 const problems: string[] = [];
 

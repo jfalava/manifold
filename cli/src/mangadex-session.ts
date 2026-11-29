@@ -198,9 +198,9 @@ export const runMangaDexWrites = async (
     const label = batch.titles[mangaId] ?? mangaId;
 
     try {
-      await writeOnce(mangaId).catch(async (cause: unknown) => {
-        if (!(cause instanceof MangaDexSourceError && cause.status === 401)) {
-          throw cause;
+      await writeOnce(mangaId).catch(async (error: unknown) => {
+        if (!(error instanceof MangaDexSourceError && error.status === 401)) {
+          throw error;
         }
 
         await session.refresh();
@@ -210,8 +210,8 @@ export const runMangaDexWrites = async (
       if (batch.listWritten) {
         frameDetail(`  ${label} ${batch.verb}`);
       }
-    } catch (cause) {
-      failures.push(`${label}: ${errorMessage(cause)}`);
+    } catch (error) {
+      failures.push(`${label}: ${errorMessage(error)}`);
     }
 
     done += 1;
