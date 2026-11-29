@@ -9,8 +9,8 @@ import {
   fetchViewer,
   retryAfterMs,
   selectWipeActivities,
-  type Activity,
 } from "../src/anilist-wipe";
+import type { Activity } from "../src/anilist-wipe";
 
 const mangaListActivity = (id: number): Activity => ({
   type: "MANGA_LIST",

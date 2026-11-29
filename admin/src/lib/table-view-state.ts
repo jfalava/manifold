@@ -16,7 +16,7 @@ function positiveInteger(value: unknown): number | undefined {
 
 /** Parse a table's page state from TanStack Router's default search values. */
 export function parseTablePaginationSearch(
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: TanStack Router supplies parsed search values; this boundary parser narrows only the keys it owns
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: TanStack Router supplies parsed search values; this boundary parser narrows only the keys it owns
   search: Record<string, unknown>,
   prefix = "",
 ): TablePaginationSearch {

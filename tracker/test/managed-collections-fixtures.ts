@@ -2,9 +2,11 @@
 /** @effect-diagnostics globalJson:off */
 import { vi } from "vitest";
 
-import { isJsonObject, isString, type JsonObject } from "@manifold/json";
+import { isJsonObject, isString } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import type { PersonalApiClient } from "@manifold/paperback-runtime";
-import { ContentRating, type SourceManga } from "@paperback/types";
+import { ContentRating } from "@paperback/types";
+import type { SourceManga } from "@paperback/types";
 
 import { MANAGED_COLLECTIONS } from "../src/MANIFOLD/managed-collections";
 

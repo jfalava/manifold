@@ -1,5 +1,6 @@
 import { Effect, Option, Schema } from "effect";
 import { Command, Flag } from "effect/cli";
+import type { RegistryListEntry } from "@manifold/contract";
 import {
   decodeResponse,
   CanonicalIdentity,
@@ -7,34 +8,25 @@ import {
   OpsListResponse,
   OpsSummaryResponse,
   RegistryEntriesResponse,
-  RegistryListEntry,
   RegistryListResponse,
   SyncOp,
   UpdatedCountResponse,
 } from "@manifold/contract";
-import {
-  errorMessage,
-  isJsonObject,
-  isJsonValue,
-  manifoldUserAgent,
-  type JsonValue,
-} from "@manifold/json";
+import { errorMessage, isJsonObject, isJsonValue, manifoldUserAgent } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 
-import { fetchAniListMangaEntries, type AniListEntry } from "@/anilist";
-import {
-  drainAniListOpsPassEffect,
-  type DrainApiClient,
-  type DrainPassSummary,
-  type PendingAniListOp,
-} from "@/anilist-drain";
+import { fetchAniListMangaEntries } from "@/anilist";
+import type { AniListEntry } from "@/anilist";
+import { drainAniListOpsPassEffect } from "@/anilist-drain";
+import type { DrainApiClient, DrainPassSummary, PendingAniListOp } from "@/anilist-drain";
 import { resolveAniListToken } from "@/login/anilist";
 import {
   DEFAULT_API_ORIGIN,
   loadManifoldSession,
   normalizeOrigin,
   refreshManifoldSession,
-  type ManifoldSession,
 } from "@/login/manifold";
+import type { ManifoldSession } from "@/login/manifold";
 import { resolveValue } from "@/env-resolve";
 import {
   abortFrame,
@@ -54,8 +46,8 @@ import {
   platformFetch,
   runHost,
   sleep,
-  type CliEffectError,
 } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 
 const ANILIST_TO_REGISTRY = {
   CURRENT: "reading",
@@ -597,7 +589,7 @@ export const opsCommand = Command.make("ops").pipe(
 
             // Long-running unit: never close the frame; journald captures stdout.
             for (;;) {
-              const passResult = yield* onePass().pipe(
+              yield* onePass().pipe(
                 Effect.map(() => ({ ok: true as const })),
                 Effect.catch((cause) =>
                   Effect.sync(() => {
@@ -612,7 +604,6 @@ export const opsCommand = Command.make("ops").pipe(
                 ),
               );
 
-              void passResult;
               yield* sleep(interval * 1000);
             }
           }).pipe(Effect.ensuring(Effect.sync(progress.finish)));

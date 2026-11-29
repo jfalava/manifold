@@ -11,8 +11,8 @@ import {
   manifoldUserAgent,
   objectField,
   stringField,
-  type JsonObject,
 } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { toPrettyJsonText } from "@manifold/json/text";
 import { ListStatus } from "@manifold/contract";
 import { MANGADEX_CONTENT_RATINGS } from "@manifold/mangadex";
@@ -26,8 +26,8 @@ import {
   runHost,
   sleep as sleepEffect,
   sleepPromise,
-  type CliEffectError,
 } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 import { aniListGraphqlEffect } from "@/anilist-request";
 
 /**
@@ -166,8 +166,8 @@ export const normalizeTitle = (title: string): string =>
   title
     .toLocaleLowerCase()
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
+    .replaceAll(/[\u0300-\u036f]/g, "")
+    .replaceAll(/[^a-z0-9]+/g, " ")
     .trim();
 
 // ---------- Phase A: export ----------

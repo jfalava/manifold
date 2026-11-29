@@ -1,15 +1,12 @@
 import {
   AuthConnection as AuthConnectionSchema,
-  type AuthConnection as ContractAuthConnection,
   AuthConnectionsResponse,
   AuthDisconnectedResponse,
-  type AuthProvider as ContractAuthProvider,
   decodeResponseEffect,
   EventsListResponse,
   ListState,
   MangaDexLibraryResponse,
   MangaDexLibrarySummary as MangaDexLibrarySummarySchema,
-  type MangaDexLibrarySummary as ContractMangaDexLibrarySummary,
   MangaDexLibrarySummaryResponse,
   MangaDexStatsResponse,
   OAuthStart,
@@ -17,17 +14,22 @@ import {
   OkWithListStateResponse,
   OpsListResponse,
   OpsSummary as OpsSummarySchema,
-  type OpsSummary as ContractOpsSummary,
   OpsSummaryResponse,
   RegistryEntry as ContractRegistryEntry,
-  type RegistryListEntry,
   RegistryListResponse,
   RegistrySummary as RegistrySummarySchema,
-  type RegistrySummary as ContractRegistrySummary,
   RegistrySummaryResponse,
-  ResponseDecodeError,
   SyncOp,
-  type ListEvent,
+} from "@manifold/contract";
+import type {
+  ResponseDecodeError,
+  AuthConnection as ContractAuthConnection,
+  AuthProvider as ContractAuthProvider,
+  MangaDexLibrarySummary as ContractMangaDexLibrarySummary,
+  OpsSummary as ContractOpsSummary,
+  RegistryListEntry,
+  RegistrySummary as ContractRegistrySummary,
+  ListEvent,
 } from "@manifold/contract";
 import { isJsonObject, isJsonValue, isString, manifoldUserAgent } from "@manifold/json";
 import { createServerFn } from "@tanstack/react-start";
@@ -56,12 +58,8 @@ import {
   SetMangaDexStatusInput,
   UnlinkProviderInput,
 } from "./registry-inputs";
-import {
-  cachedJsonProgram,
-  type CacheDecoder,
-  invalidateCachedJsonProgram,
-  type ComputedSnapshot,
-} from "./server-cache";
+import { cachedJsonProgram, invalidateCachedJsonProgram } from "./server-cache";
+import type { CacheDecoder, ComputedSnapshot } from "./server-cache";
 
 const MANIFOLD_API_ORIGIN = "https://manifold.jfa.dev/api";
 const JsonString = Schema.fromJsonString(Schema.Unknown);

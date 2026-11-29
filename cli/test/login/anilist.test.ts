@@ -67,7 +67,7 @@ describe("AniList authorization", () => {
     );
     await expect(exchangeAniListCode("client", "secret", "code")).resolves.toEqual({
       accessToken: "tok",
-      expiresAt: now + 3600_000,
+      expiresAt: now + 3_600_000,
     });
   });
 

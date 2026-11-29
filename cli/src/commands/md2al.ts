@@ -11,14 +11,8 @@ import {
   missingMangaDexCredentials,
   resolveMangaDexCredentials,
 } from "@/mangadex-session";
-import {
-  abortFrame,
-  closeFrame,
-  createRun,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
+import { abortFrame, closeFrame, createRun, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
 import {
   cachedMatchesFor,
   collectProgress,
@@ -27,9 +21,8 @@ import {
   phaseExport,
   phaseMatch,
   saveMatches,
-  type MatchResult,
-  type MdLibraryEntry,
 } from "@/md2al-core";
+import type { MatchResult, MdLibraryEntry } from "@/md2al-core";
 
 interface Md2alCtx extends RunContext {
   limited: MdLibraryEntry[];

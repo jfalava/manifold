@@ -2,7 +2,8 @@
 /* Copyright © 2026 Inkdex; modifications Copyright © 2026 Jorge Fernando Álava. */
 /* Modified by Manifold on 2026-09-05. See ATTRIBUTIONS.md. */
 
-import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/types";
+import { ContentRating, SourceIntents } from "@paperback/types";
+import type { ExtensionInfo } from "@paperback/types";
 import pkg from "../../package.json" with { type: "json" };
 
 export default {

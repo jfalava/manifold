@@ -9,8 +9,8 @@ const normalizeSearchText = (value: string): string =>
   value
     .normalize("NFKC")
     .toLocaleLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .replace(/\s+/g, " ")
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .replaceAll(/\s+/g, " ")
     .trim();
 
 const matchRank = (query: string, titles: readonly string[]): number | undefined => {

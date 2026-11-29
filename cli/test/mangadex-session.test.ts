@@ -3,7 +3,8 @@ import { Effect } from "effect";
 import { afterEach, describe, expect, test } from "vitest";
 import { createMangaDexClient, MangaDexSourceError } from "@manifold/mangadex";
 
-import { runMangaDexWrites, type MangaDexSession } from "../src/mangadex-session";
+import { runMangaDexWrites } from "../src/mangadex-session";
+import type { MangaDexSession } from "../src/mangadex-session";
 import type { PhaseReporter } from "../src/ui";
 
 const fakeSession = (): MangaDexSession & { readonly refreshes: () => number } => {

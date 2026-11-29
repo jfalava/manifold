@@ -16,16 +16,17 @@ import {
   decodeAniListViewer,
   isAniListServiceFailure,
   viewerQuery,
-  type AniListServiceFailure,
-  type AniListTransport,
 } from "@manifold/paperback-runtime/anilist";
+import type { AniListServiceFailure, AniListTransport } from "@manifold/paperback-runtime/anilist";
 import { Effect } from "effect";
 
-import { parsePendingAniListOp, type PendingAniListOp } from "@manifold/contract";
+import { parsePendingAniListOp } from "@manifold/contract";
+import type { PendingAniListOp } from "@manifold/contract";
 
 export type { PendingAniListOp };
 
-import { cliError, fromPromise, platformFetch, runHost, type CliEffectError } from "@/effect-kit";
+import { cliError, fromPromise, platformFetch, runHost } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 
 const DRAIN_BATCH_LIMIT = 25;
 

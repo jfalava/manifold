@@ -13,9 +13,8 @@ import {
   ParseRequestError,
   ResponseEncodeError,
   tryPromise,
-  type RouteContext,
-  type RouteError,
 } from "./http";
+import type { RouteContext, RouteError } from "./http";
 import { ManifoldSync } from "./manifold-sync";
 import { handleAuth, handleHealth } from "./routes/health-auth";
 import { handleBackups } from "./routes/backups";

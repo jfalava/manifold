@@ -1,5 +1,6 @@
 import { SkeletonLine, Table } from "@cloudflare/kumo";
-import { flexRender, type ReactTable, type Row, type RowData } from "@tanstack/react-table";
+import { flexRender } from "@tanstack/react-table";
+import type { ReactTable, Row, RowData } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 
 import type { AdminTableFeatures } from "./features";

@@ -5,21 +5,15 @@ import { AuthConnection } from "@manifold/contract";
 import { errorMessage } from "@manifold/json";
 
 import { fetchAniListMangaEntries } from "@/anilist";
-import { createMalTitleSearch, runAl2mal, type Al2malReport } from "@/al2mal-core";
+import { createMalTitleSearch, runAl2mal } from "@/al2mal-core";
+import type { Al2malReport } from "@/al2mal-core";
 import { apiCall, apiConfig, backupCheckApiFlags } from "@/commands/toolbox";
 import { resolveValue } from "@/env-resolve";
 import { resolveAniListToken } from "@/login/anilist";
 import { loadMalSession, saveMalSession } from "@/login/mal-session";
 import { createMalClient } from "@/mal";
-import {
-  abortFrame,
-  closeFrame,
-  createRun,
-  frameDetail,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
+import { abortFrame, closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
 import { cliError, envString } from "@/effect-kit";
 
 interface Al2malCtx extends RunContext {

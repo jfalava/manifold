@@ -11,7 +11,8 @@ import {
   RegistryEntry,
   OpsListResponse,
 } from "@manifold/contract";
-import { isJsonValue, type JsonValue } from "@manifold/json";
+import { isJsonValue } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 
 const fixture = `

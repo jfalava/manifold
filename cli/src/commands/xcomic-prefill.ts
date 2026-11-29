@@ -22,8 +22,8 @@ import {
   selectXComicCandidate,
   XComicBlockedError,
   XCOMIC_ORIGIN,
-  type XComicCandidate,
 } from "@/xcomic";
+import type { XComicCandidate } from "@/xcomic";
 import { closeFrame, createProgress, frameDetail, openFrame } from "@/ui";
 
 const XCOMIC_RESUME_POLICY = {
@@ -52,7 +52,7 @@ export const xcomicPrefillCommand = Command.make("xcomic", {
     Flag.withDefault(XCOMIC_ORIGIN),
     Flag.withDescription("Explicit XComic HTTPS mirror; no automatic failover."),
   ),
-  delay: Flag.Int("delay").pipe(Flag.withDefault(1_500)),
+  delay: Flag.Int("delay").pipe(Flag.withDefault(1500)),
   maxPages: Flag.Int("max-pages").pipe(Flag.withDefault(200)),
   report: Flag.String("report").pipe(Flag.optional),
   resume: Flag.String("resume").pipe(

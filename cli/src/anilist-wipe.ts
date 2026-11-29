@@ -10,8 +10,8 @@ import {
   numberField,
   objectField,
   stringField,
-  type JsonValue,
 } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import { Effect } from "effect";
 
@@ -23,8 +23,8 @@ import {
   platformFetch,
   runHost,
   sleep,
-  type CliEffectError,
 } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 
 const USER_AGENT = manifoldUserAgent("cli");
 

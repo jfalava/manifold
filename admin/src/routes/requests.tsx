@@ -2,7 +2,8 @@ import { Banner, Empty, Surface, Table, Text } from "@cloudflare/kumo";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { RequestsPending } from "../components/loading";
-import { getAnalyticsSnapshot, type LogicalWorker } from "../lib/analytics";
+import { getAnalyticsSnapshot } from "../lib/analytics";
+import type { LogicalWorker } from "../lib/analytics";
 import { useLoad } from "../lib/use-load";
 
 export const Route = createFileRoute("/requests")({

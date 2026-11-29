@@ -1,7 +1,8 @@
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalJson:off */
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { isFiniteNumber, isJsonObject, type JsonObject, type JsonValue } from "@manifold/json";
+import { isFiniteNumber, isJsonObject } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 
 const decodeObject = (value: JsonValue): JsonObject | undefined =>
   isJsonObject(value) ? value : undefined;

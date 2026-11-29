@@ -1,12 +1,6 @@
 import { DateTime, Effect } from "effect";
-import {
-  isFiniteNumber,
-  isJsonObject,
-  isString,
-  numberField,
-  objectField,
-  type JsonObject,
-} from "@manifold/json";
+import { isFiniteNumber, isJsonObject, isString, numberField, objectField } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { parseJsonText } from "@manifold/json/text";
 
 export const MD_STATS_TTL_MS = 24 * 60 * 60 * 1000;

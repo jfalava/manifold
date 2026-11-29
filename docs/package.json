@@ -30,7 +30,7 @@
     "@fontsource/zilla-slab": "catalog:fonts",
     "@iconify-json/ph": "1.2.2",
     "@manifold/json": "workspace:*",
-    "astro": "~7.4.13",
+    "astro": "7.4.13",
     "astro-icon": "1.2.0",
     "astro-og-canvas": "0.13.3",
     "canvaskit-wasm": "0.42.0",

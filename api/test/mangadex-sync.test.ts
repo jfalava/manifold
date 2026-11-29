@@ -5,7 +5,8 @@ import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare, Response as WorkerResponse } from "miniflare";
 import { Effect, Schema } from "effect";
 import { MangaDexEntryStat, MangaDexLibraryItem, SyncOp } from "@manifold/contract";
-import { isJsonValue, type JsonObject, type JsonValue } from "@manifold/json";
+import { isJsonValue } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 
 // The production DO and its SQLite schema run in workerd, one object per
@@ -400,8 +401,8 @@ describe("MangaDex sync against a mocked upstream", () => {
 
     const first = await drain(nonce);
     expect(first.ops[0]).toMatchObject({ opId: "slow", state: "pending", attempts: 1 });
-    expect(first.alarmInMs).toBeGreaterThan(3_000);
-    expect(first.alarmInMs).toBeLessThanOrEqual(5_000);
+    expect(first.alarmInMs).toBeGreaterThan(3000);
+    expect(first.alarmInMs).toBeLessThanOrEqual(5000);
 
     // An alarm that fires before the delay has passed leaves the op alone.
     const early = await drain(nonce);
@@ -409,7 +410,7 @@ describe("MangaDex sync against a mocked upstream", () => {
 
     const waits: (number | null)[] = [];
 
-    for (const delay of [5_000, 20_000, 80_000]) {
+    for (const delay of [5000, 20_000, 80_000]) {
       await request({ action: "elapse", nonce, ms: delay });
       waits.push((await drain(nonce)).alarmInMs);
     }
@@ -446,17 +447,17 @@ describe("MangaDex sync against a mocked upstream", () => {
   it("counts read chapters over the whole feed of a series longer than one page", async () => {
     const nonce = "long-series";
     await request({ action: "login", nonce });
-    feedLength = 1_200;
+    feedLength = 1200;
 
     const stats = Schema.decodeUnknownSync(Schema.Record(Schema.String, MangaDexEntryStat))(
       await request({ action: "stats", nonce, ids: ["md-long"] }),
     );
 
     expect(stats["md-long"]).toMatchObject({
-      readChapters: 1_200,
-      totalListed: 1_200,
-      lastRead: 1_200,
-      latestChapter: 1_200,
+      readChapters: 1200,
+      totalListed: 1200,
+      lastRead: 1200,
+      latestChapter: 1200,
       percent: 100,
     });
   });
@@ -464,17 +465,17 @@ describe("MangaDex sync against a mocked upstream", () => {
   it("answers with the pages it could read when a later feed page fails, and reads the feed again next time", async () => {
     const nonce = "feed-page-fails";
     await request({ action: "login", nonce });
-    feedLength = 1_200;
-    feedFailsFromOffset = 1_000;
+    feedLength = 1200;
+    feedFailsFromOffset = 1000;
 
     const decode = Schema.decodeUnknownSync(Schema.Record(Schema.String, MangaDexEntryStat));
     const partial = decode(await request({ action: "stats", nonce, ids: ["md-cut"] }));
 
-    expect(partial["md-cut"]).toMatchObject({ readChapters: 1_000, totalListed: 1_200 });
+    expect(partial["md-cut"]).toMatchObject({ readChapters: 1000, totalListed: 1200 });
 
     feedFailsFromOffset = Number.POSITIVE_INFINITY;
     const whole = decode(await request({ action: "stats", nonce, ids: ["md-cut"] }));
 
-    expect(whole["md-cut"]).toMatchObject({ readChapters: 1_200, totalListed: 1_200 });
+    expect(whole["md-cut"]).toMatchObject({ readChapters: 1200, totalListed: 1200 });
   });
 });

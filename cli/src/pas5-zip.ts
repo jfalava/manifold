@@ -13,7 +13,7 @@ const CRC32_TABLE = (() => {
     let c = i;
 
     for (let k = 0; k < 8; k++) {
-      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      c = c & 1 ? 0xed_b8_83_20 ^ (c >>> 1) : c >>> 1;
     }
 
     table[i] = c >>> 0;
@@ -23,13 +23,13 @@ const CRC32_TABLE = (() => {
 })();
 
 const crc32 = (data: Uint8Array): number => {
-  let crc = 0xffffffff;
+  let crc = 0xff_ff_ff_ff;
 
   for (const byte of data) {
     crc = (CRC32_TABLE[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8);
   }
 
-  return (crc ^ 0xffffffff) >>> 0;
+  return (crc ^ 0xff_ff_ff_ff) >>> 0;
 };
 
 /** Builds a zip archive from UTF-8 text entries, in insertion order. */
@@ -45,9 +45,9 @@ export const buildZip = (entries: Record<string, string>): Buffer => {
     const crc = crc32(raw);
 
     const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0); // signature
+    local.writeUInt32LE(0x04_03_4b_50, 0); // signature
     local.writeUInt16LE(20, 4); // version needed
-    local.writeUInt16LE(0x0800, 6); // flags: UTF-8 names
+    local.writeUInt16LE(0x08_00, 6); // flags: UTF-8 names
     local.writeUInt16LE(8, 8); // method: deflate
     local.writeUInt16LE(0, 10); // mod time
     local.writeUInt16LE(0x21, 12); // mod date (2000-01-01)
@@ -59,10 +59,10 @@ export const buildZip = (entries: Record<string, string>): Buffer => {
     localChunks.push(local, nameBytes, deflated);
 
     const dir = Buffer.alloc(46);
-    dir.writeUInt32LE(0x02014b50, 0);
+    dir.writeUInt32LE(0x02_01_4b_50, 0);
     dir.writeUInt16LE(20, 4); // version made by
     dir.writeUInt16LE(20, 6); // version needed
-    dir.writeUInt16LE(0x0800, 8);
+    dir.writeUInt16LE(0x08_00, 8);
     dir.writeUInt16LE(8, 10);
     dir.writeUInt16LE(0, 12);
     dir.writeUInt16LE(0x21, 14);
@@ -84,7 +84,7 @@ export const buildZip = (entries: Record<string, string>): Buffer => {
   const centralBuf = Buffer.concat(centralChunks);
   const count = Object.keys(entries).length;
   const eocd = Buffer.alloc(22);
-  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt32LE(0x06_05_4b_50, 0);
   eocd.writeUInt16LE(0, 4);
   eocd.writeUInt16LE(0, 6);
   eocd.writeUInt16LE(count, 8);
@@ -100,7 +100,7 @@ const findEocd = (buf: Buffer): number => {
   const min = Math.max(0, buf.length - 22 - 65_536);
 
   for (let i = buf.length - 22; i >= min; i--) {
-    if (buf.readUInt32LE(i) === 0x06054b50) {
+    if (buf.readUInt32LE(i) === 0x06_05_4b_50) {
       return i;
     }
   }
@@ -133,7 +133,7 @@ export const readZipText = (buf: Buffer): ZipTextEntries => {
   for (let i = 0; i < count; i++) {
     requireRange(buf, ptr, 46, `central directory entry ${i}`);
 
-    if (buf.readUInt32LE(ptr) !== 0x02014b50) {
+    if (buf.readUInt32LE(ptr) !== 0x02_01_4b_50) {
       throw new Error(`Corrupt central directory at entry ${i}`);
     }
 
@@ -148,7 +148,7 @@ export const readZipText = (buf: Buffer): ZipTextEntries => {
     if (method === 0 || method === 8) {
       requireRange(buf, localOffset, 30, `the header of ${name}`);
 
-      if (buf.readUInt32LE(localOffset) !== 0x04034b50) {
+      if (buf.readUInt32LE(localOffset) !== 0x04_03_4b_50) {
         throw new Error(`Corrupt zip archive: no local header for ${name}`);
       }
 

@@ -1,6 +1,6 @@
 import type { SyncHost } from "./host";
 import { now, SYNC_DRAIN_LIMIT } from "./constants";
-import { type JsonObject } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import type {
   RegistryEntry,
@@ -12,17 +12,8 @@ import type {
   ReadingProgress,
   SyncOp,
 } from "../domain";
-import {
-  type EntryRow,
-  type ListStateRow,
-  type OpRow,
-  type ProgressRow,
-  type ProviderRow,
-  toListState,
-  toOp,
-  toProgress,
-  toRegistryEntry,
-} from "../sync-rows";
+import { toListState, toOp, toProgress, toRegistryEntry } from "../sync-rows";
+import type { EntryRow, ListStateRow, OpRow, ProgressRow, ProviderRow } from "../sync-rows";
 
 export function requireEntry(host: SyncHost, entryId: string): void {
   if (!readEntry(host, entryId, false)) {

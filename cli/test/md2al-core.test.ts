@@ -8,13 +8,8 @@ import { join } from "node:path";
 import type { JsonValue } from "@manifold/json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  cachedMatchesFor,
-  collectProgress,
-  phaseExport,
-  phaseMatch,
-  type MdLibraryEntry,
-} from "../src/md2al-core";
+import { cachedMatchesFor, collectProgress, phaseExport, phaseMatch } from "../src/md2al-core";
+import type { MdLibraryEntry } from "../src/md2al-core";
 import { parseJsonArray } from "./support/report";
 
 let tmpDir: string;

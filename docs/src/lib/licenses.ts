@@ -36,6 +36,13 @@ export const packages = [
     "excerpt": "MIT License Copyright (c) 2025 Cloudflare, Inc.\nPermission is hereby granted, free of\ncharge, to any person obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the Software without\nrestriction, including without limitation the rights to use, copy, modify, merge,"
   },
   {
+    "name": "@cloudflare/oxlint-config",
+    "version": "0.2.0",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/cloudflare/oxlint-config/blob/main/LICENSE",
+    "excerpt": "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n1. Definitions."
+  },
+  {
     "name": "@cloudflare/vite-plugin",
     "version": "1.70.2",
     "license": "MIT",
@@ -97,6 +104,13 @@ export const packages = [
     "license": "MIT",
     "licenseUrl": "https://unpkg.com/@iconify-json/ph@1.2.2/package.json",
     "excerpt": ""
+  },
+  {
+    "name": "@jfalava/ts-standard",
+    "version": "0.2.3",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/jfalava/ts-standard/blob/main/LICENSE",
+    "excerpt": "MIT License\nCopyright (c) 2026 jfalava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "@oxlint/plugins",

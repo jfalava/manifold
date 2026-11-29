@@ -5,11 +5,12 @@ import { anilistLinkOf, appendEvent, enqueueOp, readListState, requireEntry } fr
 import type { SyncHost } from "./host";
 import { now } from "./constants";
 import { newId } from "../effect-host";
-import { type JsonObject } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import type { ListState, NukeEntryInput, OpOrigin, SetListStateInput } from "../domain";
 import { createAniListListStateOpPayload } from "../list-state-op";
 import { MalBackupPayload } from "../mal-backup";
-import { type ListEventRow, type OpRow, toListEvent } from "../sync-rows";
+import { toListEvent } from "../sync-rows";
+import type { ListEventRow, OpRow } from "../sync-rows";
 
 const setListStateEffect = (host: SyncHost, entryId: string, input: SetListStateInput) =>
   Effect.gen(function* () {

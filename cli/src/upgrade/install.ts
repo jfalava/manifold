@@ -36,7 +36,9 @@ const isRetryableNetworkError = (cause: unknown): boolean =>
 const waitForRetry = (attempt: number): Promise<void> => {
   const delay = RETRY_DELAYS_MS[attempt - 1] ?? RETRY_DELAYS_MS[1];
 
-  return new Promise((resolve) => setTimeout(resolve, delay));
+  return new Promise((resolve) => {
+    setTimeout(resolve, delay);
+  });
 };
 
 const downloadAttempt = async (

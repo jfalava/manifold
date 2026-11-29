@@ -11,10 +11,10 @@
  */
 import { readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { isJsonObject, isString, objectField, stringField, type JsonObject } from "@manifold/json";
+import { isJsonObject, isString, objectField, stringField } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const root = resolve(import.meta.dirname, "../..");
 const destination = join(root, "docs/src/lib/licenses.ts");
 const licenseFilePattern = /^(licen[cs]e|copying)(\.(md|txt))?$/i;
 const fallbackLicenseFiles = ["LICENSE", "LICENSE.md", "LICENSE.txt", "license", "license.md"];

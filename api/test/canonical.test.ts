@@ -166,7 +166,7 @@ describe("personal canonical search", () => {
   it("aborts a hung AniList request before attempting MAL", async () => {
     const signals: AbortSignal[] = [];
     vi.spyOn(AbortSignal, "timeout").mockImplementation((delay) => {
-      expect(delay).toBe(5_000);
+      expect(delay).toBe(5000);
       const signal = AbortSignal.abort(new DOMException("Timed out", "TimeoutError"));
       signals.push(signal);
 

@@ -4,16 +4,16 @@ import { Badge, Banner, Button, Dialog, Input, Select, Text } from "@cloudflare/
 import { XIcon } from "@phosphor-icons/react";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
 import {
-  adminTableFeatures,
   DataTable,
   HoverCoverRow,
-  type FilterToggleVariant,
   usePagedTable,
   useSearchPagination,
 } from "../components/data-table";
+import type { adminTableFeatures, FilterToggleVariant } from "../components/data-table";
 import { RegistryFilterBar } from "../components/registry-filters";
 import { proxiedCoverUrl } from "../lib/mangadex";
 import { readMangaDexLibraryCache } from "../lib/mangadex-idb";
@@ -23,17 +23,19 @@ import {
   nukeEntry,
   saveListState,
   unlinkProvider,
-  type RegistryEntry,
 } from "../lib/registry";
+import type { RegistryEntry } from "../lib/registry";
 import {
   EMPTY_REGISTRY_FILTERS,
   matchesRegistryFilters,
   REGISTRY_PROVIDERS,
   REGISTRY_STATUSES as STATUSES,
-  type RegistryFilters,
 } from "../lib/registry-filters";
-import { parseTablePaginationSearch, type TablePaginationSearch } from "../lib/table-view-state";
-import { useRefreshingLoad, type Act } from "../lib/use-load";
+import type { RegistryFilters } from "../lib/registry-filters";
+import { parseTablePaginationSearch } from "../lib/table-view-state";
+import type { TablePaginationSearch } from "../lib/table-view-state";
+import { useRefreshingLoad } from "../lib/use-load";
+import type { Act } from "../lib/use-load";
 
 export const Route = createFileRoute("/registry")({
   validateSearch: parseTablePaginationSearch,

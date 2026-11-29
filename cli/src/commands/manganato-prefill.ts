@@ -8,8 +8,10 @@ import { Command, Flag } from "effect/cli";
 import type { ListrTask } from "listr2";
 import { RegistryEntry } from "@manifold/contract";
 import { errorMessage } from "@manifold/json";
-import { apiCall, apiConfig, listRegistryRows, type RegistryRow } from "@/commands/toolbox";
-import { classifyPage, openBunBrowserView, type BrowserView } from "@/browser-view";
+import { apiCall, apiConfig, listRegistryRows } from "@/commands/toolbox";
+import type { RegistryRow } from "@/commands/toolbox";
+import { classifyPage, openBunBrowserView } from "@/browser-view";
+import type { BrowserView } from "@/browser-view";
 import { resolveValue } from "@/env-resolve";
 import {
   cliError,
@@ -35,23 +37,19 @@ import {
   manganatoSearchPlans,
   recommendManganatoCandidate,
   selectManganatoCandidate,
-  type ManganatoCandidate,
-  type ManganatoChapterReference,
-  type ManganatoIdentity,
-  type ManganatoSelection,
+} from "@/manganato";
+import type {
+  ManganatoCandidate,
+  ManganatoChapterReference,
+  ManganatoIdentity,
+  ManganatoSelection,
 } from "@/manganato";
 import { withProgramStatus } from "@/program-status";
 import { openRegistryReport } from "@/registry-report";
 import { matchesStatusFilter, parseStatusFilter, STATUS_FILTER_HINT } from "@/registry-status";
 import { terminalSession } from "@/terminal-alert";
-import {
-  closeFrame,
-  createRun,
-  frameDetail,
-  makePhaseReporter,
-  openFrame,
-  type RunContext,
-} from "@/ui";
+import { closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
+import type { RunContext } from "@/ui";
 
 /** Why a row was deferred instead of linked, as written to the prefill report. */
 const DEFERRED_NOTES = {
@@ -81,7 +79,7 @@ export const manganatoPrefillCommand = Command.make("manganato", {
     Flag.withDescription(STATUS_FILTER_HINT),
   ),
   delay: Flag.Int("delay").pipe(
-    Flag.withDefault(4_000),
+    Flag.withDefault(4000),
     Flag.withDescription("Milliseconds between MangaNato requests (default 4000)."),
   ),
   maxPages: Flag.Int("max-pages").pipe(
@@ -428,7 +426,7 @@ export const manganatoPrefillCommand = Command.make("manganato", {
                                       title,
                                     ),
                                 )
-                                .map((title) => title.trim().toLowerCase().replace(/\s+/g, " "))
+                                .map((title) => title.trim().toLowerCase().replaceAll(/\s+/g, " "))
                                 .filter((query) => /[\p{L}\p{N}]/u.test(query)),
                             ),
                           ]
@@ -441,7 +439,9 @@ export const manganatoPrefillCommand = Command.make("manganato", {
                     omittedTitles = loadedIdentity.discoveryTitles.filter(
                       (title) =>
                         !plans.some((plan) => plan.title === title) &&
-                        !fullTitleQueries.includes(title.trim().toLowerCase().replace(/\s+/g, " ")),
+                        !fullTitleQueries.includes(
+                          title.trim().toLowerCase().replaceAll(/\s+/g, " "),
+                        ),
                     );
 
                     if (identity.manualReview) {

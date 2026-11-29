@@ -20,15 +20,8 @@ import {
   SetListStateInput,
   UpsertEntryInput,
 } from "@manifold/contract";
-import {
-  jsonEncoded,
-  boundedInteger,
-  parseJson,
-  routeId,
-  tryPromise,
-  type RouteContext,
-  type RouteEffect,
-} from "../http";
+import { jsonEncoded, boundedInteger, parseJson, routeId, tryPromise } from "../http";
+import type { RouteContext, RouteEffect } from "../http";
 import { getRegistryCanonical } from "../canonical";
 
 export const handleRegistry = (ctx: RouteContext): RouteEffect =>

@@ -18,12 +18,12 @@ export const LAST_READ_NEVER = -63_114_076_800;
  * source binding so re-runs produce identical keys.
  */
 export const mangaInfoKey = (sourceId: string, mangaId: string): string => {
-  let hash = 0xcbf29ce484222325n;
+  let hash = 0xcb_f2_9c_e4_84_22_23_25n;
   const input = `${sourceId}|${mangaId}`;
 
   for (let i = 0; i < input.length; i++) {
     hash ^= BigInt(input.charCodeAt(i));
-    hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn;
+    hash = (hash * 0x1_00_00_00_01_b3n) & 0xff_ff_ff_ff_ff_ff_ff_ffn;
   }
 
   return BigInt.asIntN(64, hash).toString();
@@ -32,13 +32,13 @@ export const mangaInfoKey = (sourceId: string, mangaId: string): string => {
 /** Stable UUIDv4-shaped id derived from a seed (re-runs stay mergeable). */
 export const deterministicUuid = (seed: string): string => {
   const digest = new Uint8Array(16);
-  let h1 = 0x811c9dc5n;
-  let h2 = 0x1003fn | 0n;
+  let h1 = 0x81_1c_9d_c5n;
+  let h2 = 0x1_00_3fn | 0n;
 
   for (let i = 0; i < seed.length; i++) {
     const c = BigInt(seed.charCodeAt(i));
-    h1 = ((h1 ^ c) * 0x100000001b3n) & 0xffffffffffffffffn;
-    h2 = ((h2 * 31n + c) * 0x2545f491n) & 0xffffffffffffffffn;
+    h1 = ((h1 ^ c) * 0x1_00_00_00_01_b3n) & 0xff_ff_ff_ff_ff_ff_ff_ffn;
+    h2 = ((h2 * 31n + c) * 0x25_45_f4_91n) & 0xff_ff_ff_ff_ff_ff_ff_ffn;
   }
 
   const view = new DataView(digest.buffer);

@@ -1,4 +1,5 @@
-import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 
 export type ClientPagination = {
   readonly pageIndex: number;

@@ -5,7 +5,7 @@ import type { OpState, RegistryEntry } from "../domain";
 import { hostLogError } from "../effect-host";
 import { MalBackupPayload, resolveMalBackup, writeMalBackupStatus } from "../mal-backup";
 import { groupOutboxForDrain } from "../outbox-drain";
-import { type OpRow } from "../sync-rows";
+import type { OpRow } from "../sync-rows";
 import { getAuthAccessToken } from "./auth";
 import {
   MAX_ERROR_LENGTH,

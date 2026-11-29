@@ -1,13 +1,10 @@
-import {
-  ListrTaskEventType,
-  ListrTaskState,
-  type ListrRenderer,
-  type ListrRendererTask,
-} from "listr2";
+import { ListrTaskEventType, ListrTaskState } from "listr2";
+import type { ListrRenderer, ListrRendererTask } from "listr2";
 import pc from "picocolors";
 
 import { terminalSession, terminalText } from "@/terminal-alert";
-import { LiveProgress, writeOutput, type ProgressOptions } from "@/ui/progress";
+import { LiveProgress, writeOutput } from "@/ui/progress";
+import type { ProgressOptions } from "@/ui/progress";
 import { ui } from "@/ui/style";
 
 type RenderTask = ListrRendererTask<typeof ProgressRenderer>;

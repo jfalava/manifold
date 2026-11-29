@@ -1,5 +1,6 @@
 import { Effect, Option, Schema } from "effect";
-import { manifoldUserAgent, type JsonValue } from "@manifold/json";
+import { manifoldUserAgent } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 
 import {
@@ -10,8 +11,8 @@ import {
   platformFetch,
   runHost,
   sleep,
-  type CliEffectError,
 } from "@/effect-kit";
+import type { CliEffectError } from "@/effect-kit";
 
 export const DEFAULT_API_ORIGIN = "https://manifold.jfa.dev/api";
 export const MANIFOLD_CLI_OAUTH_CLIENT_ID = "manifold-cli";

@@ -31,8 +31,8 @@ export interface TerminalSessionOptions {
 export const terminalText = (text: string, limit = 192): string => {
   const cleaned = text
     // oxlint-disable-next-line no-control-regex -- Sanitize OSC metadata and live labels.
-    .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, " ")
-    .replace(/\s+/g, " ")
+    .replaceAll(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, " ")
+    .replaceAll(/\s+/g, " ")
     .trim();
 
   let result = "";
@@ -58,7 +58,7 @@ export const terminalText = (text: string, limit = 192): string => {
  * cursor, clear the screen, retitle the window or write the clipboard.
  */
 export const retainedOutput = (text: string): string =>
-  text.replace(
+  text.replaceAll(
     // oxlint-disable-next-line no-control-regex -- Sanitize text that reaches the terminal.
     /\u001b\[[0-9;]*m|\u001b\]8;;[^\u0000-\u001f\u007f-\u009f]*\u0007|[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,
     (match) => (match.length > 1 ? match : ""),

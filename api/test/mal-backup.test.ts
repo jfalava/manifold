@@ -1,11 +1,8 @@
 /** @effect-diagnostics asyncFunction:off */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Effect } from "effect";
-import {
-  CanonicalSourceError,
-  type CanonicalSearchResult,
-  type CanonicalSearchSource,
-} from "@manifold/canonical";
+import { CanonicalSourceError } from "@manifold/canonical";
+import type { CanonicalSearchResult, CanonicalSearchSource } from "@manifold/canonical";
 import type { ListStatus, RegistryEntry } from "@manifold/contract";
 import { chooseMalMatch, resolveMalBackup, writeMalBackupStatus } from "../src/mal-backup";
 import type { Env } from "../src/types";

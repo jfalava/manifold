@@ -1,9 +1,11 @@
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalDate:off */
 /** @effect-diagnostics globalJson:off */
-import { runInNewContext, type Context } from "node:vm";
+import { runInNewContext } from "node:vm";
+import type { Context } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
-import { isJsonValue, requestInitText, type JsonObject, type JsonValue } from "@manifold/json";
+import { isJsonValue, requestInitText } from "@manifold/json";
+import type { JsonObject, JsonValue } from "@manifold/json";
 import type { BrowserView } from "../src/browser-view";
 import type { ChapterCoverage } from "../src/chapter-coverage";
 import {
@@ -17,9 +19,8 @@ import {
   manganatoSearchPlans,
   recommendManganatoCandidate,
   selectManganatoCandidate,
-  type ManganatoChapterReference,
-  type ManganatoDetails,
 } from "../src/manganato";
+import type { ManganatoChapterReference, ManganatoDetails } from "../src/manganato";
 import { objectAt, parseJsonObject, required } from "./support/report";
 
 const identity = { titles: ["Giji Harem", "Pseudo Harem"], authors: ["Saitou Yuu"] };
@@ -1137,7 +1138,7 @@ describe("MangaNato identity and complete search", () => {
     for (const other of [
       listing("missing-date", [1, 2, 3]),
       listing("same-date", [1, 2, 3], older.coverage.latestChapterUpdatedAt),
-      listing("invalid-date", [1, 2, 3], NaN),
+      listing("invalid-date", [1, 2, 3], Number.NaN),
       listing("different-set", [2, 3, 4], newer.coverage.latestChapterUpdatedAt),
       listing("larger-with-gap", [2, 3, 4, 5], newer.coverage.latestChapterUpdatedAt),
     ]) {

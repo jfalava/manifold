@@ -7,11 +7,8 @@ import { Effect, Match } from "effect";
 import { describe, expect, it } from "vitest";
 
 import type { CliEffectError } from "../src/effect-kit";
-import {
-  encodeProgramStatus as encodeProgramStatusSource,
-  type ProgramStatus,
-  type StatusTerminator,
-} from "../src/program-status";
+import { encodeProgramStatus as encodeProgramStatusSource } from "../src/program-status";
+import type { ProgramStatus, StatusTerminator } from "../src/program-status";
 import { oscPayloads } from "./support/report";
 
 // Typed view: the declared error type reaches a `@/` path-alias import that oxlint's type-aware
@@ -82,10 +79,10 @@ describe("OSC 7501 reports", () => {
         message: "a:b;c=d",
       }),
     ).toBe(
-      "\x1b]7501;state=blocked:id=build/approval:kind=auth:progress=0:app=manifold:title=Y2Fmw6k=:msg=YTpiO2M9ZA==\x1b\\",
+      "\u001b]7501;state=blocked:id=build/approval:kind=auth:progress=0:app=manifold:title=Y2Fmw6k=:msg=YTpiO2M9ZA==\u001b\\",
     );
     expect(await Effect.runPromise(encodeProgramStatus({ state: "done" }, "bel"))).toBe(
-      "\x1b]7501;state=done\x07",
+      "\u001b]7501;state=done\u0007",
     );
   });
 
@@ -99,7 +96,7 @@ describe("OSC 7501 reports", () => {
       progress: 37,
     });
     expect(await encode({ state: "working", id: "build" })).toBe(
-      "\x1b]7501;state=working:id=build\x1b\\",
+      "\u001b]7501;state=working:id=build\u001b\\",
     );
   });
 
@@ -151,20 +148,20 @@ describe("program status CLI", () => {
     expect(result.status).toBe(0);
     expect(result.stdout + result.stderr).toContain("--hold");
     expect(result.stdout + result.stderr).toContain("--terminator");
-    expect(result.stdout).not.toContain("\x1b]7501;");
+    expect(result.stdout).not.toContain("\u001b]7501;");
   });
 
   it("refuses non-TTY stdout unless forced", () => {
     const result = run("--state", "done");
     expect(result.status).toBe(1);
     expect(result.stdout + result.stderr).toContain("TTY stdout");
-    expect(result.stdout).not.toContain("\x1b]7501;");
+    expect(result.stdout).not.toContain("\u001b]7501;");
   });
 
   it.each(["done", "error"])("leaves %s intact on successful exit", (state) => {
     const result = run("--force", "--state", state, "--message", "Demo");
     expect(result.status).toBe(0);
-    expect(result.stdout).toBe(`\x1b]7501;state=${state}:msg=RGVtbw==\x1b\\`);
+    expect(result.stdout).toBe(`\u001b]7501;state=${state}:msg=RGVtbw==\u001b\\`);
     expect(result.stderr).toContain(`Emitted ${state}`);
   });
 
@@ -191,7 +188,7 @@ describe("program status CLI", () => {
 
     expect(result.status).toBe(0);
     expect(result.stdout).toBe(
-      "\x1b]7501;state=blocked:id=demo/child:kind=question:progress=0:app=test-app:title=Y2Fmw6k=:msg=YTpiO2M9ZA==\x07",
+      "\u001b]7501;state=blocked:id=demo/child:kind=question:progress=0:app=test-app:title=Y2Fmw6k=:msg=YTpiO2M9ZA==\u0007",
     );
   });
 
@@ -209,21 +206,21 @@ describe("program status CLI", () => {
     ["--interval", "Infinity"],
     ["--state", "unknown"],
     ["--state", "working", "--progress", "101"],
-    ["--state", "idle", "--message", "\x1b]0;injected\x07"],
+    ["--state", "idle", "--message", "\u001b]0;injected\u0007"],
   ])("rejects invalid flags before emitting: %j", (...flags) => {
     const result = run("--force", ...flags);
     expect(result.status).toBe(1);
-    expect(result.stdout).not.toContain("\x1b]7501;");
+    expect(result.stdout).not.toContain("\u001b]7501;");
   });
 
   it("warns only for an explicit terminal-wide clear", () => {
     const root = run("--force", "--state", "clear");
     expect(root.status).toBe(0);
-    expect(root.stdout).toBe("\x1b]7501;state=clear\x1b\\");
+    expect(root.stdout).toBe("\u001b]7501;state=clear\u001b\\");
     expect(root.stderr).toContain("ALL program status records");
     const child = run("--force", "--state", "clear", "--id", "demo");
     expect(child.status).toBe(0);
-    expect(child.stdout).toBe("\x1b]7501;state=clear:id=demo\x1b\\");
+    expect(child.stdout).toBe("\u001b]7501;state=clear:id=demo\u001b\\");
     expect(child.stderr).not.toContain("ALL program status records");
   });
 
@@ -232,11 +229,11 @@ describe("program status CLI", () => {
     (interval) => {
       const result = run("--force", "--interval", interval);
       expect(result.status).toBe(0);
-      const sequences = result.stdout.split("\x1b\\").filter(Boolean);
-      const reports = sequences.filter((sequence) => sequence.startsWith("\x1b]7501;"));
+      const sequences = result.stdout.split("\u001b\\").filter(Boolean);
+      const reports = sequences.filter((sequence) => sequence.startsWith("\u001b]7501;"));
 
       const titles = sequences
-        .filter((sequence) => sequence.startsWith("\x1b]2;"))
+        .filter((sequence) => sequence.startsWith("\u001b]2;"))
         .map((sequence) => sequence.slice(4));
 
       expect(titles.slice(0, 5)).toEqual([
@@ -265,7 +262,9 @@ describe("program status CLI", () => {
       ).toEqual([...titles.slice(0, -1), "manifold: Done"]);
 
       for (const state of ["idle", "working", "blocked", "done", "error", "clear"]) {
-        expect(reports.some((report) => report.startsWith(`\x1b]7501;state=${state}`))).toBe(true);
+        expect(reports.some((report) => report.startsWith(`\u001b]7501;state=${state}`))).toBe(
+          true,
+        );
       }
 
       for (const kind of ["permission", "question", "auth"]) {
@@ -277,12 +276,12 @@ describe("program status CLI", () => {
         ).toBe(true);
       }
 
-      expect(reports).toContain("\x1b]7501;state=working:id=manifold-status-demo/sibling");
-      expect(reports).not.toContain("\x1b]7501;state=clear");
-      expect(reports.at(-2)).toBe("\x1b]7501;state=clear:id=manifold-status-demo");
+      expect(reports).toContain("\u001b]7501;state=working:id=manifold-status-demo/sibling");
+      expect(reports).not.toContain("\u001b]7501;state=clear");
+      expect(reports.at(-2)).toBe("\u001b]7501;state=clear:id=manifold-status-demo");
       expect(
         result.stdout.endsWith(
-          "\x1b]7501;state=done:app=manifold:title=bWFuaWZvbGQ6IERvbmU=:msg=UHJvZ3JhbSBzdGF0dXMgdG91ciBmaW5pc2hlZA==\x1b\\\x1b]2;\x1b\\",
+          "\u001b]7501;state=done:app=manifold:title=bWFuaWZvbGQ6IERvbmU=:msg=UHJvZ3JhbSBzdGF0dXMgdG91ciBmaW5pc2hlZA==\u001b\\\u001b]2;\u001b\\",
         ),
       ).toBe(true);
     },
@@ -309,7 +308,7 @@ describe("program status CLI", () => {
     );
 
     expect(stdout).toBe(
-      "\x1b]7501;state=blocked:id=demo/child:kind=auth:app=manifold\x1b\\\x1b]7501;state=idle:id=demo/child:app=manifold\x1b\\",
+      "\u001b]7501;state=blocked:id=demo/child:kind=auth:app=manifold\u001b\\\u001b]7501;state=idle:id=demo/child:app=manifold\u001b\\",
     );
   });
 
@@ -325,19 +324,19 @@ describe("program status CLI", () => {
         "--terminator",
         "bel",
       ],
-      "\x1b]7501;state=working:id=manifold-status-demo/sibling:app=manifold-worker",
+      "\u001b]7501;state=working:id=manifold-status-demo/sibling:app=manifold-worker",
     );
 
-    expect(stdout.startsWith("\x1b]2;manifold: Idle\x07")).toBe(true);
+    expect(stdout.startsWith("\u001b]2;manifold: Idle\u0007")).toBe(true);
     expect(stdout).toContain(
-      "\x1b]7501;state=blocked:id=manifold-status-demo/build/approval:kind=permission",
+      "\u001b]7501;state=blocked:id=manifold-status-demo/build/approval:kind=permission",
     );
     expect(
       stdout.endsWith(
-        "\x1b]7501;state=clear:id=manifold-status-demo\x07\x1b]7501;state=idle:app=manifold:title=bWFuaWZvbGQ6IENhbmNlbGxlZA==\x07\x1b]2;\x07",
+        "\u001b]7501;state=clear:id=manifold-status-demo\u0007\u001b]7501;state=idle:app=manifold:title=bWFuaWZvbGQ6IENhbmNlbGxlZA==\u0007\u001b]2;\u0007",
       ),
     ).toBe(true);
-    expect(stdout).not.toContain("\x1b]7501;state=clear\x07");
+    expect(stdout).not.toContain("\u001b]7501;state=clear\u0007");
   });
 });
 
@@ -387,12 +386,12 @@ describe("command program status", () => {
     ]);
 
     const reports = result.stdout
-      .split("\x1b\\")
-      .filter((sequence) => sequence.startsWith("\x1b]7501;"));
+      .split("\u001b\\")
+      .filter((sequence) => sequence.startsWith("\u001b]7501;"));
 
     expect(reports.at(-2)).not.toContain(":progress=");
     expect(reports.at(-1)).toContain("state=done:app=manifold:");
-    expect(result.stdout.endsWith("\x1b\\\x1b]2;\x1b\\")).toBe(true);
+    expect(result.stdout.endsWith("\u001b\\\u001b]2;\u001b\\")).toBe(true);
     expect(reports.at(-1)).toContain(
       `:msg=${Buffer.from("2 matched; 1 ambiguous").toString("base64")}`,
     );
@@ -425,7 +424,7 @@ describe("command program status", () => {
         );
       }
 
-      expect(result.stdout).toContain("\x1b]7501;state=error:app=manifold:");
+      expect(result.stdout).toContain("\u001b]7501;state=error:app=manifold:");
       expect(result.stdout).not.toContain("state=done");
       expect(result.stdout).not.toContain("state=idle");
     },
@@ -443,7 +442,7 @@ describe("command program status", () => {
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).not.toContain("injected");
     expect(result.stdout).not.toContain(":msg=");
-    expect(result.stdout).toContain("\x1b]7501;state=error:app=manifold:");
+    expect(result.stdout).toContain("\u001b]7501;state=error:app=manifold:");
   });
 
   it("keeps status write failures from affecting the operation", () => {
@@ -474,14 +473,14 @@ describe("command program status", () => {
       })), {disableErrorReporting:true});
     `),
       ],
-      "\x1b]7501;state=working:app=manifold:",
+      "\u001b]7501;state=working:app=manifold:",
     );
 
-    expect(stdout).not.toContain("\x1b]2;manifold: Cancelled");
+    expect(stdout).not.toContain("\u001b]2;manifold: Cancelled");
     expect(stdout.match(/state=idle/g)).toHaveLength(1);
     expect(
       stdout.endsWith(
-        "\x1b]7501;state=idle:app=manifold:title=bWFuaWZvbGQ6IENhbmNlbGxlZA==\x1b\\\x1b]2;\x1b\\",
+        "\u001b]7501;state=idle:app=manifold:title=bWFuaWZvbGQ6IENhbmNlbGxlZA==\u001b\\\u001b]2;\u001b\\",
       ),
     ).toBe(true);
   });

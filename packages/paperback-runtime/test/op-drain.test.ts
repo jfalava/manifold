@@ -138,7 +138,9 @@ describe("maybeDrainAniListOps throttle", () => {
     harness.setNow(harness.now() + 30_000);
     maybeDrainAniListOps();
     await flush();
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 25);
+    });
     expect(harness.urls).toHaveLength(1);
 
     harness.setNow(harness.now() + 31_000);

@@ -5,19 +5,18 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { Effect, Option, Schema } from "effect";
 import { Command, Flag } from "effect/cli";
-import {
-  ReadingProgress,
-  RegistryEntry,
-  RegistryProvider,
-  type LinkProviderInput,
-} from "@manifold/contract";
-import { errorMessage, isJsonObject, isString, stringField, type JsonValue } from "@manifold/json";
+import { ReadingProgress, RegistryEntry, RegistryProvider } from "@manifold/contract";
+import type { LinkProviderInput } from "@manifold/contract";
+import { errorMessage, isJsonObject, isString, stringField } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { createAniListClient } from "@manifold/paperback-runtime/anilist";
 import { aniListFetchTransport } from "@/anilist-drain";
-import { apiCall, apiConfig, listRegistryRows, type RegistryRow } from "@/commands/toolbox";
+import { apiCall, apiConfig, listRegistryRows } from "@/commands/toolbox";
+import type { RegistryRow } from "@/commands/toolbox";
 import { cliError, epochMillisNow, jsonBodyString, newId } from "@/effect-kit";
 import { resolveAniListToken } from "@/login/anilist";
-import { parsePas5, type Pas5Entities } from "@/pas5";
+import { parsePas5 } from "@/pas5";
+import type { Pas5Entities } from "@/pas5";
 import { LAST_READ_NEVER } from "@/pas5-model";
 import { closeFrame, frameDetail, openFrame } from "@/ui";
 

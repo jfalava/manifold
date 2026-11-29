@@ -3,20 +3,15 @@
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-import {
-  isFiniteNumber,
-  isJsonObject,
-  isString,
-  manifoldUserAgent,
-  type JsonValue,
-} from "@manifold/json";
+import { isFiniteNumber, isJsonObject, isString, manifoldUserAgent } from "@manifold/json";
+import type { JsonValue } from "@manifold/json";
 import { toJsonText, parseJsonText } from "@manifold/json/text";
 import {
   createMangaDexPasswordGrant,
   createMangaDexRefreshGrant,
   MANGADEX_TOKEN_ENDPOINT,
-  type MangaDexPersonalClientCredentials,
 } from "@manifold/mangadex";
+import type { MangaDexPersonalClientCredentials } from "@manifold/mangadex";
 import { Effect, Option } from "effect";
 import {
   cliError,
@@ -24,9 +19,8 @@ import {
   fromPromise,
   jsonFromResponseEffect,
   runHost,
-  type CliEffectError,
-  type FetchFn,
 } from "@/effect-kit";
+import type { CliEffectError, FetchFn } from "@/effect-kit";
 
 interface TokenResponse {
   access_token: string;

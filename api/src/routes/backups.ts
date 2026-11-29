@@ -7,7 +7,8 @@ import {
   RestoreRegistryBackupInput,
 } from "@manifold/contract";
 
-import { jsonEncoded, parseJson, tryPromise, type RouteContext, type RouteEffect } from "../http";
+import { jsonEncoded, parseJson, tryPromise } from "../http";
+import type { RouteContext, RouteEffect } from "../http";
 import { isRegistryBackupKey } from "../registry-backup";
 
 export const handleBackups = (ctx: RouteContext): RouteEffect =>
