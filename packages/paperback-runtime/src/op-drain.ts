@@ -184,7 +184,7 @@ const drainAniListOpsEffect = () =>
 
       const outcome = yield* executeOp(token, op, mediaListEntryIds).pipe(
         Effect.map((mediaListEntryId) => ({ ok: true as const, mediaListEntryId })),
-        Effect.catch((cause) => Effect.succeed({ ok: false as const, cause })),
+        Effect.catch((error) => Effect.succeed({ ok: false as const, cause: error })),
       );
 
       if (!outcome.ok && isAniListServiceFailure(outcome.cause)) {
@@ -238,9 +238,9 @@ const drainAniListOpsEffect = () =>
 
     if (results.length > 0) {
       yield* fromPromise(() => api.completeOps(results)).pipe(
-        Effect.catch((cause) =>
+        Effect.catch((error) =>
           // Completion reporting is best-effort; failed ops simply retry later.
-          Effect.logError(`[manifold] drain completion report failed:${errorMessage(cause)}`).pipe(
+          Effect.logError(`[manifold] drain completion report failed:${errorMessage(error)}`).pipe(
             Effect.asVoid,
           ),
         ),
@@ -287,8 +287,8 @@ export const maybeDrainAniListOps = (): void => {
     .then(() => {
       lastDrainAt = Date.now();
     })
-    .catch((cause) => {
-      console.error(`[manifold] op drain error:${errorMessage(cause)}`);
+    .catch((error) => {
+      console.error(`[manifold] op drain error:${errorMessage(error)}`);
     })
     .finally(() => {
       drainInFlight = undefined;

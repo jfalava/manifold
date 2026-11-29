@@ -75,7 +75,6 @@ const decodeGraphQLError = (value: JsonValue): GraphQLError | undefined => {
   };
 };
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SAFETY: raw response bytes enter here before GraphQL envelope validation
 const decodeGraphQLResponse = (value: unknown): GraphQLResponse | undefined => {
   if (!isJsonObject(value)) {
     return undefined;

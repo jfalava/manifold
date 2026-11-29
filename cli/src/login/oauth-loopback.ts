@@ -527,7 +527,7 @@ const waitForPasteOrKey = async (
 
         if (ch === "\r" || ch === "\n") {
           cleanup();
-          void readPasteLine(signal).then(resolve, (cause: unknown) => fail(asError(cause)));
+          void readPasteLine(signal).then(resolve, (error: unknown) => fail(asError(error)));
 
           return;
         }
@@ -653,8 +653,8 @@ export const awaitOAuthAuthorizationCode = async (
           });
         },
       });
-    } catch (cause) {
-      const detail = cause instanceof Error ? cause.message : String(cause);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
       frameDetail(
         `Could not bind ${options.redirectUri} (${detail}). Continuing with paste-only login.`,
       );
@@ -724,9 +724,9 @@ export const awaitOAuthAuthorizationCode = async (
           resolveOAuthAuthorizationCode(raw, options.expectedState, options.providerLabel),
         );
       })
-      .catch((cause: unknown) => {
+      .catch((error: unknown) => {
         if (!settled) {
-          settleReject(asError(cause));
+          settleReject(asError(error));
         }
       });
   }

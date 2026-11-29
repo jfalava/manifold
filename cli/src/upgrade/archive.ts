@@ -109,14 +109,14 @@ const decompress = (method: number, compressed: Uint8Array, size: number): Uint8
     try {
       // Stop inflating at the declared size instead of filling memory first.
       return new Uint8Array(inflateRawSync(compressed, { maxOutputLength: Math.max(size, 1) }));
-    } catch (cause) {
-      if (cause instanceof RangeError) {
+    } catch (error) {
+      if (error instanceof RangeError) {
         throw new Error("Downloaded release executable size does not match its ZIP entry.", {
-          cause,
+          cause: error,
         });
       }
 
-      throw cause;
+      throw error;
     }
   }
 

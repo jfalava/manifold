@@ -8,7 +8,7 @@ import { testEnv, unusedSyncStub } from "./env-fixture";
 describe("HTTP route parsing", () => {
   it("rejects malformed percent-encoded route IDs", async () => {
     const error: unknown = await Effect.runPromise(routeId("bad%2")).catch(
-      (cause: unknown) => cause,
+      (error_: unknown) => error_,
     );
 
     expect(error).toBeInstanceOf(ParseRequestError);

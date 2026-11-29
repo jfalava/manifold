@@ -116,8 +116,8 @@ function CredentialsPage() {
       try {
         await action();
         await refresh();
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : String(cause));
+      } catch (error_) {
+        setError(error_ instanceof Error ? error_.message : String(error_));
       } finally {
         setActing(undefined);
       }

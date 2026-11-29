@@ -509,9 +509,9 @@ const phaseMatchEffect = (
 
             return result;
           }),
-          Effect.catch((cause) =>
+          Effect.catch((error) =>
             Effect.sync(() => {
-              noteFailure(cause);
+              noteFailure(error);
 
               return result;
             }),
@@ -556,9 +556,9 @@ const phaseMatchEffect = (
 
               return { result, foundExact: false };
             }),
-            Effect.catch((cause) =>
+            Effect.catch((error) =>
               Effect.sync(() => {
-                noteFailure(cause);
+                noteFailure(error);
 
                 return { result, foundExact: false };
               }),
@@ -718,9 +718,9 @@ const collectProgressEffect = (
             }
           }
         }).pipe(
-          Effect.catch((cause) =>
+          Effect.catch((error) =>
             Effect.sync(() => {
-              report?.problem(`markers failed for ${entry.mangaDexId}: ${errorMessage(cause)}`);
+              report?.problem(`markers failed for ${entry.mangaDexId}: ${errorMessage(error)}`);
             }),
           ),
         );
@@ -877,9 +877,9 @@ const saveMatchesEffect = (
 
         return { ok: true as const, withProgress: progress !== undefined };
       }).pipe(
-        Effect.catch((cause) =>
+        Effect.catch((error) =>
           Effect.sync(() => {
-            report?.problem(`${match.mangaDexId} -> ${anilistId} failed: ${errorMessage(cause)}`);
+            report?.problem(`${match.mangaDexId} -> ${anilistId} failed: ${errorMessage(error)}`);
 
             return { ok: false as const, withProgress: false };
           }),

@@ -22,11 +22,11 @@ export function useLoad<T>(load: () => Promise<T>): LoadState<T> {
         if (!cancelled) {
           setState({ status: "ready", value });
         }
-      } catch (cause) {
+      } catch (error) {
         if (!cancelled) {
           setState({
             status: "error",
-            message: cause instanceof Error ? cause.message : String(cause),
+            message: error instanceof Error ? error.message : String(error),
           });
         }
       }
@@ -89,7 +89,7 @@ export function useRefreshingLoad<T>(load: () => Promise<T>) {
 
     void load().then(
       (value) => !cancelled && isLatest() && settle({ ok: true, value }),
-      (cause: unknown) => !cancelled && isLatest() && settle({ ok: false, cause }),
+      (error_: unknown) => !cancelled && isLatest() && settle({ ok: false, cause: error_ }),
     );
 
     return () => {
@@ -104,7 +104,7 @@ export function useRefreshingLoad<T>(load: () => Promise<T>) {
     // A superseded response is dropped; the newer load settles data, error and busy.
     await load().then(
       (value) => isLatest() && settle({ ok: true, value }),
-      (cause: unknown) => isLatest() && settle({ ok: false, cause }),
+      (error_: unknown) => isLatest() && settle({ ok: false, cause: error_ }),
     );
   }, [beginLoad, load, settle]);
 
@@ -116,8 +116,8 @@ export function useRefreshingLoad<T>(load: () => Promise<T>) {
         await action();
         // refresh never rejects: it records a failed reload in `error` itself.
         await refresh();
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : String(cause));
+      } catch (error_) {
+        setError(error_ instanceof Error ? error_.message : String(error_));
       } finally {
         setBusy(false);
       }

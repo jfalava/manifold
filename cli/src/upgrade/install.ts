@@ -64,16 +64,16 @@ const downloadAttempt = async (
     }
 
     return new Uint8Array(await response.arrayBuffer());
-  } catch (cause) {
+  } catch (error) {
     if (controller.signal.aborted) {
       throw new DownloadError(`${label} timed out after ${DOWNLOAD_TIMEOUT_MS}ms.`, true);
     }
 
-    if (cause instanceof DownloadError) {
-      throw cause;
+    if (error instanceof DownloadError) {
+      throw error;
     }
 
-    throw new DownloadError(`${label}: ${errorMessage(cause)}`, isRetryableNetworkError(cause));
+    throw new DownloadError(`${label}: ${errorMessage(error)}`, isRetryableNetworkError(error));
   } finally {
     clearTimeout(timer);
   }
@@ -89,11 +89,11 @@ export const downloadBytes = async (
   for (let attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; attempt += 1) {
     try {
       return await downloadAttempt(url, label, fetcher);
-    } catch (cause) {
-      lastError = cause;
+    } catch (error) {
+      lastError = error;
 
-      if (!(cause instanceof DownloadError && cause.retryable) || attempt === DOWNLOAD_ATTEMPTS) {
-        throw cause;
+      if (!(error instanceof DownloadError && error.retryable) || attempt === DOWNLOAD_ATTEMPTS) {
+        throw error;
       }
 
       await waitForRetry(attempt);
@@ -169,10 +169,10 @@ const adHocSign = async (path: string, targetPath: string): Promise<void> => {
         process.stderr,
       );
     }
-  } catch (cause) {
+  } catch (error) {
     writeOutput(
       `${ui.warning(
-        `Could not codesign ${targetPath}: ${errorMessage(cause)}. The binary may be killed on keychain access.`,
+        `Could not codesign ${targetPath}: ${errorMessage(error)}. The binary may be killed on keychain access.`,
       )}\n`,
       process.stderr,
     );
@@ -216,9 +216,9 @@ export const installRelease = async (
     }
 
     await rename(temporaryPath, targetPath);
-  } catch (cause) {
+  } catch (error) {
     await rm(temporaryPath, { force: true });
 
-    throw cause;
+    throw error;
   }
 };

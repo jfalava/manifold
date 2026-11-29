@@ -370,9 +370,9 @@ export const staleStatusCommand = Command.make(
                 }
 
                 sweepComplete = true;
-              } catch (cause) {
+              } catch (error) {
                 reporter.problem(
-                  `Feed sweep failed after ${requests} pages (${errorMessage(cause)}); finishing with per-title checks.`,
+                  `Feed sweep failed after ${requests} pages (${errorMessage(error)}); finishing with per-title checks.`,
                 );
               }
 

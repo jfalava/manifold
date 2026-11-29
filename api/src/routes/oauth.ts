@@ -190,9 +190,9 @@ export const handleOAuth = (ctx: RouteContext): RouteEffect =>
 
     return null;
   }).pipe(
-    Effect.catch((cause) =>
+    Effect.catch((error) =>
       Effect.sync(() =>
-        oauthFailure("server_error", "Internal server error", errorMessage(cause), 500),
+        oauthFailure("server_error", "Internal server error", errorMessage(error), 500),
       ),
     ),
   );

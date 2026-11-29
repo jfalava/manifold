@@ -7,7 +7,6 @@ export type TablePaginationSearch = {
   readonly pageSize?: number;
 };
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SAFETY: TanStack Router search values are untrusted at the URL boundary; guards narrow them before use
 function positiveInteger(value: unknown): number | undefined {
   const parsed = isFiniteNumber(value) ? value : isString(value) ? Number(value) : Number.NaN;
 

@@ -115,9 +115,9 @@ function AniListCallbackPage() {
         globalThis.setTimeout(() => {
           globalThis.location.assign("/admin/credentials?oauth=connected&provider=anilist");
         }, 600);
-      } catch (cause) {
+      } catch (error) {
         setStatus("error");
-        setDetail(cause instanceof Error ? cause.message : String(cause));
+        setDetail(error instanceof Error ? error.message : String(error));
       }
     })();
   }, [capture]);
