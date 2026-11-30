@@ -34,7 +34,7 @@ test("a caller waiting on an in-flight computation is released when that computa
   const waiterOutcome = Promise.race([
     waiter.then(
       () => "resolved",
-      (cause: Error) => `rejected: ${cause.message}`,
+      (error: unknown) => `rejected: ${error instanceof Error ? error.message : String(error)}`,
     ),
     new Promise<string>((resolve) => {
       setTimeout(() => {

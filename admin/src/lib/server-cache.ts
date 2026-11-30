@@ -29,7 +29,6 @@ interface Envelope<T> {
   readonly value: T;
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SAFETY: every cache decoder validates persisted JSON before returning its domain type
 export type CacheDecoder<T> = (value: unknown) => T | undefined;
 
 interface WorkersRuntime {

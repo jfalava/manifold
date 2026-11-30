@@ -262,7 +262,7 @@ export function RegistryFilterBar({
                 const buttons =
                   bar.current?.querySelectorAll<HTMLButtonElement>("[data-registry-pill]");
 
-                buttons?.[buttons.length - 1]?.focus();
+                buttons?.item(buttons.length - 1)?.focus();
               }
             }}
           />

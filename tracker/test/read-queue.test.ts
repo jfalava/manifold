@@ -5,10 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ContentRating } from "@paperback/types";
 import type { SourceManga, TrackedMangaChapterReadAction } from "@paperback/types";
 import { AniListUnavailableError } from "@manifold/paperback-runtime";
-import type { PersonalReadInput } from "@manifold/paperback-runtime";
+import type { PersonalReadInput, PersonalReadingProgress } from "@manifold/paperback-runtime";
 
 import { ProgressPushRefused } from "../src/MANIFOLD/effect-error.js";
 import { processReadActions } from "../src/MANIFOLD/read-queue.js";
+import type { ReadQueueDeps } from "../src/MANIFOLD/read-queue.js";
 
 // Installs the Application global stub backed by an in-memory map.
 import {
@@ -32,6 +33,13 @@ const manga = (id: string): SourceManga => ({
     additionalInfo: {},
   },
 });
+
+// The queue reads only chapterNumber from what the registry recorded.
+const recorded = (chapterNumber?: number): PersonalReadingProgress => {
+  const progress = { entryId: "entry", chapterKey: "chapter", readAt: 0, version: 1 };
+
+  return chapterNumber === undefined ? progress : { ...progress, chapterNumber };
+};
 
 const action = (
   id: string,
@@ -62,8 +70,8 @@ const action = (
 
 describe("processReadActions", () => {
   it("records every read but pushes AniList once with the highest chapter", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     const result = await processReadActions(
       [action("a3", "c163", 163), action("a2", "c162", 162), action("a1", "c1", 1)],
@@ -78,8 +86,8 @@ describe("processReadActions", () => {
   });
 
   it("keeps the batch max when a later action has a lower chapter", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     await processReadActions(
       [action("a1", "c5", 5), action("a2", "c9", 9), action("a3", "c2", 2)],
@@ -95,8 +103,8 @@ describe("processReadActions", () => {
 
   it("pushes the registry high-water mark when an older chapter is re-read", async () => {
     // The registry is at chapter 120 and refuses to regress; it answers with that mark.
-    const recordRead = vi.fn().mockResolvedValue({ chapterNumber: 120 });
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded(120));
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     await processReadActions([action("reread", "c5", 5)], { recordRead, pushProgress });
 
@@ -106,12 +114,14 @@ describe("processReadActions", () => {
 
   it("failed personal API reads are reported and excluded from the AniList max", async () => {
     const recordRead = vi
-      .fn()
+      .fn<ReadQueueDeps["recordRead"]>()
       .mockImplementation((_entryId: string, input: PersonalReadInput) =>
-        input.eventId === "bad" ? Promise.reject(new Error("HTTP 502")) : Promise.resolve({}),
+        input.eventId === "bad"
+          ? Promise.reject(new Error("HTTP 502"))
+          : Promise.resolve(recorded()),
       );
 
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     const result = await processReadActions(
       [action("good", "c10", 10), action("bad", "c11", 11), action("low", "c3", 3)],
@@ -125,8 +135,10 @@ describe("processReadActions", () => {
   });
 
   it("pushes once per manga and durably queues thrown progress push failures", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockRejectedValue(new Error("AniList error: Too Many Requests."));
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi
+      .fn<ReadQueueDeps["pushProgress"]>()
+      .mockRejectedValue(new Error("AniList error: Too Many Requests."));
 
     const result = await processReadActions(
       [action("a", "c1", 4, "anilist:1"), action("b", "c2", 7, "anilist:2")],
@@ -160,10 +172,10 @@ describe("processReadActions", () => {
         "anilist:9": { sourceManga: manga("anilist:9"), chapterNum: 6, at: 2 },
       }),
     );
-    const recordRead = vi.fn().mockResolvedValue({});
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
 
     // What the shared AniList client rejects with after its own 429 backoff.
-    const pushProgress = vi.fn().mockRejectedValue(
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockRejectedValue(
       new AniListUnavailableError({
         reason: "rate_limited",
         message: "AniList kept rate limiting after repeated backoff",
@@ -197,10 +209,10 @@ describe("processReadActions", () => {
         "anilist:9": { sourceManga: manga("anilist:9"), chapterNum: 6, at: 2 },
       }),
     );
-    const recordRead = vi.fn().mockResolvedValue({});
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
 
     const pushProgress = vi
-      .fn()
+      .fn<ReadQueueDeps["pushProgress"]>()
       .mockRejectedValue(
         new AniListUnavailableError({ reason: "transport", message: "AniList request failed" }),
       );
@@ -215,8 +227,8 @@ describe("processReadActions", () => {
   });
 
   it("never queues a false push (no token/link): the next read re-pushes", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(false);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(false);
 
     const result = await processReadActions([action("a", "c5", 5, "anilist:1")], {
       recordRead,
@@ -240,8 +252,8 @@ describe("processReadActions", () => {
         },
       }),
     );
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     await processReadActions([], { recordRead, pushProgress });
 
@@ -265,8 +277,8 @@ describe("processReadActions", () => {
         },
       }),
     );
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     await processReadActions([], { recordRead, pushProgress });
 
@@ -274,8 +286,8 @@ describe("processReadActions", () => {
   });
 
   it("skips actions without a source chapter ID and actions without chapter numbers still sync reads", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     const result = await processReadActions(
       [action("no-chapter-id", "", 5), action("no-num", "c7", undefined)],
@@ -289,8 +301,10 @@ describe("processReadActions", () => {
   });
 
   it("rejects malformed source IDs without advancing progress and routes native MangaDex reads", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn(async (_sourceManga: SourceManga, _chapterNum: number) => true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>(
+      async (_sourceManga: SourceManga, _chapterNum: number) => true,
+    );
 
     const result = await processReadActions(
       [
@@ -316,8 +330,10 @@ describe("processReadActions", () => {
   });
 
   it("records any Paperback source under its lowercased source ID", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn(async (_sourceManga: SourceManga, _chapterNum: number) => true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>(
+      async (_sourceManga: SourceManga, _chapterNum: number) => true,
+    );
 
     const result = await processReadActions(
       [
@@ -369,8 +385,8 @@ describe("processReadActions", () => {
   });
 
   it("rejects an empty chapter source instead of treating it as MangaDex", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     const result = await processReadActions([action("bad", "chapter", 1, "anilist:1", "")], {
       recordRead,
@@ -383,16 +399,18 @@ describe("processReadActions", () => {
   });
 
   it("queues a 429'd progress push durably and retries it on the next run", async () => {
-    const recordRead = vi.fn().mockResolvedValue({});
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
     let rateLimited = true;
 
-    const pushProgress = vi.fn(async (_sourceManga: SourceManga, _chapterNum: number) => {
-      if (rateLimited) {
-        throw new Error("AniList error: Too Many Requests.");
-      }
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>(
+      async (_sourceManga: SourceManga, _chapterNum: number) => {
+        if (rateLimited) {
+          throw new Error("AniList error: Too Many Requests.");
+        }
 
-      return true;
-    });
+        return true;
+      },
+    );
 
     const result = await processReadActions([action("a", "c5", 5, "anilist:1")], {
       recordRead,
@@ -424,9 +442,9 @@ describe("processReadActions", () => {
       // Written before retries were counted: no attempts field.
       JSON.stringify({ "anilist:1": { sourceManga: manga("anilist:1"), chapterNum: 9, at: 1 } }),
     );
-    const recordRead = vi.fn().mockResolvedValue({});
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
     const outage = new AniListUnavailableError({ reason: "server", message: "AniList HTTP 503" });
-    const pushProgress = vi.fn().mockRejectedValue(outage);
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockRejectedValue(outage);
 
     for (let run = 0; run < 6; run += 1) {
       await processReadActions([], { recordRead, pushProgress });
@@ -476,10 +494,10 @@ describe("processReadActions", () => {
     );
 
     const newer = { sourceManga: manga("anilist:1"), chapterNum: 10, at: 2, attempts: 0 };
-    const recordRead = vi.fn().mockResolvedValue({});
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
 
     // Chapter 10 is queued while the push of chapter 9 is in flight.
-    const pushProgress = vi.fn().mockImplementation(() => {
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockImplementation(() => {
       applicationState.set(PENDING_PROGRESS_KEY_SAFE, JSON.stringify({ "anilist:1": newer }));
 
       return Promise.reject(new ProgressPushRefused({ message: "AniList error: Not Found." }));
@@ -503,8 +521,8 @@ describe("processReadActions", () => {
         },
       }),
     );
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(false);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(false);
 
     await processReadActions([], { recordRead, pushProgress });
 
@@ -524,8 +542,8 @@ describe("processReadActions", () => {
         },
       }),
     );
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     await processReadActions([], { recordRead, pushProgress });
 
@@ -545,8 +563,8 @@ describe("processReadActions", () => {
         },
       }),
     );
-    const recordRead = vi.fn().mockResolvedValue({});
-    const pushProgress = vi.fn().mockResolvedValue(true);
+    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
+    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
 
     await processReadActions([action("a", "c12", 12, "anilist:1")], { recordRead, pushProgress });
 

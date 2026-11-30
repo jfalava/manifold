@@ -75,7 +75,6 @@ const decodeGraphQLError = (value: JsonValue): GraphQLError | undefined => {
   };
 };
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SAFETY: raw response bytes enter here before GraphQL envelope validation
 const decodeGraphQLResponse = (value: unknown): GraphQLResponse | undefined => {
   if (!isJsonObject(value)) {
     return undefined;
@@ -113,7 +112,7 @@ const decodeGraphQLResponse = (value: unknown): GraphQLResponse | undefined => {
  * Thrown when AniList rejects the credentials: HTTP 401/403, or the HTTP 400
  * "Invalid token" it answers for a malformed or expired bearer token.
  */
-export class AniListUnauthorizedError extends Data.TaggedError("AniListUnauthorizedError")<{}> {
+export class AniListUnauthorizedError extends Data.TaggedError("AniListUnauthorizedError") {
   override get message() {
     return "AniList rejected this token";
   }

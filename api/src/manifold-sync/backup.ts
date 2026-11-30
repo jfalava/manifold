@@ -148,6 +148,7 @@ const restoreBackupEffect = (host: SyncHost, key: string) =>
     }
 
     const backup = yield* fromPromise(() =>
+      // oxlint-disable-next-line typescript/no-unsafe-argument -- workers-types declares R2ObjectBody.body as ReadableStream<any>; R2 bodies are byte streams.
       readBackupBody(object.body, object.customMetadata?.sha256 ?? ""),
     );
 

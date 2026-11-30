@@ -119,13 +119,8 @@ test("blocks secret record deletion, cascade store deletion, and value writes", 
 
       for (const [label, request] of blocked) {
         const result = yield* Effect.exit(runSecretsStoreValidation(request));
-        expect(Exit.isFailure(result)).toBe(true);
-
-        if (Exit.isFailure(result)) {
-          expect(result.cause.toString()).toContain("binding-only deployment");
-        } else {
-          expect.unreachable(label);
-        }
+        const cause = Exit.isFailure(result) ? result.cause.toString() : undefined;
+        expect(cause, label).toContain("binding-only deployment");
       }
     }),
   ));

@@ -141,7 +141,7 @@ describe("MangaDex client", () => {
     });
 
     const error: unknown = await Effect.runPromise(client.getManga("missing")).catch(
-      (cause: unknown) => cause,
+      (error_: unknown) => error_,
     );
 
     expect(error).toBeInstanceOf(MangaDexSourceError);

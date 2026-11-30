@@ -18,7 +18,7 @@ export function resolveEntries(
   host: SyncHost,
   input: readonly ResolveEntryInput[] | ResolveEntryInput,
 ): readonly RegistryEntry[] {
-  const requests = Array.isArray(input) ? input : [input];
+  const requests: readonly ResolveEntryInput[] = Array.isArray(input) ? input : [input];
 
   return requests.map((request) => resolveEntrySync(host, request));
 }

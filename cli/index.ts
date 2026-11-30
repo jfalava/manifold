@@ -24,7 +24,8 @@ const program = Command.runWith(makeRootCommand(CLI_VERSION), {
   Effect.ensuring(Effect.sync(finishProgress)),
   // @effect-diagnostics-next-line strictEffectProvide:off -- CLI entry point.
   Effect.provide(BunServices.layer),
-  Effect.catch((cause) =>
+  // oxlint-disable-next-line unicorn/prefer-top-level-await -- Effect.catch is Effect's combinator, not Promise#catch; runMain owns the fiber.
+  Effect.catch((error) =>
     Effect.gen(function* () {
       if (terminalSession()?.cancelled) {
         return yield* Effect.interrupt;
@@ -32,8 +33,8 @@ const program = Command.runWith(makeRootCommand(CLI_VERSION), {
 
       process.exitCode = 1;
 
-      if (!CliError.isCliError(cause)) {
-        writeOutput(`${ui.error(errorMessage(cause))}\n`, process.stderr);
+      if (!CliError.isCliError(error)) {
+        writeOutput(`${ui.error(errorMessage(error))}\n`, process.stderr);
       }
     }),
   ),

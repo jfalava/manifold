@@ -591,10 +591,10 @@ export const opsCommand = Command.make("ops").pipe(
             for (;;) {
               yield* onePass().pipe(
                 Effect.map(() => ({ ok: true as const })),
-                Effect.catch((cause) =>
+                Effect.catch((error) =>
                   Effect.sync(() => {
                     writeOutput(
-                      `${ui.error(`pass error: ${errorMessage(cause)}`)}\n`,
+                      `${ui.error(`pass error: ${errorMessage(error)}`)}\n`,
                       process.stderr,
                     );
                     progress.detail(`Retrying in ${interval}s`);

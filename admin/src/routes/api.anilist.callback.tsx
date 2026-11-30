@@ -69,14 +69,15 @@ const NO_TOKEN =
   "No access_token in the URL. Use Credentials → paste token, or try Authorize again.";
 
 function initialDetail(capture: Capture): string {
-  switch (capture.kind) {
-    case "token":
-      return "Importing the AniList token…";
-    case "error":
-      return capture.message;
-    case "empty":
-      return NO_TOKEN;
+  if (capture.kind === "token") {
+    return "Importing the AniList token…";
   }
+
+  if (capture.kind === "error") {
+    return capture.message;
+  }
+
+  return NO_TOKEN;
 }
 
 function AniListCallbackPage() {
@@ -115,9 +116,9 @@ function AniListCallbackPage() {
         globalThis.setTimeout(() => {
           globalThis.location.assign("/admin/credentials?oauth=connected&provider=anilist");
         }, 600);
-      } catch (cause) {
+      } catch (error) {
         setStatus("error");
-        setDetail(cause instanceof Error ? cause.message : String(cause));
+        setDetail(error instanceof Error ? error.message : String(error));
       }
     })();
   }, [capture]);

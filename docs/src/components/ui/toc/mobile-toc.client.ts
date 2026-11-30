@@ -115,14 +115,19 @@ function initMobileToc(root: HTMLElement): () => void {
     // current value (we're mid-section between two headings).
     const bandTop = window.innerHeight * BAND_TOP;
     const firstTop = headings[0].el.getBoundingClientRect().top;
+    // initMobileToc returns before observing when there are no headings.
+    const last = headings.at(-1);
 
-    const lastTop =
-      headings[headings.length - 1].el.getBoundingClientRect().top;
+    if (last === undefined) {
+      return;
+    }
+
+    const lastTop = last.el.getBoundingClientRect().top;
 
     if (firstTop > bandTop) {
       setActive("_top");
     } else if (lastTop < bandTop) {
-      setActive(headings[headings.length - 1].slug);
+      setActive(last.slug);
     }
   }
 

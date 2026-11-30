@@ -119,8 +119,8 @@ export const jsonEncoded = <S extends Schema.ConstraintEncoder<JsonResponseBody>
 ): Response => {
   try {
     return json(encodeResponse(schema, value), status);
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : String(cause);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     hostLogError(`[manifold/api] encode failed:${message}`);
     throw new ResponseEncodeError({ details: message });
   }
@@ -178,8 +178,8 @@ export const attempt = <A>(
   Effect.promise(async () => {
     try {
       return { ok: true, value: await action() } as const;
-    } catch (cause) {
-      return { ok: false, error: toError(cause) } as const;
+    } catch (error) {
+      return { ok: false, error: toError(error) } as const;
     }
   });
 

@@ -11,8 +11,8 @@ describe("MANIFOLD settings UI", () => {
     vi.stubGlobal("Application", {
       getSecureState: () => undefined,
       getState: () => undefined,
-      setSecureState: vi.fn(),
-      setState: vi.fn(),
+      setSecureState: vi.fn<typeof Application.setSecureState>(),
+      setState: vi.fn<typeof Application.setState>(),
       Selector: (_target: never, key: string) => key,
     });
 

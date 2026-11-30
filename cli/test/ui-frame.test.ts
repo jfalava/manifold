@@ -204,6 +204,7 @@ describe("hierarchical terminal output", () => {
                 expect(lines.filter((line) => line.includes("SELECTION"))).toHaveLength(1);
                 expect(lines.filter((line) => line.includes("Search catalog"))).toHaveLength(1);
 
+                // oxlint-disable vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
                 if (columns === 80) {
                   // At 35 columns, these wide graphemes need three rows, not ceil(70/35).
                   reporter.item("界".repeat(32));
@@ -228,6 +229,7 @@ describe("hierarchical terminal output", () => {
                     expect(terminal.buffer.active.baseY).toBe(0);
                   }
                 }
+                // oxlint-enable vitest/no-conditional-expect
               },
             },
             {

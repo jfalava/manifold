@@ -9,6 +9,8 @@ import {
   requestMalTokens,
   wipeMalManga,
 } from "../src/mal";
+import type { MalManga } from "../src/mal";
+import type { FetchFn } from "../src/effect-kit";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -38,7 +40,7 @@ const requestBodyText = (init: RequestInit | undefined): string => {
 };
 
 const setup = (...responses: Response[]) => {
-  const fetcher = vi.fn(async () => {
+  const fetcher = vi.fn<FetchFn>(async () => {
     const response = responses.shift();
 
     if (!response) {
@@ -51,8 +53,8 @@ const setup = (...responses: Response[]) => {
   vi.stubGlobal("fetch", fetcher);
   const sleep = vi.fn<(ms: number) => Promise<void>>().mockResolvedValue(undefined);
   const client = createMalClient({ accessToken: "test-token", sleep });
-  const scanned = vi.fn();
-  const progress = vi.fn();
+  const scanned = vi.fn<(account: string, entries: readonly MalManga[]) => void>();
+  const progress = vi.fn<(deleted: number, total: number) => void>();
 
   return { fetcher, sleep, client, scanned, progress };
 };
@@ -117,7 +119,7 @@ describe("MAL manga wipe", () => {
 
   it("refuses to call a malformed list response empty", async () => {
     const ctx = setup(profile(), Response.json({ error: "bad response" }));
-    await expect(wipeMalManga({ ...ctx, apply: true })).rejects.toThrow();
+    await expect(wipeMalManga({ ...ctx, apply: true })).rejects.toThrow("schema rejected body");
     expect(ctx.scanned).not.toHaveBeenCalled();
   });
 

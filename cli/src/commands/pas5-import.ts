@@ -664,8 +664,8 @@ export const pas5ImportCommand = Command.make("import-pas5", {
                 }
 
                 outcome = "applied";
-              } catch (cause) {
-                error = errorMessage(cause);
+              } catch (error_) {
+                error = errorMessage(error_);
                 outcome = "error";
               }
             }

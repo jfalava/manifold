@@ -127,6 +127,7 @@ describe("registry manganato program status", () => {
     expect(result.stdout).not.toContain("\u001b]7501;");
 
     if (apply) {
+      // oxlint-disable-next-line vitest/no-conditional-expect -- the expectations depend on this case's parameters; splitting the table is a test rewrite.
       expect(result.stdout).toContain('"onConflict":"reject"');
     }
   });

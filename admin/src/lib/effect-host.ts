@@ -1,10 +1,12 @@
 import { isJsonObject, isString } from "@manifold/json";
+// Type only: the module loads at runtime through the dynamic import below.
+import type { env as workersEnv } from "cloudflare:workers";
 /** @effect-diagnostics globalFetch:off */
 import { Effect, Schema } from "effect";
 
 const WORKERS_MODULE = "cloudflare:workers";
 
-export type AdminWorkersEnv = (typeof import("cloudflare:workers"))["env"];
+export type AdminWorkersEnv = typeof workersEnv;
 
 export interface AdminWorkersRuntime {
   readonly env: AdminWorkersEnv;

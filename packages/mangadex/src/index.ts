@@ -462,14 +462,14 @@ export const createMangaDexClient = (options: MangaDexClientOptions = {}): Manga
           }),
         catch: (cause) => errorFrom(cause),
       }).pipe(
-        Effect.catch((cause) => {
+        Effect.catch((error) => {
           if (attempt < maxAttempts) {
             return Effect.sleep(`${retryWaitMs(undefined, attempt)} millis`).pipe(
               Effect.flatMap(() => request(path, method, body, attempt + 1)),
             );
           }
 
-          return Effect.fail(cause);
+          return Effect.fail(error);
         }),
       );
 
@@ -768,7 +768,7 @@ export const createMangaDexClient = (options: MangaDexClientOptions = {}): Manga
         const body = yield* requestJson(`/manga/${encodeURIComponent(mangaId)}/read`);
         const chapters = body.data;
 
-        return Array.isArray(chapters)
+        return isJsonArray(chapters)
           ? chapters.flatMap((value) => {
               const id = stringValue(value);
 
@@ -792,7 +792,7 @@ export const createMangaDexClient = (options: MangaDexClientOptions = {}): Manga
           const grouped = asObject(body.data);
 
           for (const [mangaId, chapters] of Object.entries(grouped ?? {})) {
-            result[mangaId] = Array.isArray(chapters)
+            result[mangaId] = isJsonArray(chapters)
               ? chapters.flatMap((value) => {
                   const id = stringValue(value);
 

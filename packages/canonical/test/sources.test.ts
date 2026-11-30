@@ -189,7 +189,7 @@ describe("AniList canonical source", () => {
       () => {
         throw new Error("expected AniList search to reject");
       },
-      (cause: unknown) => cause,
+      (error_: unknown) => error_,
     );
 
     expect(error).toBeInstanceOf(CanonicalSourceError);
@@ -318,7 +318,7 @@ describe("MyAnimeList canonical source", () => {
     const source = createMyAnimeListSource({ clientId: "not-configured" });
 
     const error: unknown = await Effect.runPromise(source.search("Example")).catch(
-      (cause: unknown) => cause,
+      (error_: unknown) => error_,
     );
 
     expect(error).toBeInstanceOf(CanonicalSourceError);

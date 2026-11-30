@@ -323,7 +323,7 @@ const runMigrationEffect = (
           chaptersToMark,
         });
       }).pipe(
-        Effect.catch((cause) =>
+        Effect.catch((error) =>
           Effect.sync(() => {
             matched.push({
               mediaId: entry.mediaId,
@@ -336,7 +336,7 @@ const runMigrationEffect = (
               matchMethod: "links-al",
               chaptersToMark: 0,
               error:
-                cause instanceof Error ? cause.message : `Unknown failure: ${errorMessage(cause)}`,
+                error instanceof Error ? error.message : `Unknown failure: ${errorMessage(error)}`,
             });
           }),
         ),

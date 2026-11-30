@@ -166,8 +166,8 @@ export const createAccessVerifier = (loadKeySet: () => Promise<AccessKeySet>) =>
       if (!(await crypto.subtle.verify(RSA_SHA256, key, signature, signed))) {
         return denied("Access token signature does not verify");
       }
-    } catch (cause) {
-      return denied(`Access keys unavailable: ${String(cause)}`);
+    } catch (error) {
+      return denied(`Access keys unavailable: ${String(error)}`);
     }
 
     const { aud, iss, exp, nbf } = claims.value;

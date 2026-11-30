@@ -339,7 +339,7 @@ describe("CLI device approval routes", () => {
   });
 
   it("blocks cross-site approval posts before touching the grant", async () => {
-    const beginDeviceApproval = vi.fn();
+    const beginDeviceApproval = vi.fn<ManifoldSyncStub["beginDeviceApproval"]>();
 
     const attempts: Record<string, string>[] = [
       { origin: "https://evil.example" },
@@ -380,8 +380,10 @@ describe("CLI device approval routes", () => {
   });
 
   it("routes device GitHub callbacks to the grant with the binding cookie", async () => {
-    const completeDeviceGithub = vi.fn(async () => "approved" as const);
-    const completeGithubOAuth = vi.fn();
+    const completeDeviceGithub = vi.fn<ManifoldSyncStub["completeDeviceGithub"]>(
+      async () => "approved" as const,
+    );
+    const completeGithubOAuth = vi.fn<ManifoldSyncStub["completeGithubOAuth"]>();
 
     const response = await route(
       new Request(
