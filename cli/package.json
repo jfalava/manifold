@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@effect/platform-bun": "catalog:effect",
-    "@jfalava/ui": "0.1.5",
+    "@jfalava/ui-effect-cli": "0.2.0",
     "@manifold/canonical": "workspace:*",
     "@manifold/contract": "workspace:*",
     "@manifold/json": "workspace:*",

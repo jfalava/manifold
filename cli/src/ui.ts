@@ -1,5 +1,5 @@
 /**
- * manifold's terminal vocabulary on @jfalava/ui. Promise code (Listr callbacks, login waits)
+ * manifold's terminal vocabulary on @jfalava/ui-effect-cli. Promise code (Listr callbacks, login waits)
  * cannot read Effect references, so `withInvocation` binds the invocation's style, output and
  * program status once at the entry point and the helpers below read that binding.
  */
@@ -8,21 +8,21 @@ import { Effect, Redacted } from "effect";
 import type { Terminal } from "effect";
 import type { ListrTask } from "listr2";
 
-import { hyperlink, hyperlinksEnabled, chunkText } from "@jfalava/ui/cli/hyperlink";
-import { createRun as createListrRun } from "@jfalava/ui/cli/listr";
-import type { ProgressListr, ProgressRenderer, RunContext } from "@jfalava/ui/cli/listr";
-import { Output, TerminalOutput } from "@jfalava/ui/cli/output";
-import { createProgress as createLiveProgress } from "@jfalava/ui/cli/progress";
-import type { Progress, ProgressOptions } from "@jfalava/ui/cli/progress";
-import { confirm, secret, text } from "@jfalava/ui/cli/prompt";
-import type { PromptUnavailableError } from "@jfalava/ui/cli/prompt";
-import { ProgramStatus } from "@jfalava/ui/cli/status";
-import type { StatusSession } from "@jfalava/ui/cli/status";
-import { makeUi, Style } from "@jfalava/ui/cli/style";
+import { hyperlink, hyperlinksEnabled, chunkText } from "@jfalava/ui-effect-cli/hyperlink";
+import { createRun as createListrRun } from "@jfalava/ui-effect-cli/listr";
+import type { ProgressListr, ProgressRenderer, RunContext } from "@jfalava/ui-effect-cli/listr";
+import { Output, TerminalOutput } from "@jfalava/ui-effect-cli/output";
+import { createProgress as createLiveProgress } from "@jfalava/ui-effect-cli/progress";
+import type { Progress, ProgressOptions } from "@jfalava/ui-effect-cli/progress";
+import { confirm, secret, text } from "@jfalava/ui-effect-cli/prompt";
+import type { PromptUnavailableError } from "@jfalava/ui-effect-cli/prompt";
+import { ProgramStatus } from "@jfalava/ui-effect-cli/status";
+import type { StatusSession } from "@jfalava/ui-effect-cli/status";
+import { makeUi, Style } from "@jfalava/ui-effect-cli/style";
 
-export { makePhaseReporter } from "@jfalava/ui/cli/listr";
-export type { PhaseReporter, RunContext } from "@jfalava/ui/cli/listr";
-export { withActivity, withProgress } from "@jfalava/ui/cli/progress";
+export { makePhaseReporter } from "@jfalava/ui-effect-cli/listr";
+export type { PhaseReporter, RunContext } from "@jfalava/ui-effect-cli/listr";
+export { withActivity, withProgress } from "@jfalava/ui-effect-cli/progress";
 
 /** Nerd Font glyphs with detected colour, as before the package. */
 export const ui = makeUi();
