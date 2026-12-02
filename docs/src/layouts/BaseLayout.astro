@@ -1,24 +1,11 @@
 ---
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/ibm-plex-sans/700.css";
-import "@fontsource/zilla-slab/400.css";
-import "@fontsource/zilla-slab/500.css";
-import "@fontsource/zilla-slab/600.css";
-import "@fontsource/zilla-slab/700.css";
-import "@fontsource/google-sans-code/400.css";
-import "@fontsource/google-sans-code/500.css";
-import "@fontsource/google-sans-code/600.css";
-import "@fontsource/google-sans-code/700.css";
-import plex400 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
-import plex500 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?url";
-import plex600 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url";
-import plex700 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url";
-import code400 from "@fontsource/google-sans-code/files/google-sans-code-latin-400-normal.woff2?url";
-import code500 from "@fontsource/google-sans-code/files/google-sans-code-latin-500-normal.woff2?url";
-import "../styles/globals.css";
-import "../styles/prose.css";
+import "@jfalava/ui-astro/theme.css";
+// The latin files of the faces above the fold, so they download with the page instead of after
+// the CSS. IBM Plex Sans is one variable file for every weight; inline code's weight 450 resolves
+// to Google Sans Code's 500 file.
+import plex from "@jfalava/ui-brand/fonts/ibm-plex-sans-latin-wght-normal-e2291e842c.woff2?url";
+import code400 from "@jfalava/ui-brand/fonts/google-sans-code-latin-400-4fb87d098d.woff2?url";
+import code500 from "@jfalava/ui-brand/fonts/google-sans-code-latin-500-ff3c3d8251.woff2?url";
 import { config } from "virtual:nimbus/config";
 import {
   getCollectionLlmsUrl,
@@ -26,7 +13,7 @@ import {
 } from "@cloudflare/nimbus-docs";
 import { withBase } from "@/lib/urls";
 import AgentDirective from "@/components/AgentDirective.astro";
-import { SearchDialog } from "@/components/ui/search";
+import { SearchDialog } from "@jfalava/ui-astro/ui/search";
 import NimbusHead from "@cloudflare/nimbus-docs/components/NimbusHead.astro";
 import type { BasePageProps } from "@cloudflare/nimbus-docs/types";
 
@@ -120,7 +107,7 @@ const llmsUrl = Astro.site
       active link and headings, and the logo; Google Sans Code for code
       blocks and inline code (weight 450 resolves to the 500 file).
     */}
-    {[plex400, plex500, plex600, plex700, code400, code500].map((href) => (
+    {[plex, code400, code500].map((href) => (
       <link
         rel="preload"
         href={href}
