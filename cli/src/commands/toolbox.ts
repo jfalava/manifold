@@ -606,7 +606,7 @@ export const opsCommand = Command.make("ops").pipe(
 
               yield* sleep(interval * 1000);
             }
-          }).pipe(Effect.ensuring(Effect.sync(progress.finish)));
+          }).pipe(Effect.ensuring(Effect.sync(() => progress.finish())));
         }).pipe(Effect.onError(() => Effect.sync(abortFrame))),
       ),
     ),

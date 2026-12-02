@@ -120,7 +120,6 @@ export const al2mdCommand = Command.make(
                   process.exitCode = 1;
                 }
               },
-              rendererOptions: { outputBar: Infinity, persistentOutput: true },
             },
           ]);
 

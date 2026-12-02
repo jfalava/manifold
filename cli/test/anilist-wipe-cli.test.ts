@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
 // Run the real command with Bun services, but never use real credentials or HTTP.
-const runWipe = (deleted: boolean) =>
+const runWipe = (deleted: boolean, flags = ["--apply", "--yes"]) =>
   spawnSync(
     "bun",
     [
@@ -31,7 +31,7 @@ const runWipe = (deleted: boolean) =>
     throw new Error("Unexpected request");
   };
   try {
-    await Effect.runPromise(Command.runWith(wipeAlMangaCommand, { version: "test" })(["--apply", "--yes", "--anilist-token", "fake-anilist-token"]).pipe(
+    await Effect.runPromise(Command.runWith(wipeAlMangaCommand, { version: "test" })([${flags.map((flag) => `"${flag}", `).join("")}"--anilist-token", "fake-anilist-token"]).pipe(
       Effect.provide(BunServices.layer),
     ));
   } catch (error) {
@@ -53,6 +53,13 @@ describe("AniList wipe exit status", () => {
   it("fails when AniList refused a delete, instead of reporting a completed wipe", () => {
     const result = runWipe(false);
     expect(result.stderr).toContain("Wipe incomplete: 1 deletes failed");
+    expect(result.stdout).not.toContain("Wipe complete.");
+    expect(result.status).toBe(1);
+  }, 40_000);
+
+  it("asks for --yes instead of prompting when stdin is not a terminal", () => {
+    const result = runWipe(true, ["--apply"]);
+    expect(result.stderr).toContain("Pass --yes to confirm the wipe without a terminal.");
     expect(result.stdout).not.toContain("Wipe complete.");
     expect(result.status).toBe(1);
   }, 40_000);

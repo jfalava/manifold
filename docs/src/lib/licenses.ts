@@ -113,6 +113,13 @@ export const packages = [
     "excerpt": "MIT License\nCopyright (c) 2026 jfalava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
+    "name": "@jfalava/ui",
+    "version": "0.1.5",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/jfalava/ui/blob/main/LICENSE",
+    "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
+  },
+  {
     "name": "@oxlint/plugins",
     "version": "1.95.0",
     "license": "MIT",
@@ -190,13 +197,6 @@ export const packages = [
     "excerpt": "MIT License\nCopyright (c) 2019-present, Yuxi (Evan) You and Vite contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
-    "name": "@xterm/headless",
-    "version": "6.0.0",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/xtermjs/xterm.js/blob/master/LICENSE",
-    "excerpt": ""
-  },
-  {
     "name": "alchemy",
     "version": "2.0.0-beta.87",
     "license": "Apache-2.0",
@@ -237,20 +237,6 @@ export const packages = [
     "license": "BSD-3-Clause",
     "licenseUrl": "https://unpkg.com/canvaskit-wasm@0.42.0/LICENSE",
     "excerpt": "// Copyright (c) 2011 Google Inc. All rights reserved.\n//\n// Redistribution and use in source and binary forms, with or without\n// modification, are permitted provided that the following conditions are\n// met:"
-  },
-  {
-    "name": "cli-progress",
-    "version": "3.12.0",
-    "license": "MIT",
-    "licenseUrl": "https://unpkg.com/cli-progress@3.12.0/LICENSE.md",
-    "excerpt": "The MIT License (X11 License)\nCopyright (c) 2015-2022 Andi Dittrich\nPermission is hereby granted, free of charge, to any person\nobtaining a copy of this software and associated documentation\nfiles (the \"Software\"), to deal in the Software without"
-  },
-  {
-    "name": "cli-truncate",
-    "version": "6.2.0",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/sindresorhus/cli-truncate/blob/main/license",
-    "excerpt": "MIT License\nCopyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
   },
   {
     "name": "clsx",
@@ -349,13 +335,6 @@ export const packages = [
     "license": "MIT",
     "licenseUrl": "https://github.com/Pagefind/pagefind/blob/main/LICENSE",
     "excerpt": ""
-  },
-  {
-    "name": "picocolors",
-    "version": "1.1.1",
-    "license": "ISC",
-    "licenseUrl": "https://unpkg.com/picocolors@1.1.1/LICENSE",
-    "excerpt": "ISC License\nCopyright (c) 2021-2024 Oleksii Raspopov, Kostiantyn Denysov, Anton Verinov\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies."
   },
   {
     "name": "prettier",

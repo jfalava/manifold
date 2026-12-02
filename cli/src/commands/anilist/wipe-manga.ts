@@ -18,10 +18,10 @@ import {
   createRun,
   makePhaseReporter,
   openFrame,
+  programStatus,
 } from "@/ui";
 import type { RunContext } from "@/ui";
 import { cliError } from "@/effect-kit";
-import { terminalSession } from "@/terminal-alert";
 
 interface WipeCtx extends RunContext {
   entries: WipeListEntry[];
@@ -143,18 +143,20 @@ export const wipeAlMangaCommand = Command.make("manga", {
 
       const confirmed = yes
         ? true
-        : yield* Effect.tryPromise(() =>
-            confirmInFrame(
-              `This permanently wipes ${scan.entries.length} list entries and ${scan.activities.length} activities from the manga side of your AniList account${
-                textActivityCount > 0
-                  ? `, including ${textActivityCount} text posts (opted in via --include-text-activities)`
-                  : " (text posts are excluded unless you pass --include-text-activities)"
-              }. Continue?`,
+        : yield* confirmInFrame(
+            `This permanently wipes ${scan.entries.length} list entries and ${scan.activities.length} activities from the manga side of your AniList account${
+              textActivityCount > 0
+                ? `, including ${textActivityCount} text posts (opted in via --include-text-activities)`
+                : " (text posts are excluded unless you pass --include-text-activities)"
+            }. Continue?`,
+          ).pipe(
+            Effect.catchTag("PromptUnavailableError", () =>
+              Effect.fail(cliError("Pass --yes to confirm the wipe without a terminal.")),
             ),
           );
 
       if (!confirmed) {
-        terminalSession()?.cancel();
+        programStatus()?.cancel();
         closeFrame("Cancelled.");
 
         return;

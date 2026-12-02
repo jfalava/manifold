@@ -8,7 +8,6 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 import { Effect, Option, Schema } from "effect";
 import { Command, Flag } from "effect/cli";
-import type { ListrTask } from "listr2";
 import { errorMessage, isJsonObject, numberField, objectField, stringField } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 
@@ -21,7 +20,7 @@ import {
   runMangaDexWrites,
 } from "@/mangadex-session";
 import { abortFrame, closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
-import type { RunContext } from "@/ui";
+import type { RunContext, Task } from "@/ui";
 import { MangaDexReadingStatus } from "@manifold/mangadex";
 import { cliError, epochMillisNow, fromPromise, runHost, sleepPromise } from "@/effect-kit";
 
@@ -285,7 +284,7 @@ export const staleStatusCommand = Command.make(
 
           const session = await openMangaDexSession(credentials);
 
-          const fetchStatusesTask: ListrTask<StaleCtx> = {
+          const fetchStatusesTask: Task<StaleCtx> = {
             title: "Fetch library statuses",
             task: async (ctx, task) => {
               ctx.statuses = await runHost(session.client().readingStatuses());
@@ -293,10 +292,9 @@ export const staleStatusCommand = Command.make(
                 `${Object.keys(ctx.statuses).length} library entries with a status.`,
               );
             },
-            rendererOptions: { outputBar: Infinity },
           };
 
-          const scanTask: ListrTask<StaleCtx> = {
+          const scanTask: Task<StaleCtx> = {
             title: `Scan for uploads since ${olderThan}`,
             task: async (ctx, task) => {
               const reporter = makePhaseReporter(task);
@@ -456,10 +454,9 @@ export const staleStatusCommand = Command.make(
                 titles,
               });
             },
-            rendererOptions: { outputBar: 1, persistentOutput: true },
           };
 
-          const loadPlanTask: ListrTask<StaleCtx> = {
+          const loadPlanTask: Task<StaleCtx> = {
             title: "Load saved plan",
             task: async (ctx, task) => {
               const reporter = makePhaseReporter(task);
@@ -498,7 +495,6 @@ export const staleStatusCommand = Command.make(
                     : "."),
               );
             },
-            rendererOptions: { outputBar: Infinity, persistentOutput: true },
           };
 
           const run = createRun<StaleCtx>([
@@ -519,7 +515,6 @@ export const staleStatusCommand = Command.make(
                       listWritten: false,
                     });
                   },
-                  rendererOptions: { outputBar: 1, persistentOutput: true },
                 }
               : {
                   title: "Preview stale entries",
@@ -538,7 +533,6 @@ export const staleStatusCommand = Command.make(
                       `Dry run: would set ${ctx.staleIds.length} entries to ${targetStatus}. Re-run with --apply.`,
                     );
                   },
-                  rendererOptions: { outputBar: Infinity, persistentOutput: true },
                 },
           ]);
 

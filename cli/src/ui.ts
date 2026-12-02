@@ -1,248 +1,148 @@
-/** @effect-diagnostics processEnv:off — NO_COLOR presence is a terminal signal. */
+/**
+ * manifold's terminal vocabulary on @jfalava/ui. Promise code (Listr callbacks, login waits)
+ * cannot read Effect references, so `withInvocation` binds the invocation's style, output and
+ * program status once at the entry point and the helpers below read that binding.
+ */
 import { BunServices } from "@effect/platform-bun";
-import cliProgress from "cli-progress";
-import { Effect, Redacted, Terminal } from "effect";
-import { Prompt } from "effect/cli";
-import { Listr } from "listr2";
+import { Effect, Redacted } from "effect";
+import type { Terminal } from "effect";
 import type { ListrTask } from "listr2";
-import pc from "picocolors";
 
-import { envString, epochMillisNow } from "@/effect-kit";
-import { terminalSession, withTerminalInput } from "@/terminal-alert";
-import { withProgressPaused, writeOutput } from "@/ui/progress";
-import type { ProgressOptions } from "@/ui/progress";
-import { ProgressRenderer, taskOutputs } from "@/ui/renderer";
-import { ui } from "@/ui/style";
+import { hyperlink, hyperlinksEnabled, chunkText } from "@jfalava/ui/cli/hyperlink";
+import { createRun as createListrRun } from "@jfalava/ui/cli/listr";
+import type { ProgressListr, ProgressRenderer, RunContext } from "@jfalava/ui/cli/listr";
+import { Output, TerminalOutput } from "@jfalava/ui/cli/output";
+import { createProgress as createLiveProgress } from "@jfalava/ui/cli/progress";
+import type { Progress, ProgressOptions } from "@jfalava/ui/cli/progress";
+import { confirm, secret, text } from "@jfalava/ui/cli/prompt";
+import type { PromptUnavailableError } from "@jfalava/ui/cli/prompt";
+import { ProgramStatus } from "@jfalava/ui/cli/status";
+import type { StatusSession } from "@jfalava/ui/cli/status";
+import { makeUi, Style } from "@jfalava/ui/cli/style";
 
-export { ui } from "@/ui/style";
+export { makePhaseReporter } from "@jfalava/ui/cli/listr";
+export type { PhaseReporter, RunContext } from "@jfalava/ui/cli/listr";
+export { withActivity, withProgress } from "@jfalava/ui/cli/progress";
 
-export { createProgress, withActivity, withProgress, writeOutput } from "@/ui/progress";
+/** Nerd Font glyphs with detected colour, as before the package. */
+export const ui = makeUi();
 
-export const muted = ui.muted;
+interface Invocation {
+  readonly output: TerminalOutput;
+  readonly status: StatusSession | undefined;
+  readonly links: boolean;
+}
 
-/** Retained for URL consumers: each segment remains copyable in a narrow terminal. */
-export const wrapFrameText = (text: string, width: number): string[] => {
-  const max = Math.max(8, width);
+/** Outside an invocation (embedders, unit tests): its own output, no status, no links. */
+const detached: Invocation = { output: new TerminalOutput(), status: undefined, links: false };
+let current: Invocation | undefined;
 
-  if (!text.length) {
-    return [""];
-  }
+const invocation = (): Invocation => current ?? detached;
 
-  const lines: string[] = [];
+/** Binds the provided Output and ProgramStatus for Promise code while `effect` runs. */
+export const withInvocation = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+  Effect.gen(function* () {
+    const bound: Invocation = {
+      output: yield* Output,
+      status: yield* ProgramStatus,
+      links: yield* hyperlinksEnabled(),
+    };
 
-  for (let i = 0; i < text.length; i += max) {
-    lines.push(text.slice(i, i + max));
-  }
+    current = bound;
 
-  return lines;
+    return yield* effect.pipe(
+      Effect.ensuring(
+        Effect.sync(() => {
+          if (current === bound) {
+            current = undefined;
+          }
+        }),
+      ),
+    );
+  });
+
+/** The invocation's program status, for Promise callbacks. */
+export const programStatus = (): StatusSession | undefined => invocation().status;
+
+/** Retained text: clears the live progress region first, and drops terminal commands. */
+export const writeOutput = (message: string, stream: NodeJS.WriteStream = process.stdout): void =>
+  invocation().output.write(message, stream);
+
+const progressOptions = (): ProgressOptions => {
+  const { output, status } = invocation();
+
+  return { ui, output, status };
 };
 
-export const terminalHyperlink = (href: string, label: string): string =>
-  !process.stdout.isTTY || process.env.NO_COLOR !== undefined || envString("TERM") === "dumb"
-    ? label
-    : `\u001b]8;;${href}\u0007${label}\u001b]8;;\u0007`;
+export type Task<Ctx extends RunContext> = ListrTask<
+  Ctx,
+  typeof ProgressRenderer,
+  typeof ProgressRenderer
+>;
 
-/** Compatibility names for report printers; the old box/rail renderer is gone. */
-export const frameDetail = (text: string): void => writeOutput(`${ui.info(text)}\n`);
+/** A sequential Listr run drawn in the invocation's progress region. */
+export const createRun = <Ctx extends RunContext>(tasks: Task<Ctx>[]): ProgressListr<Ctx> =>
+  createListrRun(tasks, progressOptions());
+
+/** A titled live region in the invocation's output. */
+export const createProgress = (
+  title: string,
+  total?: number,
+  options: ProgressOptions = {},
+): Progress => createLiveProgress(title, total, { ...progressOptions(), ...options });
+
+export const terminalHyperlink = (href: string, label: string): string =>
+  hyperlink(href, label, invocation().links);
+
+export const frameDetail = (message: string): void => writeOutput(`${ui.info(message)}\n`);
 
 export const frameUrl = (url: string): void => {
   // A width of 0 (some ptys) means unknown, not an 8-column terminal.
-  for (const chunk of wrapFrameText(url, (process.stdout.columns || 80) - 4)) {
+  for (const chunk of chunkText(url, (process.stdout.columns || 80) - 4)) {
     writeOutput(`    ${terminalHyperlink(url, ui.key(chunk))}\n`);
   }
 };
 
 export const openFrame = (title: string): void => {
-  terminalSession()?.phase(title);
+  programStatus()?.phase(title);
   writeOutput(`${ui.heading(title)}\n`);
 };
 
 export const closeFrame = (message: string, hasErrors = Boolean(process.exitCode)): void => {
-  terminalSession()?.summary(message, hasErrors);
+  const status = programStatus();
+  status?.summary(message, hasErrors);
   writeOutput(
-    `${hasErrors || terminalSession()?.cancelled ? ui.warning(message) : ui.success(message.split("\n").join("\n  "))}\n`,
+    `${hasErrors || status?.cancelled ? ui.warning(message) : ui.success(message.split("\n").join("\n  "))}\n`,
   );
 };
 
 export const abortFrame = (): void => {
-  terminalSession()?.summary("Failed", true);
+  programStatus()?.summary("Failed", true);
 };
 
-/** Effect's platform terminal defaults to stdout; prompts explicitly belong on stderr. */
-const runPrompt = <A>(
-  prompt: Prompt.Prompt<A>,
-  message: string,
-  kind: "question" | "permission" | "auth",
-) =>
-  Effect.runPromise(
-    Effect.gen(function* () {
-      const terminal = yield* Terminal.Terminal;
-
-      return yield* Prompt.run(prompt).pipe(
-        Effect.provideService(
-          Terminal.Terminal,
-          Terminal.make({
-            ...terminal,
-            columns: Effect.sync(() => process.stderr.columns ?? 80),
-            rows: Effect.sync(() => process.stderr.rows ?? 24),
-            display: (text) =>
-              Effect.sync(() => {
-                process.stderr.write(text);
-              }),
-          }),
-        ),
-      );
-    }).pipe(withTerminalInputEffect(kind, message), Effect.provide(BunServices.layer)),
+/** Runs a package prompt with this invocation's style, output and status. */
+const prompted = <A, E>(effect: Effect.Effect<A, E, BunServices.BunServices>) => {
+  const { output, status } = invocation();
+  const provided = effect.pipe(
+    Effect.provideService(Style, ui),
+    Effect.provideService(Output, output),
+    // @effect-diagnostics-next-line strictEffectProvide:off -- Prompts run from Promise host code.
+    Effect.provide(BunServices.layer),
   );
 
-const withTerminalInputEffect =
-  (kind: "question" | "permission" | "auth", message: string) =>
-  <A, E, R>(effect: Effect.Effect<A, E, R>) =>
-    withProgressPaused(withTerminalInput(effect, kind, message));
+  return status === undefined
+    ? provided
+    : provided.pipe(Effect.provideService(ProgramStatus, status));
+};
 
-export const confirmInFrame = (message: string): Promise<boolean> =>
-  runPrompt(Prompt.Confirm({ message, initial: false }), message, "permission");
-
-export const waitForEnterInFrame = (message: string): Promise<void> =>
-  runPrompt(Prompt.String({ message }), message, "question").then(() => undefined);
-
-export const promptInFrame = (message: string): Promise<string> =>
-  runPrompt(Prompt.String({ message }), message, "question");
+/** Asks for approval on stderr, default no. Fails without a terminal on stdin. */
+export const confirmInFrame = (
+  message: string,
+): Effect.Effect<boolean, Terminal.QuitError | PromptUnavailableError> =>
+  prompted(confirm(message));
 
 export const promptInFrameWithDefault = (message: string, defaultValue?: string): Promise<string> =>
-  runPrompt(
-    // effect 4.0.6 spreads options over `{ default: "" }`, so an explicit undefined crashes the prompt.
-    Prompt.String(defaultValue === undefined ? { message } : { message, default: defaultValue }),
-    message,
-    "question",
-  );
+  Effect.runPromise(prompted(text(message, { default: defaultValue })));
 
 export const promptSecretInFrame = (message: string): Promise<string> =>
-  runPrompt(Prompt.Password({ message }), message, "auth").then(Redacted.value);
-
-export const fmtDuration = (ms: number): string => {
-  const s = Math.round(ms / 1000);
-
-  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${String(s % 60).padStart(2, "0")}s`;
-};
-
-export type RunContext = object;
-
-/** Keep Listr's execution, skip, nesting and cancellation contracts; replace only its UI. */
-export const createRun = <Ctx extends RunContext>(
-  tasks: ListrTask<Ctx>[],
-  options: ProgressOptions = {},
-) =>
-  new Listr<Ctx, typeof ProgressRenderer, typeof ProgressRenderer>(tasks, {
-    renderer: ProgressRenderer,
-    fallbackRenderer: ProgressRenderer,
-    rendererOptions: options,
-    fallbackRendererOptions: options,
-    concurrent: false,
-    exitOnError: true,
-  });
-
-export interface BarUpdate {
-  done: number;
-  total: number;
-  counts?: readonly [string, number][];
-  startedAt: number;
-}
-
-export const barLine = ({ done, total, counts = [], startedAt }: BarUpdate): string => {
-  const progress = total > 0 ? Math.min(1, done / total) : 1;
-  const remaining = Math.max(total - done, 0);
-  const etaSec = done > 0 ? (((epochMillisNow() - startedAt) / done) * remaining) / 1000 : 0;
-
-  return cliProgress.Format.Formatter(
-    {
-      barsize: 6,
-      barCompleteChar: "━",
-      barIncompleteChar: "─",
-      formatBar: (ratio: number) => {
-        const complete = Math.min(6, Math.max(0, Math.floor(ratio * 6)));
-
-        return pc.cyan("━".repeat(complete)) + pc.dim("─".repeat(6 - complete));
-      },
-      formatTime: (seconds: number) => fmtDuration(seconds * 1000),
-      format: "[{bar}] {value}/{total} · {percentage}%{suffix}",
-    },
-    {
-      progress,
-      value: done,
-      total,
-      eta: etaSec,
-      startTime: startedAt,
-      stopTime: null,
-      maxWidth: process.stderr.columns ?? 120,
-    },
-    {
-      suffix: `${counts.map(([label, value]) => ` ${label}=${value}`).join("")} · elapsed=${fmtDuration(epochMillisNow() - startedAt)}${done < total && etaSec > 0 ? ` · eta=${fmtDuration(etaSec * 1000)}` : ""}`,
-    },
-  );
-};
-
-export interface PhaseReporter {
-  /** Current item, one level below the phase. Replaces the previous item. */
-  item?(text: string): void;
-  /** Current subprocess, one level below the item. Replaces the previous detail. */
-  detail(text: string): void;
-  /** Retained report on stdout, not a status update. */
-  note(text: string): void;
-  /** Retained diagnostic on stderr. */
-  problem(text: string): void;
-  progress(done: number, total: number, counts?: readonly [string, number][]): void;
-}
-
-interface OutputSink {
-  output: unknown;
-  task?: object;
-}
-
-export const makePhaseReporter = (
-  task: OutputSink,
-): PhaseReporter & { item(text: string): void } => {
-  let startedAt: number | undefined;
-  const output = task.task === undefined ? undefined : taskOutputs.get(task.task);
-
-  return {
-    item(text) {
-      if (output) {
-        output.item(text);
-      } else {
-        task.output = text;
-      }
-    },
-    detail(text) {
-      if (output) {
-        output.detail(text);
-      } else {
-        task.output = pc.dim(text);
-      }
-    },
-    note(text) {
-      if (output) {
-        output.note(text);
-      } else {
-        task.output = text;
-      }
-    },
-    problem(text) {
-      if (output) {
-        output.problem(text);
-      } else {
-        task.output = ui.error(text);
-      }
-    },
-    progress(done, total, counts) {
-      startedAt ??= epochMillisNow();
-      const text = barLine({ done, total, counts, startedAt });
-
-      if (output) {
-        output.progress(text, done, total);
-      } else {
-        task.output = text;
-      }
-    },
-  };
-};
+  Effect.runPromise(prompted(secret(message))).then(Redacted.value);

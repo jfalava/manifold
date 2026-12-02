@@ -15,13 +15,11 @@ import { stdin, stderr } from "node:process";
 import { createInterface } from "node:readline/promises";
 
 import { errorMessage } from "@manifold/json";
-import pc from "picocolors";
 
 import { cliError, envString } from "@/effect-kit";
-import { frameDetail, frameUrl } from "@/ui";
+import { frameDetail, frameUrl, programStatus, ui } from "@/ui";
 import { createWaitView } from "@/login/oauth-wait-view";
 import type { WaitKey } from "@/login/oauth-wait-view";
-import { terminalSession } from "@/terminal-alert";
 import { renderCallbackPage } from "@/login/oauth-pages";
 import type { CallbackPageState } from "@/login/oauth-pages";
 
@@ -455,7 +453,7 @@ const waitForPasteOrKey = async (
           return;
         }
 
-        copyLabel = ok ? `${pc.green("✓")} copied` : `${pc.yellow("!")} copy failed`;
+        copyLabel = ok ? `${ui.colors.green("✓")} copied` : `${ui.colors.yellow("!")} copy failed`;
         view.update({
           keys: keys(),
           warning: ok
@@ -519,7 +517,7 @@ const waitForPasteOrKey = async (
         buffer = buffer.slice(1);
 
         if (ch === "\u0003") {
-          terminalSession()?.cancel();
+          programStatus()?.cancel();
           fail(cliError("Login cancelled."));
 
           return;
@@ -550,7 +548,7 @@ const waitForPasteOrKey = async (
 
       // Ctrl+C always cancels, even behind a half-read escape sequence or paste.
       if (text.includes("\u0003")) {
-        terminalSession()?.cancel();
+        programStatus()?.cancel();
         fail(cliError("Login cancelled."));
 
         return;
@@ -558,7 +556,7 @@ const waitForPasteOrKey = async (
 
       // A lone ESC chunk is the Esc key; escape sequences arrive with their tail.
       if (text === "\u001b" && buffer.length === 0 && !inBracketedPaste) {
-        terminalSession()?.cancel();
+        programStatus()?.cancel();
         fail(cliError("Login cancelled."));
 
         return;
@@ -731,12 +729,12 @@ export const awaitOAuthAuthorizationCode = async (
       });
   }
 
-  terminalSession()?.blocked("auth", `Authorize ${options.providerLabel} in your browser`);
+  programStatus()?.blocked("auth", `Authorize ${options.providerLabel} in your browser`);
 
   try {
     return await codeGate.promise;
   } finally {
-    terminalSession()?.resume();
+    programStatus()?.resume();
     // Always cancel the timer first — awaiting a live 5‑minute sleep hung paste login.
     clearTimeout(timeoutId);
 

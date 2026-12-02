@@ -95,7 +95,7 @@ export const wipeMalMangaCommand = Command.make("manga", {
           progress: (deleted, total) => {
             progress.update(deleted, total, "Deleting manga entries");
           },
-        }).finally(progress.finish);
+        }).finally(() => progress.finish());
 
         const account = `${result.account} (${result.accountId})`;
 

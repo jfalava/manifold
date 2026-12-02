@@ -2,7 +2,6 @@
 import { createInterface } from "node:readline/promises";
 import { Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
-import type { ListrTask } from "listr2";
 import { RegistryEntry } from "@manifold/contract";
 import { errorMessage } from "@manifold/json";
 import { apiCall, apiConfig, listRegistryRows } from "@/commands/toolbox";
@@ -35,9 +34,15 @@ import { resolveAniListToken } from "@/login/anilist";
 import { openRegistryReport } from "@/registry-report";
 import { RegistryPageBudgetError } from "@/registry-catalog";
 import { matchesStatusFilter, parseStatusFilter, STATUS_FILTER_HINT } from "@/registry-status";
-import { terminalSession } from "@/terminal-alert";
-import { closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
-import type { RunContext } from "@/ui";
+import {
+  closeFrame,
+  createRun,
+  frameDetail,
+  makePhaseReporter,
+  openFrame,
+  programStatus,
+} from "@/ui";
+import type { RunContext, Task } from "@/ui";
 
 interface KaganeCtx extends RunContext {
   rows: readonly RegistryRow[];
@@ -191,7 +196,7 @@ export const kaganePrefillCommand = Command.make("kagane", {
           openFrame(`Kagane registry prefill → ${apply ? "apply" : "dry run"}`);
           frameDetail(`Report: ${reportPath}`);
 
-          const load: ListrTask<KaganeCtx> = {
+          const load: Task<KaganeCtx> = {
             title: "Load registry rows",
             task: async (ctx, task) => {
               ctx.rows = await listRegistryRows(config);
@@ -211,7 +216,7 @@ export const kaganePrefillCommand = Command.make("kagane", {
             },
           };
 
-          const sweep: ListrTask<KaganeCtx> = {
+          const sweep: Task<KaganeCtx> = {
             title: "Search Kagane and verify candidates",
             task: async (ctx, task) => {
               if (ctx.selected.length === 0) {
@@ -232,7 +237,7 @@ export const kaganePrefillCommand = Command.make("kagane", {
                   throw error;
                 }
 
-                terminalSession()?.blocked("auth", "Solve Kagane challenge in Chrome");
+                programStatus()?.blocked("auth", "Solve Kagane challenge in Chrome");
                 progress("PAUSED · solve challenge in Chrome · Enter retries · Ctrl-C cancels");
 
                 const reader = createInterface({
@@ -256,7 +261,7 @@ export const kaganePrefillCommand = Command.make("kagane", {
                 } finally {
                   reader.close();
                   process.stdin.pause();
-                  terminalSession()?.resume();
+                  programStatus()?.resume();
                 }
               };
 
