@@ -2,9 +2,9 @@
 import { fileURLToPath } from "node:url";
 
 import { BunRuntime, BunServices } from "@effect/platform-bun";
-import { Output, TerminalOutput } from "@jfalava/ui/cli/output";
-import { ProgramStatus, withProgramStatus } from "@jfalava/ui/cli/status";
-import { Style } from "@jfalava/ui/cli/style";
+import { Output, TerminalOutput } from "@jfalava/ui-effect-cli/output";
+import { ProgramStatus, withProgramStatus } from "@jfalava/ui-effect-cli/status";
+import { Style } from "@jfalava/ui-effect-cli/style";
 import { errorMessage } from "@manifold/json";
 import { Effect } from "effect";
 import { CliError, Command } from "effect/cli";

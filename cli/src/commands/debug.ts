@@ -2,8 +2,13 @@
 /** @effect-diagnostics asyncFunction:off — Listr callbacks are Promise host boundaries. */
 import { writeSync } from "node:fs";
 
-import { BLOCKED_KINDS, emitReport, PROGRAM_STATES, stdoutOutput } from "@jfalava/ui/cli/status";
-import type { ProgramStatusReport, StatusTerminator } from "@jfalava/ui/cli/status";
+import {
+  BLOCKED_KINDS,
+  emitReport,
+  PROGRAM_STATES,
+  stdoutOutput,
+} from "@jfalava/ui-effect-cli/status";
+import type { ProgramStatusReport, StatusTerminator } from "@jfalava/ui-effect-cli/status";
 import { errorMessage } from "@manifold/json";
 import { Duration, Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
