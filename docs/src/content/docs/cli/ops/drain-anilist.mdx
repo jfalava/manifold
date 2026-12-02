@@ -1,6 +1,6 @@
 ---
 title: drain-anilist
-description: Drain pending anilist:* ops from a non-Cloudflare host (oci-agents).
+description: Drain pending anilist:* ops from any machine outside Cloudflare.
 sidebar:
   order: 3
 ---
@@ -9,7 +9,7 @@ sidebar:
 manifold ops drain-anilist [flags]
 ```
 
-Cloudflare Worker egress is blocked by AniList. Pending `anilist:*` ops in the personal API outbox normally wait for a Paperback device drain. This command is the same protocol on a always-on host (for example oci-agents): pull pending ops, run GraphQL with a local AniList token, report outcomes.
+Cloudflare Worker egress is blocked by AniList. Pending `anilist:*` ops in the personal API outbox normally wait for a Paperback device drain. This command runs the same protocol from any machine you choose: pull pending ops, run GraphQL with a local AniList token, report outcomes.
 
 Prefer a host with stable non-CF egress (permanent IPv6). Do not expose a public drain listener — this process only makes outbound HTTPS calls.
 
@@ -17,7 +17,7 @@ Prefer a host with stable non-CF egress (permanent IPv6). Do not expose a public
 
 ### `--once`
 
-Run a single drain pass and exit. Default is an infinite loop (for systemd).
+Run a single drain pass and exit. Without it, the command loops until stopped.
 
 Example:
 
@@ -77,14 +77,15 @@ One-shot triage:
 manifold ops drain-anilist --once
 ```
 
-Always-on (oci-agents user service):
+Keep draining in the foreground or under a process supervisor:
 
 ```sh
 manifold ops drain-anilist --interval 30
 ```
 
-On oci-agents, Home Manager runs `~/.local/bin/manifold ops drain-anilist`
-via `manifold-anilist-drain.service` (outbound-only; keychain sessions). Prefer
-the compiled binary over `bun index.ts` so `manifold upgrade` keeps the unit current.
+You can also schedule `--once` from cron, a systemd timer or another scheduler.
+It exits non-zero when the pass or any op in it fails, so the scheduler can
+report the failure. Either way, run the installed `manifold` binary rather than
+`bun index.ts`, so `manifold upgrade` keeps the scheduled command current.
 
-Device drain in Paperback remains a backup when this host is down. Ops kinds match the device path: `anilist.status`, `anilist.progress`, `anilist.fields`, `anilist.delete`.
+The Paperback device drain still applies the same ops when no machine runs this command. Ops kinds match the device path: `anilist.status`, `anilist.progress`, `anilist.fields`, `anilist.delete`.

@@ -1,6 +1,6 @@
 /** @effect-diagnostics asyncFunction:off */
 /**
- * Host-side AniList outbox drain (oci-agents / always-on CLI).
+ * Host-side AniList outbox drain (`manifold ops drain-anilist`).
  *
  * Same contract as the packages/paperback-runtime device drain:
  *   GET  /v1/ops/pending/anilist → execute GraphQL → POST /v1/ops/complete

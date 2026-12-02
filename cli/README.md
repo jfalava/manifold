@@ -32,7 +32,7 @@ manifold registry kagane                   # backfill verified Kagane catalog li
 Credentials resolve flag → `MANIFOLD_*` env → OS keychain login where applicable
 (`MANIFOLD_TOKEN`, `login anilist` / `MANIFOLD_ANILIST_TOKEN`, `login mal` /
 `MANIFOLD_MAL_TOKEN`, `MANIFOLD_API_ORIGIN`). AniList writes run locally or via
-`ops drain-anilist` on oci-agents — AniList blocks Cloudflare Worker egress IPs.
+`ops drain-anilist` on a machine outside Cloudflare — AniList blocks Cloudflare Worker egress IPs.
 
 PAS5 generation no longer creates Comix attachments and removes existing Comix
 attachments from base archives, including their chapters and progress markers.

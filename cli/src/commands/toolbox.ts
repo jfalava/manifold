@@ -511,7 +511,7 @@ export const opsCommand = Command.make("ops").pipe(
       apiToken: apiTokenFlag,
     }).pipe(
       Command.withDescription(
-        "Drain pending anilist:* ops via local AniList GraphQL (non-CF egress). For oci-agents / always-on hosts.",
+        "Drain pending anilist:* ops via local AniList GraphQL from a machine outside Cloudflare.",
       ),
       Command.withHandler(({ once, interval, limit, anilistToken, apiOrigin, apiToken }) =>
         Effect.gen(function* () {
