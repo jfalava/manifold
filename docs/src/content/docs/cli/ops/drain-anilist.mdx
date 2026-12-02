@@ -88,4 +88,13 @@ It exits non-zero when the pass or any op in it fails, so the scheduler can
 report the failure. Either way, run the installed `manifold` binary rather than
 `bun index.ts`, so `manifold upgrade` keeps the scheduled command current.
 
+<Aside type="tip" title="Get an email when a pass fails">
+  A failed scheduled pass is easy to miss in a log nobody reads. Hook your
+  scheduler's failure handler (such as systemd's `OnFailure=`) up to
+  [Canary](https://github.com/jfalava/canary), a small Cloudflare Worker that
+  turns one authenticated `POST /v1/alerts` into an alert email. Send it only on
+  the first failure and stay quiet until a pass succeeds, so a long outage means
+  one email, not one every run.
+</Aside>
+
 The Paperback device drain still applies the same ops when no machine runs this command. Ops kinds match the device path: `anilist.status`, `anilist.progress`, `anilist.fields`, `anilist.delete`.
