@@ -247,10 +247,10 @@ export const packages = [
   },
   {
     "name": "cross-spawn",
-    "version": "7.0.6",
+    "version": "8.0.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/moxystudio/node-cross-spawn/blob/master/LICENSE",
-    "excerpt": "The MIT License (MIT)\nCopyright (c) 2018 Made With MOXY Lda <hello@moxy.studio>\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
+    "excerpt": "The MIT License (MIT)\nCopyright (c) 2018-2026 Made With MOXY Lda <hello@moxy.studio>\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "effect",
