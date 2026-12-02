@@ -2,15 +2,16 @@
 import { fileURLToPath } from "node:url";
 
 import { BunRuntime, BunServices } from "@effect/platform-bun";
+import { Output, TerminalOutput } from "@jfalava/ui/cli/output";
+import { ProgramStatus, withProgramStatus } from "@jfalava/ui/cli/status";
+import { Style } from "@jfalava/ui/cli/style";
 import { errorMessage } from "@manifold/json";
 import { Effect } from "effect";
 import { CliError, Command } from "effect/cli";
 
 import { makeRootCommand } from "@/cli";
 import { loadDotEnv } from "@/dotenv";
-import { terminalSession, withTerminalSession } from "@/terminal-alert";
-import { ui, writeOutput } from "@/ui";
-import { finishProgress } from "@/ui/progress";
+import { ui, withInvocation, writeOutput } from "@/ui";
 import { CLI_VERSION } from "@/version";
 
 // Pick up CLI credentials from cli/.env (cwd or package-local path).
@@ -18,16 +19,18 @@ loadDotEnv(fileURLToPath(new URL("./.env", import.meta.url)));
 
 loadDotEnv(".env");
 
+const output = new TerminalOutput();
+
 const program = Command.runWith(makeRootCommand(CLI_VERSION), {
   version: CLI_VERSION,
 })(Bun.argv.slice(2)).pipe(
-  Effect.ensuring(Effect.sync(finishProgress)),
+  Effect.ensuring(Effect.sync(() => output.finish())),
   // @effect-diagnostics-next-line strictEffectProvide:off -- CLI entry point.
   Effect.provide(BunServices.layer),
   // oxlint-disable-next-line unicorn/prefer-top-level-await -- Effect.catch is Effect's combinator, not Promise#catch; runMain owns the fiber.
   Effect.catch((error) =>
     Effect.gen(function* () {
-      if (terminalSession()?.cancelled) {
+      if ((yield* ProgramStatus).cancelled) {
         return yield* Effect.interrupt;
       }
 
@@ -40,7 +43,7 @@ const program = Command.runWith(makeRootCommand(CLI_VERSION), {
   ),
   Effect.catchDefect((cause) =>
     Effect.gen(function* () {
-      if (terminalSession()?.cancelled) {
+      if ((yield* ProgramStatus).cancelled) {
         return yield* Effect.interrupt;
       }
 
@@ -48,7 +51,14 @@ const program = Command.runWith(makeRootCommand(CLI_VERSION), {
       writeOutput(`${ui.error(errorMessage(cause))}\n`, process.stderr);
     }),
   ),
-  withTerminalSession,
+  withInvocation,
+  Effect.provideService(Style, ui),
+  Effect.provideService(Output, output),
+  withProgramStatus({
+    app: "manifold",
+    titlePrefix: "manifold",
+    disableEnv: "MANIFOLD_PROGRAM_STATUS",
+  }),
 );
 
 BunRuntime.runMain(program, { disableErrorReporting: true });

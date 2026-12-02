@@ -6,10 +6,9 @@
 /** @effect-diagnostics globalTimers:off */
 import { stripVTControlCharacters } from "node:util";
 
-import pc from "picocolors";
 import stringWidth from "string-width";
 
-import { terminalHyperlink } from "@/ui";
+import { terminalHyperlink, ui } from "@/ui";
 
 const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"] as const;
 
@@ -25,18 +24,18 @@ export type WaitViewState = {
 };
 
 export const renderWaitView = (state: WaitViewState): string[] => {
-  const spinner = pc.cyan(SPINNER_FRAMES[state.frame % SPINNER_FRAMES.length] ?? "");
+  const spinner = ui.colors.cyan(SPINNER_FRAMES[state.frame % SPINNER_FRAMES.length] ?? "");
 
   const keys = state.keys
-    .map(({ key, label }) => `${pc.bold(pc.cyan(key))} ${pc.dim(label)}`)
-    .join(pc.dim(" • "));
+    .map(({ key, label }) => `${ui.colors.bold(ui.colors.cyan(key))} ${ui.colors.dim(label)}`)
+    .join(ui.colors.dim(" • "));
 
   return [
     `  ${spinner} ${state.label}`,
-    ...(state.hint === undefined ? [] : [`    ${pc.dim(state.hint)}`]),
+    ...(state.hint === undefined ? [] : [`    ${ui.colors.dim(state.hint)}`]),
     "",
-    `  ${terminalHyperlink(state.url, pc.underline(pc.cyan(state.url)))}`,
-    ...(state.warning === undefined ? [] : ["", `  ${pc.yellow(`! ${state.warning}`)}`]),
+    `  ${terminalHyperlink(state.url, ui.colors.underline(ui.colors.cyan(state.url)))}`,
+    ...(state.warning === undefined ? [] : ["", `  ${ui.colors.yellow(`! ${state.warning}`)}`]),
     "",
     `  ${keys}`,
   ];

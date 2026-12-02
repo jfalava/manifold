@@ -237,7 +237,6 @@ export const al2malCommand = Command.make("anilist-to-mal", {
                   process.exitCode = 1;
                 }
               },
-              rendererOptions: { outputBar: Infinity, persistentOutput: true },
             },
           ]);
 

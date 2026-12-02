@@ -2,20 +2,20 @@
 /** @effect-diagnostics asyncFunction:off — Listr callbacks are Promise host boundaries. */
 import { writeSync } from "node:fs";
 
+import { BLOCKED_KINDS, emitReport, PROGRAM_STATES, stdoutOutput } from "@jfalava/ui/cli/status";
+import type { ProgramStatusReport, StatusTerminator } from "@jfalava/ui/cli/status";
 import { errorMessage } from "@manifold/json";
 import { Duration, Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
 
 import { cliError, fromPromise, sleepPromise } from "@/effect-kit";
-import { BLOCKED_KINDS, emitProgramStatus, PROGRAM_STATES } from "@/program-status";
-import type { ProgramStatus, StatusTerminator } from "@/program-status";
-import { terminalSession } from "@/terminal-alert";
 import {
   closeFrame,
   createRun,
   frameDetail,
   makePhaseReporter,
   openFrame,
+  programStatus,
   ui,
   writeOutput,
 } from "@/ui";
@@ -23,7 +23,7 @@ import {
 const TOUR_ID = "manifold-status-demo";
 const ROOT = { app: "manifold" } as const;
 
-const tour: ReadonlyArray<{ caption: string; reports: ReadonlyArray<ProgramStatus> }> = [
+const tour: ReadonlyArray<{ caption: string; reports: ReadonlyArray<ProgramStatusReport> }> = [
   { caption: "Idle", reports: [{ ...ROOT, state: "idle", message: "Ready for an instruction" }] },
   {
     caption: "Working, indeterminate",
@@ -37,7 +37,7 @@ const tour: ReadonlyArray<{ caption: string; reports: ReadonlyArray<ProgramStatu
         state: "working",
         progress,
         message: "Simulated progress",
-      } satisfies ProgramStatus,
+      } satisfies ProgramStatusReport,
     ],
   })),
   {
@@ -57,7 +57,7 @@ const tour: ReadonlyArray<{ caption: string; reports: ReadonlyArray<ProgramStatu
           state: "blocked",
           kind,
           message: `Simulated ${kind}, no action required`,
-        } satisfies ProgramStatus,
+        } satisfies ProgramStatusReport,
       ],
     },
     {
@@ -69,7 +69,7 @@ const tour: ReadonlyArray<{ caption: string; reports: ReadonlyArray<ProgramStatu
           kind,
           progress: 37,
           message: `Simulated ${kind} at 37%`,
-        } satisfies ProgramStatus,
+        } satisfies ProgramStatusReport,
       ],
     },
   ]),
@@ -137,6 +137,12 @@ const tour: ReadonlyArray<{ caption: string; reports: ReadonlyArray<ProgramStatu
   },
 ];
 
+/** Protocol bytes go to stdout, synchronously, so a final report lands before exit. */
+const emitProgramStatus = (report: ProgramStatusReport, terminator: StatusTerminator) =>
+  emitReport(report, { terminator, output: stdoutOutput() }).pipe(
+    Effect.mapError((error) => cliError(error.message)),
+  );
+
 const caption = (message: string) =>
   Effect.sync(() => {
     process.stderr.write(`${message}\n`);
@@ -145,7 +151,7 @@ const caption = (message: string) =>
 /** Rex names the tab after the window title, so the final step retains its record but resets it. */
 const emitTourRoot = Effect.fnUntraced(function* (
   step: string,
-  report: ProgramStatus,
+  report: ProgramStatusReport,
   terminator: StatusTerminator,
   final = false,
 ) {
@@ -187,7 +193,7 @@ const runTour = Effect.fnUntraced(function* (interval: number, terminator: Statu
         ({
           state: "working",
           message: step.caption,
-        } satisfies ProgramStatus);
+        } satisfies ProgramStatusReport);
 
       yield* emitTourRoot(step.caption, root, terminator);
 
@@ -398,12 +404,12 @@ const uiCommand = Command.make(
             ]);
 
             if (state === "all" || state === "paused") {
-              terminalSession()?.blocked("auth", "Solve MangaNato challenge in Chrome");
+              programStatus()?.blocked("auth", "Solve MangaNato challenge in Chrome");
               reporter.detail(
                 "PAUSED · solve challenge in Chrome · Enter retries · Ctrl-C cancels",
               );
               await wait();
-              terminalSession()?.resume();
+              programStatus()?.resume();
             }
 
             reporter.detail("Retrying the paused MangaNato request");

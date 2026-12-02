@@ -23,8 +23,9 @@ Rex can show the current step while the tab is unfocused, for example
 finalizing the report have no percentage. Row progress counts completed attempts
 after status filtering and `--limit`, not successful matches.
 
-Completion leaves `done`; errors, conflicts and unresolved challenges leave `error`.
-Ambiguous and unmatched rows are completed findings, not failures.
+Completion leaves `done`; errors, conflicts and unresolved challenges leave `error`,
+titled `manifold: Completed with errors` when the run finished, or `manifold: Failed`
+when it stopped. Ambiguous and unmatched rows are completed findings, not failures.
 Ctrl-C reports `idle` with the title `manifold: Cancelled`. This resets terminal
 status but does not guarantee pending browser requests or report cleanup finish.
 The final report keeps its record label but resets the window title to empty, so
@@ -32,7 +33,8 @@ the Rex tab name does not keep showing the last step.
 Interactive runs show `Waiting for MangaNato in Chrome` while paused for recovery.
 
 Set `MANIFOLD_PROGRAM_STATUS=0` to disable both status reports and window-title
-updates. Both are also disabled when stdout is redirected or `TERM=dumb`.
+updates. Both are written to stderr, and are also disabled when stderr is not a
+terminal or `TERM=dumb`.
 Terminal-status failures do not affect matching or registry writes.
 
 ## Use regular Chrome

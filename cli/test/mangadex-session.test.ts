@@ -25,6 +25,7 @@ const fakeReporter = () => {
   const problems: string[] = [];
 
   const reporter: PhaseReporter = {
+    item: () => undefined,
     detail: () => undefined,
     note: (text) => notes.push(text),
     problem: (text) => problems.push(text),

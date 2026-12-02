@@ -309,8 +309,10 @@ AniList writes always run on your machine — AniList blocks Cloudflare Worker e
 
 Library, registry, and queued-operation writes are **dry-run until `--apply`**.
 `anilist wipe manga --apply` also requires interactive confirmation unless `--yes`
-is present. `mal wipe manga --apply` requires `--backup-paused` instead of a
-prompt, and refuses to delete while the API's MAL connection is still active.
+is present; without a terminal it exits 1 and asks for `--yes`. Prompts draw on
+stderr, so stdout stays clean for reports. `mal wipe manga --apply` requires
+`--backup-paused` instead of a prompt, and refuses to delete while the API's MAL
+connection is still active.
 
 ## Exit codes
 

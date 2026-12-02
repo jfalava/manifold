@@ -1,14 +1,13 @@
 /** @effect-diagnostics asyncFunction:off */
 import { Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
-import type { ListrTask } from "listr2";
 import { errorMessage } from "@manifold/json";
 import { resolveAniListToken } from "@/login/anilist";
 import { openRegistryReport } from "@/registry-report";
 import { loadRegistrySearchTitles } from "@/registry-titles";
 import { matchesStatusFilter, parseStatusFilter, STATUS_FILTER_HINT } from "@/registry-status";
 import { abortFrame, closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
-import type { RunContext } from "@/ui";
+import type { RunContext, Task } from "@/ui";
 import { MangaDexMatchResult, RegistryEntry, RegistryListResponse } from "@manifold/contract";
 import type { MangaDexMatchResult as MangaDexMatchResultBody } from "@manifold/contract";
 import { apiCall, apiConfig } from "@/commands/toolbox";
@@ -136,7 +135,7 @@ export const mangadexPrefillCommand = Command.make("mangadex", {
 
         const delayMs = delay;
 
-        const loadTask: ListrTask<MangadexCtx> = {
+        const loadTask: Task<MangadexCtx> = {
           title: "Load registry rows",
           task: async (ctx, task) => {
             // Full-registry prefill: the old LIMIT 500 hid ~2.1k rows.
@@ -188,10 +187,9 @@ export const mangadexPrefillCommand = Command.make("mangadex", {
                 (limitValue !== undefined ? ` (showing first ${ctx.unmatched.length})` : ""),
             );
           },
-          rendererOptions: { outputBar: Infinity },
         };
 
-        const sweepTask: ListrTask<MangadexCtx> = {
+        const sweepTask: Task<MangadexCtx> = {
           title: `Resolve mangadex${apply ? " and link" : ""}`,
           task: async (ctx, task) => {
             const baseTitle = task.title;
@@ -347,7 +345,6 @@ export const mangadexPrefillCommand = Command.make("mangadex", {
               `${apply ? "Applied" : "Dry run"}: ${ctx.linked} linked · ${ctx.ambiguous} ambiguous · ${ctx.notFound} not_found · ${ctx.skipped} skipped · ${ctx.errors} errors. ${apply ? "" : "Re-run with --apply to write."}`,
             );
           },
-          rendererOptions: { outputBar: 1, persistentOutput: true },
         };
 
         const run = createRun<MangadexCtx>([loadTask, sweepTask]);

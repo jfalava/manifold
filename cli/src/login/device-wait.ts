@@ -9,14 +9,11 @@
 /** @effect-diagnostics globalTimers:off */
 import { stdin } from "node:process";
 
-import pc from "picocolors";
-
 import { cliError } from "@/effect-kit";
 import { canOpenBrowser, openInBrowser, tryCopyToClipboard } from "@/login/oauth-loopback";
 import { createWaitView } from "@/login/oauth-wait-view";
 import type { WaitKey } from "@/login/oauth-wait-view";
-import { terminalSession } from "@/terminal-alert";
-import { frameDetail, frameUrl } from "@/ui";
+import { frameDetail, frameUrl, programStatus, ui } from "@/ui";
 
 type RawStdin = NodeJS.ReadStream & { setRawMode: (mode: boolean) => NodeJS.ReadStream };
 
@@ -51,13 +48,13 @@ export const waitForDeviceApproval = async <T>(options: DeviceWaitOptions<T>): P
 
     const view = createWaitView({
       label: `Waiting for ${options.providerLabel} approval in your browser…`,
-      hint: `Check that the page shows ${pc.bold(pc.reset(options.userCode))}, then approve.`,
+      hint: `Check that the page shows ${ui.colors.bold(ui.colors.reset(options.userCode))}, then approve.`,
       url: options.url,
       keys: keys(),
     });
 
     const cancel = (): void => {
-      terminalSession()?.cancel();
+      programStatus()?.cancel();
       cancelled.reject(cliError("Login cancelled."));
     };
 
@@ -73,7 +70,9 @@ export const waitForDeviceApproval = async <T>(options: DeviceWaitOptions<T>): P
 
       if (text === "c" || text === "C") {
         void tryCopyToClipboard(options.url).then((ok) => {
-          copyLabel = ok ? `${pc.green("✓")} copied` : `${pc.yellow("!")} copy failed`;
+          copyLabel = ok
+            ? `${ui.colors.green("✓")} copied`
+            : `${ui.colors.yellow("!")} copy failed`;
           view.update({ keys: keys() });
           clearTimeout(copyTimer);
           copyTimer = setTimeout(() => {
@@ -112,13 +111,13 @@ export const waitForDeviceApproval = async <T>(options: DeviceWaitOptions<T>): P
     frameUrl(options.url);
   }
 
-  terminalSession()?.blocked("auth", `Approve ${options.providerLabel} sign-in in your browser`);
+  programStatus()?.blocked("auth", `Approve ${options.providerLabel} sign-in in your browser`);
 
   try {
     return await Promise.race([options.poll(ac.signal), cancelled.promise]);
   } finally {
     ac.abort();
     cleanup?.();
-    terminalSession()?.resume();
+    programStatus()?.resume();
   }
 };

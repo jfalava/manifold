@@ -1,6 +1,6 @@
 {
   "name": "@manifold/cli",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "manifold CLI: migrations, op-log triage, drift reconciliation, registry backfill.",
   "license": "MIT",
@@ -45,22 +45,18 @@
   },
   "dependencies": {
     "@effect/platform-bun": "catalog:effect",
+    "@jfalava/ui": "0.1.5",
     "@manifold/canonical": "workspace:*",
     "@manifold/contract": "workspace:*",
     "@manifold/json": "workspace:*",
     "@manifold/mangadex": "workspace:*",
     "@manifold/paperback-runtime": "workspace:*",
-    "cli-progress": "3.12.0",
-    "cli-truncate": "6.2.0",
     "effect": "catalog:effect",
     "listr2": "11.4.1",
-    "picocolors": "1.1.1",
     "string-width": "9.0.0"
   },
   "devDependencies": {
-    "@types/cli-progress": "3.11.6",
     "@types/node": "catalog:types",
-    "@xterm/headless": "6.0.0",
     "bun-types": "catalog:types",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",

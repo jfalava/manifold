@@ -2,7 +2,6 @@
 import { cliError, runHost } from "@/effect-kit";
 import { Effect, Schema } from "effect";
 import { Command, Flag } from "effect/cli";
-import type { ListrTask } from "listr2";
 import { errorMessage } from "@manifold/json";
 
 import {
@@ -14,7 +13,7 @@ import {
   runMangaDexWrites,
 } from "@/mangadex-session";
 import { abortFrame, closeFrame, createRun, makePhaseReporter, openFrame } from "@/ui";
-import type { RunContext } from "@/ui";
+import type { RunContext, Task } from "@/ui";
 import { MangaDexReadingStatus } from "@manifold/mangadex";
 
 interface UnfollowCtx extends RunContext {
@@ -77,7 +76,7 @@ export const unfollowDroppedCommand = Command.make(
 
           const session = await openMangaDexSession(credentials);
 
-          const fetchStatusesTask: ListrTask<UnfollowCtx> = {
+          const fetchStatusesTask: Task<UnfollowCtx> = {
             title: "Fetch reading statuses",
             task: async (ctx, task) => {
               const statuses = await runHost(session.client().readingStatuses());
@@ -91,10 +90,9 @@ export const unfollowDroppedCommand = Command.make(
                 `${Object.keys(statuses).length} library entries · ${droppedIds.length} with status ${targetStatuses.join(", ")}.`,
               );
             },
-            rendererOptions: { outputBar: Infinity },
           };
 
-          const resolveFollowedTask: ListrTask<UnfollowCtx> = {
+          const resolveFollowedTask: Task<UnfollowCtx> = {
             title: "Resolve followed state for dropped entries",
             task: async (ctx, task) => {
               const reporter = makePhaseReporter(task);
@@ -136,7 +134,6 @@ export const unfollowDroppedCommand = Command.make(
                 READ_SPACING_MS,
               );
             },
-            rendererOptions: { outputBar: 1, persistentOutput: true },
           };
 
           const run = createRun<UnfollowCtx>(
@@ -164,7 +161,6 @@ export const unfollowDroppedCommand = Command.make(
                         listWritten: true,
                       });
                     },
-                    rendererOptions: { outputBar: 1, persistentOutput: true },
                   },
                 ]
               : [
@@ -189,7 +185,6 @@ export const unfollowDroppedCommand = Command.make(
                         `Dry run: would unfollow ${ctx.followedDroppedIds.length} entries (${targetStatuses.join(", ")}). Re-run with --apply.`,
                       );
                     },
-                    rendererOptions: { outputBar: Infinity, persistentOutput: true },
                   },
                 ],
           );

@@ -1,7 +1,6 @@
 /** @effect-diagnostics asyncFunction:off */
 import { Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
-import type { ListrTask } from "listr2";
 import { createAniListSource } from "@manifold/canonical/sources";
 import { RegistryEntry, RegistryListResponse } from "@manifold/contract";
 import type { RegistryListEntry } from "@manifold/contract";
@@ -9,7 +8,7 @@ import { errorMessage, manifoldUserAgent } from "@manifold/json";
 import { apiCall, apiConfig } from "@/commands/toolbox";
 import { openRegistryReport } from "@/registry-report";
 import { abortFrame, closeFrame, createRun, frameDetail, makePhaseReporter, openFrame } from "@/ui";
-import type { RunContext } from "@/ui";
+import type { RunContext, Task } from "@/ui";
 import {
   cliError,
   platformFetch,
@@ -74,7 +73,7 @@ export const malPrefillCommand = Command.make("mal", {
         openFrame(`MAL registry links (${apply ? "apply" : "dry run"})`);
         frameDetail(`report: ${report.path}`);
 
-        const loadTask: ListrTask<MalPrefillCtx> = {
+        const loadTask: Task<MalPrefillCtx> = {
           title: "Load registry rows",
           task: async (ctx, task) => {
             const pageSize = 5000;
@@ -118,10 +117,9 @@ export const malPrefillCommand = Command.make("mal", {
                 (maximum !== undefined ? ` (showing first ${selected.length})` : ""),
             );
           },
-          rendererOptions: { outputBar: Infinity },
         };
 
-        const sweepTask: ListrTask<MalPrefillCtx> = {
+        const sweepTask: Task<MalPrefillCtx> = {
           title: `${apply ? "Check and link" : "Check"} MAL links`,
           task: async (ctx, task) => {
             const baseTitle = task.title;
@@ -252,7 +250,6 @@ export const malPrefillCommand = Command.make("mal", {
               ].join("\n"),
             );
           },
-          rendererOptions: { outputBar: 1, persistentOutput: true },
         };
 
         const run = createRun<MalPrefillCtx>([loadTask, sweepTask]);

@@ -2,6 +2,7 @@
 minimumReleaseAgeExcludes = [
   # ts-standard; a release would otherwise wait a day before it installs.
   "@jfalava/ts-standard",
+  "@jfalava/ui",
   "@types/node",
   "@effect/tsgo",
   "@effect/tsgo-darwin-arm64",

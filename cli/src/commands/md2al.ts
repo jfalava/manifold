@@ -182,55 +182,52 @@ export const md2alCommand = Command.make(
                   throw cliError("No match results found. Run with --phase match first.");
                 }
 
-                return task.newListr(
-                  [
-                    {
-                      title: "Fetch existing AniList progress",
-                      enabled: () => !skipProgress && apply,
-                      task: async (subCtx, _subTask) => {
-                        subCtx.existingProgress = await fetchExistingProgress(anilist);
-                      },
+                return task.newListr([
+                  {
+                    title: "Fetch existing AniList progress",
+                    enabled: () => !skipProgress && apply,
+                    task: async (subCtx, _subTask) => {
+                      subCtx.existingProgress = await fetchExistingProgress(anilist);
                     },
-                    {
-                      title: "Fetch MangaDex read markers",
-                      enabled: () => !skipProgress,
-                      task: async (subCtx, subTask) => {
-                        const entryByMdId = new Map(ctx.limited.map((e) => [e.mangaDexId, e]));
+                  },
+                  {
+                    title: "Fetch MangaDex read markers",
+                    enabled: () => !skipProgress,
+                    task: async (subCtx, subTask) => {
+                      const entryByMdId = new Map(ctx.limited.map((e) => [e.mangaDexId, e]));
 
-                        const markerEntries = ctx.matches.flatMap((m) => {
-                          if (!m.anilistId) {
-                            return [];
-                          }
+                      const markerEntries = ctx.matches.flatMap((m) => {
+                        if (!m.anilistId) {
+                          return [];
+                        }
 
-                          const e = entryByMdId.get(m.mangaDexId);
+                        const e = entryByMdId.get(m.mangaDexId);
 
-                          return e ? [e] : [];
-                        });
+                        return e ? [e] : [];
+                      });
 
-                        subCtx.progressByMdId = await collectProgress(
-                          getMdToken,
-                          markerEntries,
-                          makePhaseReporter(subTask),
-                          { tmpDir, useCache },
-                        );
-                      },
+                      subCtx.progressByMdId = await collectProgress(
+                        getMdToken,
+                        markerEntries,
+                        makePhaseReporter(subTask),
+                        { tmpDir, useCache },
+                      );
                     },
-                    {
-                      title: apply ? "Save entries" : "Save entries (dry run)",
-                      task: async (subCtx, subTask) => {
-                        await saveMatches(
-                          anilist,
-                          ctx.matches,
-                          subCtx.progressByMdId ?? new Map(),
-                          subCtx.existingProgress,
-                          { dryRun: !apply, progress: !skipProgress },
-                          makePhaseReporter(subTask),
-                        );
-                      },
+                  },
+                  {
+                    title: apply ? "Save entries" : "Save entries (dry run)",
+                    task: async (subCtx, subTask) => {
+                      await saveMatches(
+                        anilist,
+                        ctx.matches,
+                        subCtx.progressByMdId ?? new Map(),
+                        subCtx.existingProgress,
+                        { dryRun: !apply, progress: !skipProgress },
+                        makePhaseReporter(subTask),
+                      );
                     },
-                  ],
-                  { rendererOptions: { collapseSubtasks: false, indentation: 0 } },
-                );
+                  },
+                ]);
               },
             },
           ]);
