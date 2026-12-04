@@ -128,7 +128,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/ui-effect-cli",
-    "version": "0.2.0",
+    "version": "0.4.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ui/blob/main/effect-cli/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
