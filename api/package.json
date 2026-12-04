@@ -30,7 +30,7 @@
     "@cloudflare/workers-types": "catalog:cloudflare",
     "bun-types": "catalog:types",
     "esbuild": "0.28.2",
-    "miniflare": "5.20261012.0-beta",
+    "miniflare": "5.20261201.0-beta",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
     "tsrs": "catalog:build",

@@ -2,7 +2,7 @@
 export const packages = [
   {
     "name": "@alchemy.run/cloudflare",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "license": "Apache-2.0",
     "licenseUrl": "https://github.com/alchemy-run/alchemy/blob/main/LICENSE",
     "excerpt": "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n1. Definitions."
@@ -51,28 +51,28 @@ export const packages = [
   },
   {
     "name": "@cloudflare/workers-types",
-    "version": "5.20261128.1",
+    "version": "5.20261202.1",
     "license": "MIT OR Apache-2.0",
     "licenseUrl": "https://github.com/cloudflare/workerd/blob/main/LICENSE",
     "excerpt": ""
   },
   {
     "name": "@effect/platform-bun",
-    "version": "4.1.6",
+    "version": "4.2.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2023 Effectful Technologies Inc\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "@effect/platform-node",
-    "version": "4.1.6",
+    "version": "4.2.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/Effect-TS/effect/blob/main/packages/platform/node/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2023 Effectful Technologies Inc\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "@effect/tsgo",
-    "version": "0.74.1",
+    "version": "0.74.4",
     "license": "MIT",
     "licenseUrl": "https://github.com/Effect-TS/tsgo/blob/main/_packages/tsgo/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2023 Effectful Technologies Inc\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -107,7 +107,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/ts-standard",
-    "version": "0.3.3",
+    "version": "0.3.9",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ts-standard/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 jfalava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -142,7 +142,7 @@ export const packages = [
   },
   {
     "name": "@oxlint/plugins",
-    "version": "1.95.0",
+    "version": "1.96.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/oxc-project/oxc/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2024-present VoidZero Inc. & Contributors\nCopyright (c) 2023 Boshen\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal"
@@ -177,7 +177,7 @@ export const packages = [
   },
   {
     "name": "@tanstack/react-hotkeys",
-    "version": "0.27.5",
+    "version": "0.29.6",
     "license": "MIT",
     "licenseUrl": "https://github.com/TanStack/hotkeys/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Tanner Linsley\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -191,7 +191,7 @@ export const packages = [
   },
   {
     "name": "@tanstack/react-start",
-    "version": "1.169.7",
+    "version": "1.170.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/TanStack/router/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2021-present Tanner Linsley\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -212,21 +212,21 @@ export const packages = [
   },
   {
     "name": "@vitejs/plugin-react",
-    "version": "6.3.0",
+    "version": "6.3.1",
     "license": "MIT",
     "licenseUrl": "https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2019-present, Yuxi (Evan) You and Vite contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "alchemy",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "license": "Apache-2.0",
     "licenseUrl": "https://github.com/alchemy-run/alchemy/blob/main/LICENSE",
     "excerpt": "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n1. Definitions."
   },
   {
     "name": "astro",
-    "version": "7.4.13",
+    "version": "7.4.14",
     "license": "MIT",
     "licenseUrl": "https://github.com/withastro/astro/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2021 Fred K. Schott\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -254,7 +254,7 @@ export const packages = [
   },
   {
     "name": "effect",
-    "version": "4.1.6",
+    "version": "4.2.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/Effect-TS/effect/blob/main/packages/effect/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2023 Effectful Technologies Inc\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -268,14 +268,14 @@ export const packages = [
   },
   {
     "name": "eslint",
-    "version": "10.15.0",
+    "version": "10.16.0",
     "license": "MIT",
-    "licenseUrl": "https://unpkg.com/eslint@10.15.0/LICENSE",
+    "licenseUrl": "https://unpkg.com/eslint@10.16.0/LICENSE",
     "excerpt": "Copyright OpenJS Foundation and other contributors, <www.openjsf.org>\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell"
   },
   {
     "name": "eslint-plugin-astro",
-    "version": "3.2.2",
+    "version": "3.2.3",
     "license": "MIT",
     "licenseUrl": "https://github.com/ota-meshi/eslint-plugin-astro/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2022 Yosuke Ota\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -303,9 +303,9 @@ export const packages = [
   },
   {
     "name": "miniflare",
-    "version": "5.20261012.0-beta",
+    "version": "5.20261201.0-beta",
     "license": "MIT",
-    "licenseUrl": "https://unpkg.com/miniflare@5.20261012.0-beta/package.json",
+    "licenseUrl": "https://unpkg.com/miniflare@5.20261201.0-beta/package.json",
     "excerpt": ""
   },
   {
@@ -317,14 +317,14 @@ export const packages = [
   },
   {
     "name": "oxfmt",
-    "version": "0.80.0",
+    "version": "0.81.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/oxc-project/oxc/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2024-present VoidZero Inc. & Contributors\nCopyright (c) 2023 Boshen\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal"
   },
   {
     "name": "oxlint",
-    "version": "1.95.0",
+    "version": "1.96.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/oxc-project/oxc/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2024-present VoidZero Inc. & Contributors\nCopyright (c) 2023 Boshen\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal"
@@ -338,9 +338,9 @@ export const packages = [
   },
   {
     "name": "prettier",
-    "version": "3.10.1",
+    "version": "3.10.2",
     "license": "MIT",
-    "licenseUrl": "https://unpkg.com/prettier@3.10.1/LICENSE",
+    "licenseUrl": "https://unpkg.com/prettier@3.10.2/LICENSE",
     "excerpt": "Copyright © James Long and contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
   },
   {
@@ -394,7 +394,7 @@ export const packages = [
   },
   {
     "name": "tsrs",
-    "version": "7.1.0-beta.tsrs5",
+    "version": "7.1.0-beta.tsrs8",
     "license": "Apache-2.0",
     "licenseUrl": "https://github.com/oxc-project/tsrs/blob/main/LICENSE",
     "excerpt": "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n1. Definitions."
@@ -408,7 +408,7 @@ export const packages = [
   },
   {
     "name": "vite",
-    "version": "8.3.8",
+    "version": "8.4.1",
     "license": "MIT",
     "licenseUrl": "https://github.com/vitejs/vite/blob/main/packages/vite/LICENSE.md",
     "excerpt": "# Vite core license\nVite is released under the MIT license:\nMIT License\nCopyright (c) 2019-present, VoidZero Inc. and Vite contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy"
@@ -422,9 +422,9 @@ export const packages = [
   },
   {
     "name": "wrangler",
-    "version": "4.168.0",
+    "version": "4.170.0",
     "license": "MIT OR Apache-2.0",
-    "licenseUrl": "https://unpkg.com/wrangler@4.168.0/package.json",
+    "licenseUrl": "https://unpkg.com/wrangler@4.170.0/package.json",
     "excerpt": ""
   }
 ] as const;
