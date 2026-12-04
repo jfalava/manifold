@@ -15,25 +15,25 @@
     ],
     "catalogs": {
       "effect": {
-        "effect": "4.1.6",
-        "@effect/platform-bun": "4.1.6",
-        "@effect/platform-node": "4.1.6"
+        "effect": "4.2.0",
+        "@effect/platform-bun": "4.2.0",
+        "@effect/platform-node": "4.2.0"
       },
       "cloudflare": {
         "@cloudflare/vite-plugin": "1.70.2",
-        "@cloudflare/workers-types": "5.20261128.1",
+        "@cloudflare/workers-types": "5.20261202.1",
         "hono": "4.13.23",
-        "wrangler": "4.168.0"
+        "wrangler": "4.170.0"
       },
       "build": {
         "@cloudflare/oxlint-config": "0.2.0",
-        "@effect/tsgo": "0.74.1",
-        "@jfalava/ts-standard": "0.3.3",
-        "@oxlint/plugins": "1.95.0",
-        "oxfmt": "0.80.0",
-        "oxlint": "1.95.0",
-        "tsrs": "7.1.0-beta.tsrs5",
-        "vite": "8.3.8",
+        "@effect/tsgo": "0.74.4",
+        "@jfalava/ts-standard": "0.3.9",
+        "@oxlint/plugins": "1.96.0",
+        "oxfmt": "0.81.0",
+        "oxlint": "1.96.0",
+        "tsrs": "7.1.0-beta.tsrs8",
+        "vite": "8.4.1",
         "vitest": "5.1.2"
       },
       "styling": {
@@ -55,8 +55,8 @@
         "@fontsource/zilla-slab": "5.3.0"
       },
       "iac": {
-        "alchemy": "2.0.0-beta.87",
-        "@alchemy.run/cloudflare": "2.0.0-beta.87"
+        "alchemy": "2.0.0-beta.88",
+        "@alchemy.run/cloudflare": "2.0.0-beta.88"
       }
     }
   },
