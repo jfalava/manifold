@@ -8,10 +8,10 @@ import type { AniListLibraryItem, PersonalApiClient } from "@manifold/paperback-
 import type * as PaperbackRuntime from "@manifold/paperback-runtime";
 
 import {
-  commitManagedCollectionChanges,
+  applyManagedCollectionChanges,
   flushPendingNukes,
   flushPendingReconciles,
-  getSourceMangaInManagedCollection,
+  getManagedCollectionItems,
   resolveManagedCollectionEntries,
 } from "../src/MANIFOLD/managed-collections";
 
@@ -99,7 +99,53 @@ describe("managed collection registry resolution", () => {
     applicationState.set(ANILIST_SESSION_KEY, "token");
     applicationState.set(ANILIST_VIEWER_ID_KEY, 1);
 
-    await expect(getSourceMangaInManagedCollection(managedCollection(0))).resolves.toEqual([]);
+    await expect(getManagedCollectionItems([managedCollection(0)])).resolves.toEqual([
+      { collectionId: "reading", items: [] },
+    ]);
+  });
+
+  it("serves every requested collection from one library fetch", async () => {
+    const resolved: string[] = [];
+    mocks.api = {
+      ...makeApi(async () => listState("unused")),
+      resolveEntries: async (inputs) => {
+        resolved.push(...inputs.map((input) => input.providerId));
+
+        return inputs.map((input) => ({
+          id: `entry-${input.providerId}`,
+          provider: "local" as const,
+          providerId: input.providerId,
+          title: input.title,
+          createdAt: 1,
+          updatedAt: 1,
+          providers: [{ provider: "anilist" as const, externalId: input.providerId, updatedAt: 1 }],
+        }));
+      },
+    };
+    mocks.fetchAniListLibrary.mockReset();
+    mocks.fetchAniListLibrary.mockResolvedValue([
+      { anilistId: "1", status: "reading", title: "One" },
+      { anilistId: "2", status: "dropped", title: "Two" },
+      { anilistId: "3", status: "completed", title: "Three" },
+      { anilistId: "4", status: "reading", title: "Four" },
+    ]);
+    applicationState.set(ANILIST_SESSION_KEY, "token");
+    applicationState.set(ANILIST_VIEWER_ID_KEY, 1);
+
+    const result = await getManagedCollectionItems([managedCollection(3), managedCollection(0)]);
+
+    expect(mocks.fetchAniListLibrary).toHaveBeenCalledOnce();
+    // Titles outside the requested collections are not resolved.
+    expect([...resolved].sort()).toEqual(["1", "2", "4"]);
+    expect(
+      result.map((collection) => ({
+        collectionId: collection.collectionId,
+        ids: collection.items.map((item) => item.mangaId),
+      })),
+    ).toEqual([
+      { collectionId: "dropped", ids: ["entry-2"] },
+      { collectionId: "reading", ids: ["entry-1", "entry-4"] },
+    ]);
   });
 
   it("resolves large shelves in bounded batches", async () => {
@@ -192,11 +238,16 @@ describe("managed collection registry reconciliation", () => {
     });
     mocks.saveAniListStatus.mockResolvedValue({ mediaListEntryId: 42 });
 
-    await commitManagedCollectionChanges({
-      collection: managedCollection(0),
-      additions: [sourceManga("entry-1", "A1")],
-      deletions: [],
-    });
+    await expect(
+      applyManagedCollectionChanges([
+        {
+          id: "c1",
+          type: "add",
+          to: managedCollection(0),
+          sourceManga: sourceManga("entry-1", "A1"),
+        },
+      ]),
+    ).resolves.toEqual([]);
 
     // Device write succeeded and the failed registry reconcile is queued.
     expect(mocks.saveAniListStatus).toHaveBeenCalledOnce();
@@ -214,6 +265,95 @@ describe("managed collection registry reconciliation", () => {
     expect(acknowledged).toBe(1);
     expect(calls).toEqual([{ entryId: "entry-1", status: "reading" }]);
     expect(readAppState(PENDING_RECONCILES_KEY)).toBe("{}");
+  });
+
+  it("reports a failed change by id and still applies the others", async () => {
+    const registered: string[] = [];
+    mocks.api = makeApi(async (entryId) => {
+      registered.push(entryId);
+
+      return listState(entryId);
+    });
+    mocks.saveAniListStatus.mockImplementation(async (_token, anilistId) => {
+      if (anilistId === "A1") {
+        throw new Error("HTTP 500");
+      }
+
+      return { mediaListEntryId: 7 };
+    });
+
+    const failures = await applyManagedCollectionChanges([
+      {
+        id: "c1",
+        type: "add",
+        to: managedCollection(0),
+        sourceManga: sourceManga("entry-1", "A1"),
+      },
+      {
+        id: "c2",
+        type: "move",
+        from: managedCollection(0),
+        to: managedCollection(5),
+        sourceManga: sourceManga("entry-2", "A2"),
+      },
+      {
+        id: "c3",
+        type: "add",
+        to: { id: "not-a-status", title: "Bogus" },
+        sourceManga: sourceManga("entry-3", "A3"),
+      },
+    ]);
+
+    expect(failures).toEqual([
+      { changeId: "c1", reason: "HTTP 500" },
+      { changeId: "c3", reason: "Unknown manifold collection: not-a-status" },
+    ]);
+    expect(mocks.saveAniListStatus).toHaveBeenCalledTimes(2);
+    expect(mocks.saveAniListStatus).toHaveBeenLastCalledWith("token", "A2", "completed");
+    expect(registered).toEqual(["entry-2"]);
+  });
+
+  it("queues a removal as a pending nuke instead of deleting at once", async () => {
+    mocks.api = makeApi((entryId) => Promise.resolve(listState(entryId)));
+
+    await expect(
+      applyManagedCollectionChanges([
+        {
+          id: "c1",
+          type: "remove",
+          from: managedCollection(3),
+          sourceManga: sourceManga("entry-1", "A1"),
+        },
+      ]),
+    ).resolves.toEqual([]);
+
+    expect(mocks.deleteAniListEntry).not.toHaveBeenCalled();
+    expect(readStoredObject(PENDING_NUKES_KEY)["A1"]).toMatchObject({
+      entryId: "entry-1",
+      collectionId: "dropped",
+    });
+  });
+
+  it("reports changes instead of rejecting when the Manifold login is missing", async () => {
+    // mocks.api stays undefined, so configuredPersonalApi throws as when logged out.
+    const failures = await applyManagedCollectionChanges([
+      {
+        id: "c1",
+        type: "remove",
+        from: managedCollection(0),
+        sourceManga: sourceManga("entry-1", "A1"),
+      },
+      {
+        id: "c2",
+        type: "add",
+        to: managedCollection(0),
+        sourceManga: sourceManga("entry-2", "A2"),
+      },
+    ]);
+
+    expect(failures).toEqual([{ changeId: "c2", reason: "test api not configured" }]);
+    expect(mocks.saveAniListStatus).not.toHaveBeenCalled();
+    expect(readStoredObject(PENDING_NUKES_KEY)["A1"]).toMatchObject({ entryId: "entry-1" });
   });
 
   it("keeps the queued reconcile across a restart until acknowledged", async () => {
@@ -359,7 +499,7 @@ describe("managed collection registry reconciliation", () => {
     expect(readAppState(PENDING_RECONCILES_KEY)).toBe("{}");
   });
 
-  it("cancels a pending nuke when an addition for the same title arrives (move)", async () => {
+  it("cancels a pending nuke when the same title is added back", async () => {
     const quietAt = Date.now() - 200_000;
     applicationState.set(
       PENDING_NUKES_KEY,
@@ -370,13 +510,16 @@ describe("managed collection registry reconciliation", () => {
     mocks.api = makeApi((entryId) => Promise.resolve(listState(entryId)));
     mocks.saveAniListStatus.mockResolvedValue({ mediaListEntryId: 7 });
 
-    await commitManagedCollectionChanges({
-      collection: managedCollection(4),
-      additions: [sourceManga("entry-1", "A1")],
-      deletions: [],
-    });
+    await applyManagedCollectionChanges([
+      {
+        id: "c1",
+        type: "add",
+        to: managedCollection(4),
+        sourceManga: sourceManga("entry-1", "A1"),
+      },
+    ]);
 
-    // The move addition cancelled the pending nuke before it could fire.
+    // The addition cancelled the pending nuke before it could fire.
     expect(JSON.parse(String(readAppState(PENDING_NUKES_KEY)))).toEqual({});
     expect(readAppState(PENDING_RECONCILES_KEY)).toBe("{}");
   });
@@ -393,12 +536,16 @@ describe("managed collection registry reconciliation", () => {
     mocks.saveAniListStatus.mockRejectedValue(new Error("AniList kept rate limiting"));
 
     await expect(
-      commitManagedCollectionChanges({
-        collection: managedCollection(4),
-        additions: [sourceManga("entry-1", "A1")],
-        deletions: [],
-      }),
-    ).rejects.toThrow("AniList kept rate limiting");
+      applyManagedCollectionChanges([
+        {
+          id: "c1",
+          type: "move",
+          from: managedCollection(0),
+          to: managedCollection(4),
+          sourceManga: sourceManga("entry-1", "A1"),
+        },
+      ]),
+    ).resolves.toEqual([{ changeId: "c1", reason: "AniList kept rate limiting" }]);
 
     // Otherwise the next flush deletes the title the user only moved.
     expect(JSON.parse(String(readAppState(PENDING_NUKES_KEY)))).toEqual({});
@@ -442,21 +589,27 @@ describe("managed collection registry reconciliation", () => {
         }),
     );
 
-    const addition = commitManagedCollectionChanges({
-      collection: managedCollection(0),
-      additions: [sourceManga("entry-2", "A2")],
-      deletions: [],
-    });
+    const addition = applyManagedCollectionChanges([
+      {
+        id: "c1",
+        type: "add",
+        to: managedCollection(0),
+        sourceManga: sourceManga("entry-2", "A2"),
+      },
+    ]);
 
     await vi.waitFor(() => {
       expect(mocks.saveAniListStatus).toHaveBeenCalledOnce();
     });
 
-    await commitManagedCollectionChanges({
-      collection: managedCollection(0),
-      additions: [],
-      deletions: [sourceManga("entry-1", "A1")],
-    });
+    await applyManagedCollectionChanges([
+      {
+        id: "c2",
+        type: "remove",
+        from: managedCollection(0),
+        sourceManga: sourceManga("entry-1", "A1"),
+      },
+    ]);
     finishSave();
     await addition;
 
@@ -479,11 +632,15 @@ describe("managed collection registry reconciliation", () => {
     mocks.fetchAniListLibrary.mockImplementation(async () => {
       if (!moved) {
         moved = true;
-        await commitManagedCollectionChanges({
-          collection: managedCollection(3),
-          additions: [sourceManga("entry-1", "A1")],
-          deletions: [],
-        });
+        await applyManagedCollectionChanges([
+          {
+            id: "c1",
+            type: "move",
+            from: managedCollection(0),
+            to: managedCollection(3),
+            sourceManga: sourceManga("entry-1", "A1"),
+          },
+        ]);
       }
 
       // The library answer predates the move.
@@ -541,11 +698,15 @@ describe("managed collection registry reconciliation", () => {
     mocks.fetchAniListMediaListEntryIds.mockResolvedValue({ A1: 42 });
     mocks.saveAniListStatus.mockResolvedValue({ mediaListEntryId: 7 });
     mocks.deleteAniListEntry.mockImplementation(async () => {
-      await commitManagedCollectionChanges({
-        collection: managedCollection(3),
-        additions: [sourceManga("entry-1", "A1")],
-        deletions: [],
-      });
+      await applyManagedCollectionChanges([
+        {
+          id: "c1",
+          type: "move",
+          from: managedCollection(0),
+          to: managedCollection(3),
+          sourceManga: sourceManga("entry-1", "A1"),
+        },
+      ]);
 
       return true;
     });

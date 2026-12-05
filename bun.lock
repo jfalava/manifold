@@ -245,7 +245,7 @@
     },
     "tracker": {
       "name": "@manifold/tracker",
-      "version": "0.1.0-r67",
+      "version": "0.1.0-r68",
       "dependencies": {
         "@manifold/canonical": "workspace:*",
         "@manifold/json": "workspace:*",
@@ -296,8 +296,8 @@
       "alchemy": "2.0.0-beta.88",
     },
     "paperback": {
-      "@paperback/toolchain": "1.0.0-alpha.91",
-      "@paperback/types": "1.0.0-alpha.92",
+      "@paperback/toolchain": "1.0.0-alpha.95",
+      "@paperback/types": "1.0.0-alpha.95",
       "realm": "20.2.0",
     },
     "styling": {
@@ -900,11 +900,11 @@
 
     "@pagefind/windows-x64": ["@pagefind/windows-x64@1.6.0", "", { "os": "win32", "cpu": "x64" }, "sha512-cUA2+yXfbymdJllyMjY5YTBwuOgh0/H53Pn5fYKjDnDjk154Ft4U5RVj3TenWySPL/jG6zJfARUWSlyUyXHlZw=="],
 
-    "@paperback/runtime-polyfills": ["@paperback/runtime-polyfills@1.0.0-alpha.91", "", { "dependencies": { "entities": "^8.0.0", "user-agents": "^2.1.56" } }, "sha512-Bghb6EYVFo9f9edaLyi2vlWJQAVIZFHR0NtRrCLK9HLRbtnT9KFSS5gtjeVAHIeCR1f2YTJS2ITo778B77QgAA=="],
+    "@paperback/runtime-polyfills": ["@paperback/runtime-polyfills@1.0.0-alpha.95", "", { "dependencies": { "entities": "^8.0.0", "user-agents": "^2.1.56" } }, "sha512-zX6UVpKvInRG1jBhokajxFjzfMZGlKFOmND3ymhy1AVqjf5vwj6UoaqMS5tyS8uxqyvKJMcFSZma9Ey8ebNZWw=="],
 
-    "@paperback/toolchain": ["@paperback/toolchain@1.0.0-alpha.91", "", { "dependencies": { "@grpc/grpc-js": "^1.14.3", "@paperback/runtime-polyfills": "1.0.0-alpha.91", "@paperback/types": "1.0.0-alpha.91", "@protobuf-ts/plugin": "^2.11.1", "@stricli/auto-complete": "^1.2.6", "@stricli/core": "^1.2.6", "buffer": "^6.0.3", "chai": "^6.2.2", "listr2": "^10.2.1", "picocolors": "^1.1.1", "rolldown": "^1.0.0" }, "bin": { "paperback-cli": "dist/cli.mjs", "__paperback-cli_bash_complete": "dist/bash-complete.mjs" } }, "sha512-ZvHDt8/i8d37FxI7kSkky56AR0ISj5xj8lItS1ONaR1Hcgly6tpSybdDQN3qwkwlEigOdMZuxKTLdLPuf1gCnw=="],
+    "@paperback/toolchain": ["@paperback/toolchain@1.0.0-alpha.95", "", { "dependencies": { "@grpc/grpc-js": "^1.14.3", "@paperback/runtime-polyfills": "1.0.0-alpha.95", "@paperback/types": "1.0.0-alpha.95", "@protobuf-ts/plugin": "^2.11.1", "@stricli/auto-complete": "^1.2.6", "@stricli/core": "^1.2.6", "buffer": "^6.0.3", "chai": "^6.2.2", "listr2": "^10.2.1", "picocolors": "^1.1.1", "rolldown": "^1.0.0" }, "bin": { "paperback-cli": "dist/cli.mjs", "__paperback-cli_bash_complete": "dist/bash-complete.mjs" } }, "sha512-rg9EQ0ecCkGG8RGhoUHw39zVfK4OKfsR4C92HJj0keOtfWTbYAuvaG3ZWaxCdB7eLuxYBFEVW0UoQdJS4Nu4VQ=="],
 
-    "@paperback/types": ["@paperback/types@1.0.0-alpha.92", "", { "dependencies": { "chai": "^6.2.1" } }, "sha512-A1v/D1YrFE3SjeJRCB1Cg+HoB/7VZ2D2ZW/0Ub+6mNfxPFehHqQgfIKoj7W1RIcU6IrFBUfieq56MJzo3XdDSg=="],
+    "@paperback/types": ["@paperback/types@1.0.0-alpha.95", "", { "dependencies": { "chai": "^6.2.1" } }, "sha512-f1XgkJsrHJ+XnpImGl80TLl13KBn+hD57SXK1QaIIBgwFTVlFeZjgoH8knTcMcalW5GyuuzS9rIRI67TflC2Zg=="],
 
     "@phosphor-icons/react": ["@phosphor-icons/react@2.1.10", "", { "peerDependencies": { "react": ">= 16.8", "react-dom": ">= 16.8" } }, "sha512-vt8Tvq8GLjheAZZYa+YG/pW7HDbov8El/MANW8pOAz4eGxrwhnbfrQZq0Cp4q8zBEu8NIhHdnr+r8thnfRSNYA=="],
 
@@ -2329,8 +2329,6 @@
     "@grpc/proto-loader/yargs": ["yargs@17.7.3", "", { "dependencies": { "cliui": "^8.0.1", "escalade": "^3.1.1", "get-caller-file": "^2.0.5", "require-directory": "^2.1.1", "string-width": "^4.2.3", "y18n": "^5.0.5", "yargs-parser": "^21.1.1" } }, "sha512-GZtjxm/J/4TSxuL3FNYjCmLktBTnIw/rVmKSIyKeYAZpmJB2ig9VauCC5xsa82GNKVKDAqpOn3KVzNt0zmrU0g=="],
 
     "@img/sharp-wasm32/@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
-
-    "@paperback/toolchain/@paperback/types": ["@paperback/types@1.0.0-alpha.91", "", { "dependencies": { "chai": "^6.2.1" } }, "sha512-tJWiedhXOyBscYlmTTedNJdzrK/XyiRQV0WgTexkHNs+BV5wj7yZPxay8uTMJFddHu0anBo9+cmeWdM4PYPA/A=="],
 
     "@paperback/toolchain/listr2": ["listr2@10.2.2", "", { "dependencies": { "cli-truncate": "^5.2.0", "eventemitter3": "^5.0.4", "log-update": "^6.1.0", "rfdc": "^1.4.1", "wrap-ansi": "^10.0.0" } }, "sha512-JtNtbZj8q5BnDMR7trpwvwk3RIrANtIVzEUm8w7amp6xelLgyuq+4WZoTH913XaQAoH/cNdYhaNzBPA2U3xbDw=="],
 

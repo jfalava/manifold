@@ -1,13 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Copyright © 2026 Inkdex; modifications Copyright © 2026 Jorge Fernando Álava. */
-/* Last modified by Manifold on 2026-11-12. See ATTRIBUTIONS.md. */
+/* Last modified by Manifold on 2026-12-05. See ATTRIBUTIONS.md. */
 // Bundled into the Paperback tracker, which stays as small as possible: the
 // global JSON costs nothing, while @manifold/json/text adds Schema codecs.
 /** @effect-diagnostics globalJson:off */
 
 /** @effect-diagnostics globalConsole:off */
 import { ContentRating } from "@paperback/types";
-import type { ManagedCollection, ManagedCollectionChangeset, SourceManga } from "@paperback/types";
+import type {
+  ManagedCollection,
+  ManagedCollectionChange,
+  ManagedCollectionChangeFailure,
+  ManagedCollectionItems,
+  SourceManga,
+} from "@paperback/types";
 
 import { isFiniteNumber, isJsonArray, isJsonObject, isString } from "@manifold/json";
 import type { MalBackupIdentity } from "@manifold/canonical";
@@ -28,17 +34,21 @@ import type {
   PersonalApiClient,
   AniListReadingStatus,
 } from "@manifold/paperback-runtime";
-import { Clock, Effect, Result } from "effect";
+import { Cause, Clock, Effect, Exit, Result } from "effect";
 import { fromPromise, trackerError } from "./effect-error.js";
 import type { TrackerEffectError } from "./effect-error.js";
 
+// An AniList entry has exactly one status, so a title sits in at most one of
+// these collections. Paperback then sends a status change as one `move`.
+const ANILIST_STATUS_GROUP = "anilist-status";
+
 export const MANAGED_COLLECTIONS: ManagedCollection[] = [
-  { id: "reading", title: "Reading" },
-  { id: "on_hold", title: "On Hold" },
-  { id: "plan_to_read", title: "Planned" },
-  { id: "dropped", title: "Dropped" },
-  { id: "re_reading", title: "Re-reading" },
-  { id: "completed", title: "Completed" },
+  { id: "reading", title: "Reading", exclusiveGroup: ANILIST_STATUS_GROUP },
+  { id: "on_hold", title: "On Hold", exclusiveGroup: ANILIST_STATUS_GROUP },
+  { id: "plan_to_read", title: "Planned", exclusiveGroup: ANILIST_STATUS_GROUP },
+  { id: "dropped", title: "Dropped", exclusiveGroup: ANILIST_STATUS_GROUP },
+  { id: "re_reading", title: "Re-reading", exclusiveGroup: ANILIST_STATUS_GROUP },
+  { id: "completed", title: "Completed", exclusiveGroup: ANILIST_STATUS_GROUP },
 ];
 
 // Deletion on AniList is keyed by the numeric list-entry row, not the media
@@ -46,11 +56,12 @@ export const MANAGED_COLLECTIONS: ManagedCollection[] = [
 // session, with a library-wide fetch as the fallback.
 const mediaListEntryIds = new Map<string, number>();
 
-// Paperback emits a collection MOVE as deletion-from-old + addition-to-new.
-// Nuking on deletion would therefore destroy entries mid-move (observed:
-// Reading -> Dropped deleted the AniList entry). Deletions park here and
-// only execute as real nukes after a quiet window AND a live-status recheck;
-// any addition for the same title cancels the pending nuke.
+// Paperback before types alpha.93 emitted a collection MOVE as
+// deletion-from-old + addition-to-new, and nuking on deletion destroyed
+// entries mid-move (observed: Reading -> Dropped deleted the AniList entry).
+// Removals park here and only execute as real nukes after a quiet window AND
+// a live-status recheck; any add or move for the same title cancels the
+// pending nuke.
 interface PendingNuke {
   readonly entryId: string;
   readonly anilistId: string;
@@ -336,7 +347,7 @@ const anilistIdOfEffect = (
     return anilistId ? { entryId, anilistId } : undefined;
   });
 
-export const getManagedLibraryCollections = (): Promise<ManagedCollection[]> => {
+export const getManagedCollections = (): Promise<ManagedCollection[]> => {
   console.log("[manifold] collections:list");
 
   return Promise.resolve([...MANAGED_COLLECTIONS]);
@@ -392,163 +403,232 @@ export const resolveManagedCollectionEntries = (
 ): Promise<ReadonlyMap<string, ResolvedRegistryRow>> =>
   Effect.runPromise(resolveManagedCollectionEntriesEffect(items, api));
 
-const getSourceMangaInManagedCollectionEffect = (
-  managedCollection: ManagedCollection,
-): Effect.Effect<SourceManga[], TrackerEffectError> =>
+const getManagedCollectionItemsEffect = (
+  collections: readonly ManagedCollection[],
+): Effect.Effect<ManagedCollectionItems[], TrackerEffectError> =>
   Effect.gen(function* () {
-    const status = parseAniListReadingStatus(managedCollection.id);
+    const statuses = new Set(
+      collections.flatMap((collection) => parseAniListReadingStatus(collection.id) ?? []),
+    );
 
-    if (status === undefined) {
-      return [];
+    if (statuses.size === 0) {
+      return collections.map((collection) => ({ collectionId: collection.id, items: [] }));
     }
 
-    yield* Effect.logInfo(`[manifold] collection:fetch:${managedCollection.id}:start`);
+    yield* Effect.logInfo(
+      `[manifold] collection:fetch:${collections.map((collection) => collection.id).join(",")}:start`,
+    );
 
+    // One library fetch and one registry resolution serve every collection.
     const token = aniListToken();
     const library = yield* fromPromise(() => fetchAniListLibrary(token, aniListUserId()));
-    const items = library.filter((item) => item.status === status);
+    const items = library.filter((item) => statuses.has(item.status));
 
     // Registry first: every collection card carries the provider-neutral UUID
     // as its Paperback manga id so reads/collections bind to registry rows.
     const byAnilist = yield* resolveManagedCollectionEntriesEffect(items, configuredPersonalApi());
+    const byStatus = new Map<AniListReadingStatus, SourceManga[]>();
 
-    return items.flatMap((item) => {
-      const entry = byAnilist.get(item.anilistId);
-      const uuid = entry?.id;
+    for (const item of items) {
+      const uuid = byAnilist.get(item.anilistId)?.id;
 
       if (!uuid) {
         // A provider candidate ID cannot be used by registry mutations. Do
         // not expose a card that cannot be read or moved until reconciliation
         // resolves it to a registry UUID.
-        return [];
+        continue;
       }
 
-      return [
-        {
-          mangaId: uuid,
-          mangaInfo: {
-            thumbnailUrl: safeImageUrl(item.coverUrl),
-            synopsis: "",
-            primaryTitle: item.title,
-            secondaryTitles: [],
-            contentRating: ContentRating.MATURE,
-            additionalInfo: {
-              ...(uuid && { "Canonical ID": uuid }),
-              "Canonical provider": "registry",
-              "AniList ID": item.anilistId,
-            },
+      const shelf = byStatus.get(item.status) ?? [];
+      byStatus.set(item.status, shelf);
+      shelf.push({
+        mangaId: uuid,
+        mangaInfo: {
+          thumbnailUrl: safeImageUrl(item.coverUrl),
+          synopsis: "",
+          primaryTitle: item.title,
+          secondaryTitles: [],
+          contentRating: ContentRating.MATURE,
+          additionalInfo: {
+            ...(uuid && { "Canonical ID": uuid }),
+            "Canonical provider": "registry",
+            "AniList ID": item.anilistId,
           },
         },
-      ];
+      });
+    }
+
+    return collections.map((collection) => {
+      const status = parseAniListReadingStatus(collection.id);
+
+      return {
+        collectionId: collection.id,
+        items: (status && byStatus.get(status)) ?? [],
+      };
     });
   });
 
-export const getSourceMangaInManagedCollection = (
-  managedCollection: ManagedCollection,
-): Promise<SourceManga[]> =>
-  Effect.runPromise(getSourceMangaInManagedCollectionEffect(managedCollection));
+export const getManagedCollectionItems = (
+  collections: readonly ManagedCollection[],
+): Promise<ManagedCollectionItems[]> =>
+  Effect.runPromise(getManagedCollectionItemsEffect(collections));
 
-const commitManagedCollectionChangesEffect = (
-  changeset: ManagedCollectionChangeset,
+const collectionStatusEffect = (
+  collection: ManagedCollection,
+): Effect.Effect<AniListReadingStatus, TrackerEffectError> => {
+  const status = parseAniListReadingStatus(collection.id);
+
+  return status === undefined
+    ? Effect.fail(trackerError(`Unknown manifold collection: ${collection.id}`))
+    : Effect.succeed(status);
+};
+
+/** Add and move both set the title's AniList status to the target collection. */
+const setCollectionStatusEffect = (
+  sourceManga: SourceManga,
+  collection: ManagedCollection,
 ): Effect.Effect<void, TrackerEffectError> =>
   Effect.gen(function* () {
-    const addedIds = (changeset.additions ?? []).map((manga) => manga.mangaId);
-    const deletedIds = (changeset.deletions ?? []).map((manga) => manga.mangaId);
-    yield* Effect.logInfo(
-      `[manifold] collection:commit:${changeset.collection.id}:` +
-        `add=[${addedIds.join(",")}]:del=[${deletedIds.join(",")}]`,
-    );
-    const status = parseAniListReadingStatus(changeset.collection.id);
+    const status = yield* collectionStatusEffect(collection);
+    const { token, api } = yield* Effect.try({
+      try: () => ({ token: aniListToken(), api: configuredPersonalApi() }),
+      catch: (cause) => trackerError(errorMessage(cause)),
+    });
+    const resolved = yield* anilistIdOfEffect(sourceManga);
 
-    if (status === undefined) {
-      return yield* trackerError(`Unknown manifold collection: ${changeset.collection.id}`);
+    if (!resolved) {
+      return yield* trackerError(`No AniList link for ${sourceManga.mangaId}`);
     }
 
-    const token = aniListToken();
-    const api = configuredPersonalApi();
+    // Persist the cancellation before the AniList write: if that write fails,
+    // a stored nuke from an earlier removal would otherwise fire and delete a
+    // title the user put back.
+    cancelNuke(resolved.anilistId);
+    const result = yield* fromPromise(() => saveAniListStatus(token, resolved.anilistId, status));
+    rememberListEntryId(resolved.anilistId, result.mediaListEntryId);
+    yield* Effect.logInfo(
+      `[manifold] collection:set:${resolved.anilistId}:${status}:entry=${result.mediaListEntryId ?? "?"}`,
+    );
 
-    for (const addition of changeset.additions ?? []) {
-      const resolved = yield* anilistIdOfEffect(addition);
+    // Device applied it directly; the registry records the new truth without
+    // enqueueing a redundant op. The reconcile persists until acknowledged so
+    // a failed API call retries across flushes and restarts.
+    const reconcile: PendingReconcile = {
+      kind: "setListState",
+      entryId: resolved.entryId,
+      status,
+      ...(result.backupIdentity && { backupIdentity: result.backupIdentity }),
+      at: yield* Clock.currentTimeMillis,
+    };
 
-      if (!resolved) {
-        return yield* trackerError(`No AniList link for ${addition.mangaId}`);
-      }
+    enqueueReconcile(reconcile);
 
-      // An addition for a pending-nuked title means the deletion was one half
-      // of a move — cancel the nuke.
-      // Persist the cancellation before the AniList write: if that write fails,
-      // the stored nuke would otherwise fire and delete a title that only moved.
-      cancelNuke(resolved.anilistId);
-      const result = yield* fromPromise(() => saveAniListStatus(token, resolved.anilistId, status));
-      rememberListEntryId(resolved.anilistId, result.mediaListEntryId);
-      yield* Effect.logInfo(
-        `[manifold] collection:add:${resolved.anilistId}:${status}:entry=${result.mediaListEntryId ?? "?"}`,
+    const setOutcome = yield* Effect.result(
+      fromPromise(() =>
+        api.setListState(resolved.entryId, {
+          origin: "device",
+          appliedRemotely: true,
+          status,
+          ...(result.backupIdentity && { backupIdentity: result.backupIdentity }),
+        }),
+      ),
+    );
+
+    if (Result.isSuccess(setOutcome)) {
+      acknowledgeReconcile(reconcile);
+    } else {
+      yield* Effect.logError(
+        `[manifold] registry setListState failed, queued for retry:${resolved.entryId}:` +
+          (setOutcome.failure instanceof Error
+            ? setOutcome.failure.message
+            : String(setOutcome.failure)),
+      );
+    }
+  });
+
+/** A removal parks as a pending nuke; the flush executes it after the quiet window. */
+const queueRemovalEffect = (
+  sourceManga: SourceManga,
+  collection: ManagedCollection,
+): Effect.Effect<void, TrackerEffectError> =>
+  Effect.gen(function* () {
+    yield* collectionStatusEffect(collection);
+    const resolved = yield* anilistIdOfEffect(sourceManga);
+
+    if (!resolved) {
+      return;
+    }
+
+    enqueueNuke({
+      entryId: resolved.entryId,
+      anilistId: resolved.anilistId,
+      collectionId: collection.id,
+      at: yield* Clock.currentTimeMillis,
+    });
+  });
+
+const describeChange = (change: ManagedCollectionChange): string => {
+  switch (change.type) {
+    case "add":
+      return `${change.id}:add:${change.sourceManga.mangaId}->${change.to.id}`;
+    case "remove":
+      return `${change.id}:remove:${change.sourceManga.mangaId}<-${change.from.id}`;
+    case "move":
+      return `${change.id}:move:${change.sourceManga.mangaId}:${change.from.id}->${change.to.id}`;
+  }
+};
+
+const applyManagedCollectionChangesEffect = (
+  changes: readonly ManagedCollectionChange[],
+): Effect.Effect<ManagedCollectionChangeFailure[]> =>
+  Effect.gen(function* () {
+    yield* Effect.logInfo(`[manifold] collection:apply:[${changes.map(describeChange).join(",")}]`);
+    const failures: ManagedCollectionChangeFailure[] = [];
+
+    for (const change of changes) {
+      const outcome = yield* Effect.result(
+        change.type === "remove"
+          ? queueRemovalEffect(change.sourceManga, change.from)
+          : setCollectionStatusEffect(change.sourceManga, change.to),
       );
 
-      // Device applied it directly; the registry records the new truth without
-      // enqueueing a redundant op. The reconcile persists until acknowledged so
-      // a failed API call retries across flushes and restarts.
-      const reconcile: PendingReconcile = {
-        kind: "setListState",
-        entryId: resolved.entryId,
-        status,
-        ...(result.backupIdentity && { backupIdentity: result.backupIdentity }),
-        at: yield* Clock.currentTimeMillis,
-      };
-
-      enqueueReconcile(reconcile);
-
-      const setOutcome = yield* Effect.result(
-        fromPromise(() =>
-          api.setListState(resolved.entryId, {
-            origin: "device",
-            appliedRemotely: true,
-            status,
-            ...(result.backupIdentity && { backupIdentity: result.backupIdentity }),
-          }),
-        ),
-      );
-
-      if (Result.isSuccess(setOutcome)) {
-        acknowledgeReconcile(reconcile);
-      } else {
+      if (Result.isFailure(outcome)) {
+        failures.push({ changeId: change.id, reason: outcome.failure.message });
         yield* Effect.logError(
-          `[manifold] registry setListState failed, queued for retry:${resolved.entryId}:` +
-            (setOutcome.failure instanceof Error
-              ? setOutcome.failure.message
-              : String(setOutcome.failure)),
+          `[manifold] collection change failed:${describeChange(change)}:${outcome.failure.message}`,
         );
       }
     }
 
-    for (const deletion of changeset.deletions ?? []) {
-      const resolved = yield* anilistIdOfEffect(deletion);
+    // The changes above are already applied or queued, so a failed flush must
+    // not report them as failed or reject the call; the next flush retries
+    // whatever it left. Exit also catches throws such as a missing login.
+    const flushExit = yield* Effect.exit(flushPendingNukesEffect());
 
-      if (!resolved) {
-        continue;
-      }
-
-      enqueueNuke({
-        entryId: resolved.entryId,
-        anilistId: resolved.anilistId,
-        collectionId: changeset.collection.id,
-        at: yield* Clock.currentTimeMillis,
-      });
+    if (Exit.isFailure(flushExit)) {
+      yield* Effect.logError(
+        `[manifold] pending nuke flush failed:${Cause.pretty(flushExit.cause)}`,
+      );
     }
 
-    yield* flushPendingNukesEffect();
+    return failures;
   });
 
-export const commitManagedCollectionChanges = (
-  changeset: ManagedCollectionChangeset,
-): Promise<void> => Effect.runPromise(commitManagedCollectionChangesEffect(changeset));
+/**
+ * Applies every change Paperback sends in one call and returns the ones that
+ * failed, so one bad title does not block the rest.
+ */
+export const applyManagedCollectionChanges = (
+  changes: readonly ManagedCollectionChange[],
+): Promise<ManagedCollectionChangeFailure[]> =>
+  Effect.runPromise(applyManagedCollectionChangesEffect(changes));
 
 /**
  * Executes pending nukes that outlived the quiet window, then retries any
  * queued registry reconciliations. A live-status recheck guards against
  * racing moves: if the entry now sits in a different collection, the
  * deletion was the old half of a move and is cancelled. Called from
- * commitManagedCollectionChanges and the op-drain hook.
+ * applyManagedCollectionChanges and the op-drain hook.
  */
 const flushPendingNukesEffect = (): Effect.Effect<number, TrackerEffectError> =>
   Effect.gen(function* () {
