@@ -90,8 +90,8 @@ const versioningBody = async (env: Env, catalog: Catalog) => {
   return {
     buildTime: DateTime.formatIso(DateTime.nowUnsafe()),
     builtWith: {
-      toolchain: "1.0.0-alpha.91",
-      types: "1.0.0-alpha.92",
+      toolchain: "1.0.0-alpha.95",
+      types: "1.0.0-alpha.95",
     },
     repository: {
       name: "manifold",

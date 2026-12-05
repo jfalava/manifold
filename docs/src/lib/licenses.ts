@@ -149,16 +149,16 @@ export const packages = [
   },
   {
     "name": "@paperback/toolchain",
-    "version": "1.0.0-alpha.91",
+    "version": "1.0.0-alpha.95",
     "license": "MIT",
-    "licenseUrl": "https://unpkg.com/@paperback/toolchain@1.0.0-alpha.91/package.json",
+    "licenseUrl": "https://unpkg.com/@paperback/toolchain@1.0.0-alpha.95/package.json",
     "excerpt": ""
   },
   {
     "name": "@paperback/types",
-    "version": "1.0.0-alpha.92",
+    "version": "1.0.0-alpha.95",
     "license": "MIT",
-    "licenseUrl": "https://unpkg.com/@paperback/types@1.0.0-alpha.92/package.json",
+    "licenseUrl": "https://unpkg.com/@paperback/types@1.0.0-alpha.95/package.json",
     "excerpt": ""
   },
   {

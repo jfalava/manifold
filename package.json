@@ -45,8 +45,8 @@
         "@types/node": "26.6.11"
       },
       "paperback": {
-        "@paperback/toolchain": "1.0.0-alpha.91",
-        "@paperback/types": "1.0.0-alpha.92",
+        "@paperback/toolchain": "1.0.0-alpha.95",
+        "@paperback/types": "1.0.0-alpha.95",
         "realm": "20.2.0"
       },
       "fonts": {

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Copyright © 2026 Inkdex; modifications Copyright © 2026 Jorge Fernando Álava. */
-/* Last modified by Manifold on 2026-11-12. See ATTRIBUTIONS.md. */
+/* Last modified by Manifold on 2026-12-05. See ATTRIBUTIONS.md. */
 
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalConsole:off */
@@ -20,7 +20,9 @@ import type {
   Extension,
   MangaProgress,
   ManagedCollection,
-  ManagedCollectionChangeset,
+  ManagedCollectionChange,
+  ManagedCollectionChangeFailure,
+  ManagedCollectionItems,
   ManagedCollectionProviding,
   Metadata,
   MangaProgressProviding,
@@ -94,10 +96,10 @@ import {
 import type { AniListServiceFailure, ProviderCandidate } from "@manifold/paperback-runtime";
 import {
   aniListSessionToken,
-  commitManagedCollectionChanges,
+  applyManagedCollectionChanges,
   flushPendingNukes,
-  getManagedLibraryCollections,
-  getSourceMangaInManagedCollection,
+  getManagedCollectionItems,
+  getManagedCollections,
 } from "./managed-collections.js";
 import { processReadActions } from "./read-queue.js";
 import { canonicalResultForRegistryEntry } from "./registry-details.js";
@@ -437,18 +439,20 @@ export class ManifoldTrackerSource
     };
   }
 
-  getManagedLibraryCollections(): Promise<ManagedCollection[]> {
+  getManagedCollections(): Promise<ManagedCollection[]> {
     console.log("[MANIFOLD] collections:list");
 
-    return getManagedLibraryCollections();
+    return getManagedCollections();
   }
 
-  getSourceMangaInManagedCollection(managedCollection: ManagedCollection): Promise<SourceManga[]> {
-    return getSourceMangaInManagedCollection(managedCollection);
+  getManagedCollectionItems(collections: ManagedCollection[]): Promise<ManagedCollectionItems[]> {
+    return getManagedCollectionItems(collections);
   }
 
-  commitManagedCollectionChanges(changeset: ManagedCollectionChangeset): Promise<void> {
-    return commitManagedCollectionChanges(changeset);
+  applyManagedCollectionChanges(
+    changes: ManagedCollectionChange[],
+  ): Promise<ManagedCollectionChangeFailure[]> {
+    return applyManagedCollectionChanges(changes);
   }
 
   async getMangaProgressManagementForm(sourceManga: SourceManga): Promise<Form> {
