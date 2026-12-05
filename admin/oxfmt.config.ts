@@ -1,6 +1,6 @@
 import { defineConfig } from "oxfmt";
 
-import { workspaceFmt } from "../oxfmt.config.ts";
+import { skippedPaths, workspaceFmt } from "../oxfmt.config.ts";
 import { agentIgnores } from "../oxlint.config.ts";
 
 export default defineConfig({
@@ -27,5 +27,11 @@ export default defineConfig({
     preserveDuplicates: false,
     preserveWhitespace: false,
   },
-  ignorePatterns: [...agentIgnores, "cloudflare-env.d.ts", "src/routeTree.gen.ts", "dist/**"],
+  ignorePatterns: [
+    ...skippedPaths,
+    ...agentIgnores,
+    "cloudflare-env.d.ts",
+    "src/routeTree.gen.ts",
+    "dist/**",
+  ],
 });

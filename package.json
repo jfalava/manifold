@@ -20,19 +20,19 @@
         "@effect/platform-node": "4.2.0"
       },
       "cloudflare": {
-        "@cloudflare/vite-plugin": "1.70.2",
-        "@cloudflare/workers-types": "5.20261202.1",
+        "@cloudflare/vite-plugin": "1.72.0",
+        "@cloudflare/workers-types": "5.20261203.1",
         "hono": "4.13.23",
-        "wrangler": "4.170.0"
+        "wrangler": "4.171.0"
       },
       "build": {
         "@cloudflare/oxlint-config": "0.2.0",
-        "@effect/tsgo": "0.74.4",
-        "@jfalava/ts-standard": "0.3.9",
+        "@effect/tsgo": "0.76.0",
+        "@jfalava/ts-standard": "0.3.11",
         "@oxlint/plugins": "1.96.0",
         "oxfmt": "0.81.0",
         "oxlint": "1.96.0",
-        "tsrs": "7.1.0-beta.tsrs8",
+        "tsrs": "7.1.0-beta.tsrs9",
         "vite": "8.4.1",
         "vitest": "5.1.2"
       },
