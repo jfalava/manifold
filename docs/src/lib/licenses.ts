@@ -44,14 +44,14 @@ export const packages = [
   },
   {
     "name": "@cloudflare/vite-plugin",
-    "version": "1.70.2",
+    "version": "1.72.0",
     "license": "MIT",
-    "licenseUrl": "https://unpkg.com/@cloudflare/vite-plugin@1.70.2/package.json",
+    "licenseUrl": "https://unpkg.com/@cloudflare/vite-plugin@1.72.0/package.json",
     "excerpt": ""
   },
   {
     "name": "@cloudflare/workers-types",
-    "version": "5.20261202.1",
+    "version": "5.20261203.1",
     "license": "MIT OR Apache-2.0",
     "licenseUrl": "https://github.com/cloudflare/workerd/blob/main/LICENSE",
     "excerpt": ""
@@ -72,7 +72,7 @@ export const packages = [
   },
   {
     "name": "@effect/tsgo",
-    "version": "0.74.4",
+    "version": "0.76.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/Effect-TS/tsgo/blob/main/_packages/tsgo/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2023 Effectful Technologies Inc\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -107,7 +107,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/ts-standard",
-    "version": "0.3.9",
+    "version": "0.3.11",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ts-standard/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 jfalava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -135,7 +135,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/ui-og",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ui/blob/main/og/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -177,7 +177,7 @@ export const packages = [
   },
   {
     "name": "@tanstack/react-hotkeys",
-    "version": "0.29.6",
+    "version": "0.30.1",
     "license": "MIT",
     "licenseUrl": "https://github.com/TanStack/hotkeys/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Tanner Linsley\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -394,7 +394,7 @@ export const packages = [
   },
   {
     "name": "tsrs",
-    "version": "7.1.0-beta.tsrs8",
+    "version": "7.1.0-beta.tsrs9",
     "license": "Apache-2.0",
     "licenseUrl": "https://github.com/oxc-project/tsrs/blob/main/LICENSE",
     "excerpt": "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n1. Definitions."
@@ -422,9 +422,9 @@ export const packages = [
   },
   {
     "name": "wrangler",
-    "version": "4.170.0",
+    "version": "4.171.0",
     "license": "MIT OR Apache-2.0",
-    "licenseUrl": "https://unpkg.com/wrangler@4.170.0/package.json",
+    "licenseUrl": "https://unpkg.com/wrangler@4.171.0/package.json",
     "excerpt": ""
   }
 ] as const;
