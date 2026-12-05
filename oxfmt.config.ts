@@ -13,9 +13,16 @@ export const fmtBase: OxfmtConfig = {
   sortPackageJson: true,
 };
 
+// Paths that the CI `changes` filter and the Workers Builds watch paths skip, so a push touching
+// only them runs no check. `check` must not read them, or a mistake in one fails the next
+// unrelated build. oxfmt formats a file with its nearest config, whose patterns match only below
+// its own directory, so every config lists them. Bare names match at any depth.
+export const skippedPaths: string[] = ["AGENTS.md", "CLAUDE.md"];
+
 // Workspace packages also sort package.json scripts.
 export const workspaceFmt: OxfmtConfig = {
   ...fmtBase,
+  ignorePatterns: skippedPaths,
   sortPackageJson: { sortScripts: true },
 };
 
@@ -33,7 +40,9 @@ export default defineConfig({
     "router/**",
     "tracker/**",
     "node_modules/**",
-    // machine-memory init owns the managed block in this file.
-    "AGENTS.md",
+    ...skippedPaths,
+    ".agents/**",
+    ".zed/**",
+    ".vscode/**",
   ],
 });
