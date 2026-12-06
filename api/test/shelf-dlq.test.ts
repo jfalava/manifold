@@ -238,12 +238,14 @@ describe("MangaDex shelf DLQ", () => {
 
     await seedOp("op-blocked", "blocked", 5);
     await seedOp("op-waiting", "pending", 2);
+    // A completed op that needed a retry once is done, not due again.
+    await seedOp("op-done", "completed", 1);
 
     for (const opId of ["op-a", "op-b", "op-c"]) {
       await seedOp(opId, "pending", 0);
     }
 
-    // Two shelf rows and two ops had failed; the four untried rows are not counted.
+    // Two shelf rows and two ops had failed; the five other rows are not counted.
     expect(await retryAll(nonce)).toBe(4);
     expect(await readRows(nonce)).toEqual([
       { entry_id: "entry-blocked", attempts: 0, last_error: null },

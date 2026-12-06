@@ -207,6 +207,16 @@ export function migrate(host: SqlHost): void {
 
   migrateLegacyOutbox(host);
   retireComix(host);
+  dropLegacyMangaDexSyncOps(host);
+}
+
+/**
+ * Also run inside restore's transaction. mangadex.sync predates the op kinds
+ * the contract knows: the drain cannot decode it as a read and GET /v1/ops
+ * fails to encode it, so a retry that revives one only blocks it again.
+ */
+export function dropLegacyMangaDexSyncOps(host: SqlHost): void {
+  host.ctx.storage.sql.exec("DELETE FROM sync_ops WHERE kind = 'mangadex.sync'");
 }
 
 /** Also run inside restore's transaction: old snapshots must not revive a retired source. */
