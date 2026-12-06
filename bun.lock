@@ -80,7 +80,7 @@
     },
     "cli": {
       "name": "@manifold/cli",
-      "version": "0.9.2",
+      "version": "0.9.3",
       "bin": {
         "manifold": "./index.ts",
       },
