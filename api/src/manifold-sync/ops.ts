@@ -21,7 +21,8 @@ const retryFailedSyncEffect = (host: SyncHost) =>
     const ops = host.ctx.storage.sql
       .exec(
         `UPDATE sync_ops SET state = 'pending', attempts = 0, updated_at = ?
-     WHERE target = 'mangadex' AND (state IN ('failed', 'blocked') OR attempts > 0)
+     WHERE target = 'mangadex'
+       AND (state IN ('failed', 'blocked') OR (state = 'pending' AND attempts > 0))
      RETURNING id`,
         timestamp,
       )
