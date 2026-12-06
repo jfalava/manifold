@@ -176,6 +176,30 @@ describe("MangaDex client", () => {
     });
   });
 
+  it("splits large read batches under MangaDex's 10 KB body limit", async () => {
+    const bodies: string[] = [];
+
+    const client = createMangaDexClient({
+      endpoint: "https://mangadex.test",
+      accessToken: "access-token",
+      fetcher: async (_input, init) => {
+        bodies.push(requestInitText(init) ?? "");
+
+        return new Response(null, { status: 204 });
+      },
+    });
+
+    const chapterIds = Array.from(
+      { length: 450 },
+      (_, index) => `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+    );
+
+    await Effect.runPromise(client.markChaptersRead("manga-1", chapterIds));
+
+    expect(bodies.every((body) => new TextEncoder().encode(body).length <= 10_000)).toBe(true);
+    expect(bodies.join("").match(/[\da-f-]{36}/g)).toEqual(chapterIds);
+  });
+
   it("lists manga with ids, ordering, and recency filters", async () => {
     const requests: string[] = [];
 
