@@ -709,13 +709,12 @@ export const createMangaDexClient = (options: MangaDexClientOptions = {}): Manga
       }),
     markChaptersRead: (mangaId, chapterIds) =>
       Effect.gen(function* () {
-        if (chapterIds.length === 0) {
-          return;
+        // MangaDex caps this body at 10 KB; 200 UUIDs serialize to about 7.8 KB.
+        for (let index = 0; index < chapterIds.length; index += 200) {
+          yield* request(`/manga/${encodeURIComponent(mangaId)}/read`, "POST", {
+            chapterIdsRead: chapterIds.slice(index, index + 200),
+          });
         }
-
-        yield* request(`/manga/${encodeURIComponent(mangaId)}/read`, "POST", {
-          chapterIdsRead: [...chapterIds],
-        });
       }),
     readingStatuses: (statusOptions) =>
       Effect.gen(function* () {

@@ -7,7 +7,6 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmod, rename, rm, writeFile } from "node:fs/promises";
 
-import { ui, writeOutput } from "@/ui";
 import { extractZipBinary } from "@/upgrade/archive";
 import type { CliRelease } from "@/upgrade/release";
 
@@ -148,37 +147,6 @@ export const scheduleWindowsReplacement = (
   child.unref();
 };
 
-/**
- * Ad-hoc signs a macOS binary so Bun.secrets / keychain access is not killed
- * (exit 137). `targetPath` is where the binary ends up, for the manual command.
- */
-const adHocSign = async (path: string, targetPath: string): Promise<void> => {
-  try {
-    const proc = Bun.spawn(["codesign", "--force", "--sign", "-", path], {
-      stdout: "ignore",
-      stderr: "ignore",
-    });
-
-    await proc.exited;
-
-    if (proc.exitCode !== 0) {
-      writeOutput(
-        `${ui.warning(
-          `codesign failed for ${targetPath} (exit ${proc.exitCode}). The binary may be killed on keychain access (exit 137). Run 'codesign --force --sign - ${targetPath}' manually.`,
-        )}\n`,
-        process.stderr,
-      );
-    }
-  } catch (error) {
-    writeOutput(
-      `${ui.warning(
-        `Could not codesign ${targetPath}: ${errorMessage(error)}. The binary may be killed on keychain access.`,
-      )}\n`,
-      process.stderr,
-    );
-  }
-};
-
 export const installRelease = async (
   release: CliRelease,
   targetPath: string,
@@ -210,11 +178,9 @@ export const installRelease = async (
 
     await chmod(temporaryPath, 0o755);
 
-    // Sign before the swap, so the installed path never holds an unsigned binary.
-    if (process.platform === "darwin") {
-      await adHocSign(temporaryPath, targetPath);
-    }
-
+    // The release workflow signs the darwin binary, so it is installed as
+    // published. Re-signing would not keep keychain access across releases:
+    // without an Apple Team ID the keychain keys items to the binary's cdhash.
     await rename(temporaryPath, targetPath);
   } catch (error) {
     await rm(temporaryPath, { force: true });
