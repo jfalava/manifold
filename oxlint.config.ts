@@ -146,13 +146,12 @@ const builtinRules: DummyRuleMap = {
   "vitest/valid-expect": ["error", { maxArgs: 2 }],
 };
 
-// Rules that may never be disabled: casts, non-null assertions and setState in
-// effects all have a typed alternative. scripts/check-lint-directives.ts fails
+// Rules that may never be disabled: casts and non-null assertions both have a typed
+// alternative. scripts/check-lint-directives.ts fails
 // `bun run check` on any disable comment that names one of these.
 export const strictRules = {
   "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
   "typescript/no-non-null-assertion": "error",
-  "react/set-state-in-effect": "error",
 } satisfies DummyRuleMap;
 
 // Preset rules left as this repo had them, or turned off for good.
@@ -169,14 +168,20 @@ const policyRules: DummyRuleMap = {
   "array-callback-return": "off",
 };
 
-const rules: DummyRuleMap = {
-  ...preset.rules,
-  ...recommended.rules,
-  ...builtinRules,
-  ...antiSlopRules,
-  ...policyRules,
-  ...strictRules,
-};
+// No package renders React since the admin moved to Effect UI, so the preset's React plugin
+// and rules are dropped.
+const isReact = (name: string) => name === "react" || name.startsWith("react/");
+
+const rules: DummyRuleMap = Object.fromEntries(
+  Object.entries({
+    ...preset.rules,
+    ...recommended.rules,
+    ...builtinRules,
+    ...antiSlopRules,
+    ...policyRules,
+    ...strictRules,
+  }).filter(([name]) => !isReact(name)),
+);
 
 // The preset relaxes these in test files; tests stay as strict as the rest of the code.
 const testStrictRules = [
@@ -192,7 +197,6 @@ const plugins: NonNullable<OxlintConfig["plugins"]> = [
   ...(preset.plugins ?? []),
   ...(recommended.plugins ?? []),
   "eslint",
-  "react",
   "typescript",
   "unicorn",
   "oxc",
@@ -210,7 +214,7 @@ const plugins: NonNullable<OxlintConfig["plugins"]> = [
 // default export below sets them for a lint run from the repository root.
 export const base: OxlintConfig = {
   ...preset,
-  plugins: plugins.filter((plugin, index) => plugins.indexOf(plugin) === index),
+  plugins: plugins.filter((plugin, index) => plugins.indexOf(plugin) === index && !isReact(plugin)),
   jsPlugins: [...(preset.jsPlugins ?? []), { name: "anti-slop", specifier: antiSlop }],
   // The preset turns oxlint's correctness category off.
   categories: { correctness: "error" },
