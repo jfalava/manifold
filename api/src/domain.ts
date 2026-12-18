@@ -33,6 +33,7 @@ export {
   RegistryBackupMetadata,
   RegistryListEntry,
   RegistryProvider,
+  ReadingTelemetry,
   RegistrySummary,
   ResolveEntryInput,
   SetListStateInput,

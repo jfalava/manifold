@@ -11,7 +11,7 @@ import { AdminClient, errorText } from "../client";
 import { frame } from "../frame";
 import { icon } from "../icon";
 import { describeOp, entryIdOf, errorStateOf, stateNames, stateTones } from "../lib/operations";
-import { REGISTRY_PROVIDERS, TRACKER_PROVIDERS, providerNames } from "../lib/registry-filters";
+import { TRACKER_PROVIDERS, trackerNames } from "../lib/registry-filters";
 import { pageTitles } from "../navigation";
 import { AdminRoute } from "../routes";
 
@@ -19,7 +19,7 @@ import { buttonClass, isOutboxStale, outboxView, when } from "./parts";
 
 /**
  * The Overview: a glance at the outbox, the ops that are stale or failed, and how much of the
- * registry each tracker and source covers. Every visit reads it fresh; nothing is cached.
+ * registry each tracker covers. Every visit reads it fresh; nothing is cached.
  */
 
 const title = pageTitles.Overview;
@@ -153,18 +153,7 @@ const bar = (h: H, label: string, linked: number, active: number) => {
   ];
 };
 
-const groupLabel = (h: H, text: string) =>
-  h.span
-    .class(
-      "col-span-3 mt-2 text-xs font-medium tracking-wide text-muted-foreground uppercase first:mt-0",
-    )
-    .children(text);
-
-const sources = REGISTRY_PROVIDERS.filter(
-  (provider) => !TRACKER_PROVIDERS.some((tracker) => tracker === provider),
-);
-
-/** How many active entries each tracker and source links, out of every active entry. */
+/** How many active entries each tracker links, out of every active entry. */
 const coverageView = (h: H, registry: RegistrySummary) => {
   const { active } = registry;
   const countOf = (provider: string) => registry.providerCounts[provider] ?? 0;
@@ -178,19 +167,14 @@ const coverageView = (h: H, registry: RegistrySummary) => {
             .class("font-medium text-foreground tabular-nums")
             .children(`${active.toLocaleString("en")} entries tracked`),
           `, ${registry.fullyLinked.toLocaleString("en")} (${percentOf(registry.fullyLinked, active)}%) on all three trackers`,
-          registry.unlinked > 0 && `, ${registry.unlinked.toLocaleString("en")} with no links`,
+          registry.unlinked > 0 && `, ${registry.unlinked.toLocaleString("en")} on none`,
           ".",
         ),
       h.div
         .class("grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2")
         .children(
-          groupLabel(h, "Trackers"),
-          ...TRACKER_PROVIDERS.flatMap((provider) =>
-            bar(h, providerNames[provider], countOf(provider), active),
-          ),
-          groupLabel(h, "Sources"),
-          ...sources.flatMap((provider) =>
-            bar(h, providerNames[provider], countOf(provider), active),
+          TRACKER_PROVIDERS.flatMap((provider) =>
+            bar(h, trackerNames[provider], countOf(provider), active),
           ),
         ),
     );

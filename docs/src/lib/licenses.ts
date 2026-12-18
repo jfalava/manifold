@@ -162,6 +162,13 @@ export const packages = [
     "excerpt": "MIT License\nCopyright (c) Tailwind Labs, Inc.\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
+    "name": "@tanstack/charts",
+    "version": "1.5.1",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/TanStack/charts/blob/main/packages/charts-core/LICENSE",
+    "excerpt": "MIT License\nCopyright (c) 2026-present Tanner Linsley\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
+  },
+  {
     "name": "@typescript-eslint/parser",
     "version": "8.74.0",
     "license": "MIT",

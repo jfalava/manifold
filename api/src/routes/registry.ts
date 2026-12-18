@@ -16,6 +16,7 @@ import {
   RegistryListEntry,
   RegistryListResponse,
   RegistryProvider,
+  ReadingTelemetryResponse,
   RegistrySummaryResponse,
   EventsListResponse,
   SetListStateInput,
@@ -90,6 +91,19 @@ export const handleRegistry = (ctx: RouteContext): RouteEffect =>
 
       return jsonEncoded(RegistrySummaryResponse, {
         summary: yield* tryPromise(() => sync.registrySummary()),
+      });
+    }
+
+    if (
+      path[0] === "v1" &&
+      path[1] === "reading" &&
+      path.length === 2 &&
+      request.method === "GET"
+    ) {
+      const sync = env.MANIFOLD_SYNC.getByName("default");
+
+      return jsonEncoded(ReadingTelemetryResponse, {
+        telemetry: yield* tryPromise(() => sync.readingTelemetry()),
       });
     }
 

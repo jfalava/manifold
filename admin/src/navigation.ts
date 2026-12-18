@@ -1,4 +1,5 @@
 import Bookmark02Icon from "@hugeicons/core-free-icons/Bookmark02Icon";
+import ChartHistogramIcon from "@hugeicons/core-free-icons/ChartHistogramIcon";
 import Key01Icon from "@hugeicons/core-free-icons/Key01Icon";
 import LibraryIcon from "@hugeicons/core-free-icons/LibraryIcon";
 import Queue01Icon from "@hugeicons/core-free-icons/Queue01Icon";
@@ -18,6 +19,7 @@ export const pageTitles: Record<PageTag, string> = {
   Registry: "Registry",
   RegistryEntry: "Registry entry",
   MangaDexLibrary: "MangaDex Library",
+  Reading: "Reading",
   Operations: "Sync operations",
   Credentials: "Credentials",
   AniListCallback: "AniList sign-in",
@@ -38,6 +40,7 @@ export const navGroups: ReadonlyArray<Readonly<{ label: string; items: ReadonlyA
           icon: Bookmark02Icon,
           href: () => AdminRoute.MangaDexLibrary.href(),
         },
+        { tag: "Reading", icon: ChartHistogramIcon, href: () => AdminRoute.Reading.href() },
       ],
     },
     {

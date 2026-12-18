@@ -26,6 +26,7 @@ import {
   matchMangaDexProgram,
   nukeEntryProgram,
   overviewProgram,
+  readingProgram,
   refreshMangaDexTitleProgram,
   retryOpProgram,
   saveListStateProgram,
@@ -51,6 +52,7 @@ const RegistryHandlers = HttpApiBuilder.group(AdminApi, "registry", (handlers) =
   handlers.handleAll({
     list: () => loadRegistryProgram,
     overview: () => relay(overviewProgram),
+    reading: () => relay(readingProgram),
     entry: ({ query }) => relay(loadRegistryEntryProgram(query)),
     searchMal: ({ query }) => relay(searchMalProgram(query)),
     matchMangaDex: ({ payload }) => relay(matchMangaDexProgram(payload)),

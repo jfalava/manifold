@@ -14,6 +14,7 @@ import {
   OAuthStart,
   OpsSummary,
   ReadingProgress,
+  ReadingTelemetry,
   RegistryEntry,
   RegistryListEntry,
   RegistrySummary,
@@ -114,6 +115,12 @@ export const RegistrySummaryResponse = Schema.Struct({
 });
 
 export type RegistrySummaryResponse = Schema.Schema.Type<typeof RegistrySummaryResponse>;
+
+export const ReadingTelemetryResponse = Schema.Struct({
+  telemetry: ReadingTelemetry,
+});
+
+export type ReadingTelemetryResponse = Schema.Schema.Type<typeof ReadingTelemetryResponse>;
 
 export const OpsSummaryResponse = Schema.Struct({
   summary: OpsSummary,

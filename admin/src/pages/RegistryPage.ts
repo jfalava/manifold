@@ -18,18 +18,18 @@ import { icon } from "../icon";
 import { proxiedCoverUrl } from "../lib/mangadex";
 import { readMangaDexLibraryCache } from "../lib/mangadex-idb";
 import {
-  REGISTRY_PROVIDERS,
   REGISTRY_STATUSES,
   STATUS_FILTERS,
+  TRACKER_PROVIDERS,
   filterKeyNames,
   filterOptions,
   filterValueName,
   matchesRegistryFilters,
-  providerCodes,
-  providerNames,
   searchText,
   statusNames,
   statusOf,
+  trackerCodes,
+  trackerNames,
   typedCondition,
 } from "../lib/registry-filters";
 import type { RegistryFilterKey } from "../lib/registry-filters";
@@ -404,9 +404,9 @@ const titleCell = (h: H, model: RegistryModel, entry: Entry) => {
 
 const linksCell = (h: H, entry: Entry) =>
   h.div.class("flex gap-1").children(
-    REGISTRY_PROVIDERS.map((provider) => {
+    TRACKER_PROVIDERS.map((provider) => {
       const link = entry.providers.find((item) => item.provider === provider);
-      const name = providerNames[provider];
+      const name = trackerNames[provider];
       return h.span
         .attrs({
           title:
@@ -416,7 +416,7 @@ const linksCell = (h: H, entry: Entry) =>
           "data-off": link === undefined ? "" : undefined,
         })
         .class("link-chip")
-        .children(providerCodes[provider]);
+        .children(trackerCodes[provider]);
     }),
   );
 

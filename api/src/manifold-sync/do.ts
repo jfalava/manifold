@@ -20,6 +20,7 @@ import type {
   RegistryBackupMetadata,
   RegistryEntry,
   RegistryListEntry,
+  ReadingTelemetry,
   RegistrySummary,
   ResolveEntryInput,
   SetListStateInput,
@@ -87,6 +88,7 @@ import {
   unlinkProvider,
   upsertEntry,
 } from "./registry-crud";
+import { readingTelemetry } from "./reading-telemetry";
 import { recordRead } from "./record-read";
 import {
   entryByProvider,
@@ -357,6 +359,10 @@ export class ManifoldSync extends DurableObject<Env> {
 
   async registrySummary(): Promise<RegistrySummary> {
     return registrySummary(this.host());
+  }
+
+  async readingTelemetry(): Promise<ReadingTelemetry> {
+    return readingTelemetry(this.host());
   }
 
   async linkProvider(entryId: string, input: SetProviderLinkInput): Promise<RegistryEntry> {

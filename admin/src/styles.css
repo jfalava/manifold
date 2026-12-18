@@ -19,3 +19,16 @@
     cursor: pointer;
   }
 }
+
+/*
+ * iOS Safari zooms the page into any field whose text is under 16px when it takes focus, and
+ * the admin's compact fields are 13 to 14px. On touch screens every field reads at 16px.
+ * Unlayered, so it wins over the utilities that size each field.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}

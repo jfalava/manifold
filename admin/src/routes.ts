@@ -11,6 +11,7 @@ export const AdminRoute = Route.union({
   Registry: Route.make("/registry"),
   RegistryEntry: Route.make("/registry/:id", { params: { id: Schema.String } }),
   MangaDexLibrary: Route.make("/mangadex-library"),
+  Reading: Route.make("/reading"),
   Operations: Route.make("/operations"),
   // MAL's sign-in returns here with `?oauth=connected|denied&provider=mal`, and the AniList
   // callback with `?oauth=connected&provider=anilist`; the page shows it once and drops it.

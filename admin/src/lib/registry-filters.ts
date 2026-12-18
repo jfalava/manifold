@@ -2,7 +2,7 @@ import type { RegistryListEntry } from "@manifold/contract";
 
 /**
  * The Registry page's search: `status:` matches any of the statuses picked, `has:` any of the
- * providers picked, `missing:` all of them (`missing:all` is an entry with no links), and the
+ * trackers picked, `missing:` all of them (`missing:all` is an entry on no tracker), and the
  * conditions combine with AND. Nothing rules out a contradiction such as `has:mal missing:mal`;
  * it just matches no entry. Tombstoned entries match only once `status:tombstoned` is picked.
  */
@@ -16,40 +16,36 @@ export const REGISTRY_STATUSES = [
   "completed",
 ] as const;
 
-/** Providers a canonical entry can be bound to; "full coverage" = all three trackers. */
+/**
+ * The trackers an entry syncs to, which the admin binds and filters by; "full coverage" is all
+ * three. Every other link is a reader source (Kagane, MangaNato, Chikari…): the readers record it
+ * on their own, the contract leaves its name open, and the admin only shows and unlinks it.
+ */
 export const TRACKER_PROVIDERS = ["anilist", "mal", "mangadex"] as const;
-
-export const REGISTRY_PROVIDERS = [
-  "anilist",
-  "mal",
-  "mangadex",
-  "kagane",
-  "manganato",
-  "xcomic",
-] as const;
-export type RegistryProviderName = (typeof REGISTRY_PROVIDERS)[number];
+export type TrackerName = (typeof TRACKER_PROVIDERS)[number];
 
 /** A status filter's values: the list statuses, then none and tombstoned. */
 export const STATUS_FILTERS = [...REGISTRY_STATUSES, "unset", "tombstoned"] as const;
 
-export const providerNames: Record<RegistryProviderName, string> = {
+export const trackerNames: Record<TrackerName, string> = {
   anilist: "AniList",
   mal: "MAL",
   mangadex: "MangaDex",
-  kagane: "Kagane",
-  manganato: "MangaNato",
-  xcomic: "XComic",
 };
 
 /** The Links column's chips. */
-export const providerCodes: Record<RegistryProviderName, string> = {
+export const trackerCodes: Record<TrackerName, string> = {
   anilist: "AL",
   mal: "MAL",
   mangadex: "MD",
-  kagane: "KG",
-  manganato: "MN",
-  xcomic: "XC",
 };
+
+export const isTracker = (provider: string): provider is TrackerName =>
+  Object.hasOwn(trackerNames, provider);
+
+/** A tracker's name, or a reader source's id as the readers record it. */
+export const providerName = (provider: string): string =>
+  isTracker(provider) ? trackerNames[provider] : provider;
 
 export const statusNames: Record<(typeof STATUS_FILTERS)[number], string> = {
   reading: "Reading",
@@ -68,8 +64,8 @@ export type RegistryFilter = Readonly<{ key: RegistryFilterKey; value: string }>
 
 export const filterOptions: Record<RegistryFilterKey, ReadonlyArray<string>> = {
   status: STATUS_FILTERS,
-  has: REGISTRY_PROVIDERS,
-  missing: [...REGISTRY_PROVIDERS, "all"],
+  has: TRACKER_PROVIDERS,
+  missing: [...TRACKER_PROVIDERS, "all"],
 };
 
 export const filterKeyNames: Record<RegistryFilterKey, string> = {
@@ -83,13 +79,9 @@ const isKey = (key: string): key is RegistryFilterKey => key in filterOptions;
 const lookup = (names: Readonly<Record<string, string>>, value: string) =>
   Object.hasOwn(names, value) ? names[value] : undefined;
 
-/** An option's name: a status, a provider, or `Every provider` for `missing:all`. */
+/** An option's name: a status, a provider, or `Every tracker` for `missing:all`. */
 export function filterValueName(value: string): string {
-  return (
-    lookup(statusNames, value) ??
-    lookup(providerNames, value) ??
-    (value === "all" ? "Every provider" : value)
-  );
+  return lookup(statusNames, value) ?? (value === "all" ? "Every tracker" : providerName(value));
 }
 
 export const statusOf = (entry: RegistryListEntry): string =>
@@ -128,7 +120,9 @@ export function matchesRegistryFilters(
 
   if (
     !missing.every((provider) =>
-      provider === "all" ? entry.providers.length === 0 : !isLinked(entry, provider),
+      provider === "all"
+        ? !TRACKER_PROVIDERS.some((tracker) => isLinked(entry, tracker))
+        : !isLinked(entry, provider),
     )
   ) {
     return false;
@@ -152,8 +146,7 @@ const normal = (value: string) => value.toLowerCase().replaceAll("_", " ");
 
 /**
  * The condition a word ended by a space names, once its key and the start of its value fit one
- * option only: `status:tomb ` is Status: Tombstoned, and `has:ma ` (MAL, MangaDex, MangaNato)
- * none. The option's value or its name may match. `text` is what is left without that word.
+ * option only: `status:tomb ` is Status: Tombstoned, and `has:ma ` (MAL, MangaDex) none. The option's value or its name may match. `text` is what is left without that word.
  */
 export function typedCondition(
   text: string,
