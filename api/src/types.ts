@@ -118,6 +118,7 @@ export interface ManifoldSyncStub {
   getRegistryEntry(entryId: string): Promise<RegistryListEntry | undefined>;
   registrySummary(): Promise<RegistrySummary>;
   readingTelemetry(): Promise<ReadingTelemetry>;
+  compactReadBursts(): Promise<{ readonly bursts: number; readonly reads: number }>;
   unlinkProvider(entryId: string, provider: string): Promise<RegistryEntry>;
   setListState(entryId: string, input: SetListStateInput): Promise<ListState>;
   getListState(entryId: string): Promise<ListState | undefined>;

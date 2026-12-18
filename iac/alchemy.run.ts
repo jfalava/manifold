@@ -17,6 +17,15 @@ export const ManifoldSync = Cloudflare.DurableObject<ManifoldSyncClass>("Manifol
 // R2 recovery path along with the Worker.
 export const RegistryBackups = Cloudflare.R2.Bucket("RegistryBackups", {
   name: "manifold-registry-backups",
+  // Nightly backups are for disasters; the live registry keeps every read,
+  // so a year of them is enough.
+  lifecycleRules: [
+    {
+      id: "expire-registry-backups",
+      prefix: "registry/",
+      deleteObjectsTransition: { condition: { type: "Age", maxAge: 365 * 24 * 60 * 60 } },
+    },
+  ],
 }).pipe(RemovalPolicy.retain());
 
 // Token-free history of the registry, one file per entry, which the 03:00 cron

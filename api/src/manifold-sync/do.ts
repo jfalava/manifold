@@ -60,7 +60,7 @@ import type {
 import { createMangaDexThrottle } from "@manifold/mangadex";
 import type { MangaDexChapter, MangaDexPaged } from "@manifold/mangadex";
 import type { MangaDexEntryStat } from "../mangadex-stats";
-import { MD_REQUEST_INTERVAL_MS } from "./constants";
+import { MD_REQUEST_INTERVAL_MS, now } from "./constants";
 import type { Env } from "../types";
 import type { SyncHost } from "./host";
 import { migrate } from "./migrate";
@@ -90,7 +90,11 @@ import {
   unlinkProvider,
   upsertEntry,
 } from "./registry-crud";
-import { readingTelemetry } from "./reading-telemetry";
+import {
+  compactReadBursts,
+  READ_BURST_COMPACT_AFTER_MS,
+  readingTelemetry,
+} from "./reading-telemetry";
 import { recordRead } from "./record-read";
 import {
   entryByProvider,
@@ -369,6 +373,11 @@ export class ManifoldSync extends DurableObject<Env> {
 
   async readingTelemetry(): Promise<ReadingTelemetry> {
     return readingTelemetry(this.host());
+  }
+
+  /** Collapses bulk marks older than two weeks into read_bursts; the nightly cron runs it. */
+  async compactReadBursts(): Promise<{ readonly bursts: number; readonly reads: number }> {
+    return compactReadBursts(this.host(), now() - READ_BURST_COMPACT_AFTER_MS);
   }
 
   async linkProvider(entryId: string, input: SetProviderLinkInput): Promise<RegistryEntry> {

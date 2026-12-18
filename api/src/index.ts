@@ -149,8 +149,24 @@ const worker = {
   fetch: (request: Request, env: Env, executionContext: ExecutionContext) =>
     app.fetch(request, env, executionContext),
   scheduled: async (_controller: ScheduledController, env: Env): Promise<void> => {
+    const sync = env.MANIFOLD_SYNC.getByName("default");
+    const logFailure = (step: string, error: unknown) =>
+      hostLogError(
+        `[manifold/api] ${step} failed:${error instanceof Error ? error.message : String(error)}`,
+      );
+
     try {
-      const backup = await env.MANIFOLD_SYNC.getByName("default").backupRegistry();
+      // Compaction shrinks the backup but never stands in its way.
+      try {
+        const compacted = await sync.compactReadBursts();
+        hostLogInfo(
+          `[manifold/api] compacted ${compacted.reads} bulk-marked reads into ${compacted.bursts} bursts`,
+        );
+      } catch (error) {
+        logFailure("read compaction", error);
+      }
+
+      const backup = await sync.backupRegistry();
       hostLogInfo(`[manifold/api] scheduled registry backup:${backup.key}`);
     } finally {
       // The history export never fails the backup, and still runs when the backup failed.
@@ -160,9 +176,7 @@ const worker = {
           `[manifold/api] registry history:${history.commit ?? "unchanged"} +${history.added} ~${history.changed} -${history.removed}`,
         );
       } catch (error) {
-        hostLogError(
-          `[manifold/api] registry history failed:${error instanceof Error ? error.message : String(error)}`,
-        );
+        logFailure("registry history", error);
       }
     }
   },

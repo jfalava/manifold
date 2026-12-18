@@ -197,6 +197,17 @@ export function migrate(host: SqlHost): void {
       ON list_events (entry_id, id);
 
     DROP TABLE IF EXISTS update_probe_failures;
+
+    CREATE INDEX IF NOT EXISTS read_events_entry_time
+      ON read_events (entry_id, read_at);
+
+    -- Bulk marks older than two weeks, one row per burst (see compactReadBursts).
+    CREATE TABLE IF NOT EXISTS read_bursts (
+      entry_id TEXT NOT NULL REFERENCES canonical_entries(id) ON DELETE CASCADE,
+      started_at INTEGER NOT NULL,
+      chapters INTEGER NOT NULL,
+      PRIMARY KEY (entry_id, started_at)
+    );
   `);
 
   try {

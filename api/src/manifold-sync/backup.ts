@@ -232,6 +232,14 @@ const snapshotRegistryEffect = (host: SyncHost) =>
               .toArray(),
             REGISTRY_BACKUP_TABLE_COLUMNS.read_events,
           ),
+          read_bursts: toBackupRows(
+            host.ctx.storage.sql
+              .exec<{ entry_id: string; started_at: number; chapters: number }>(
+                "SELECT entry_id, started_at, chapters FROM read_bursts",
+              )
+              .toArray(),
+            REGISTRY_BACKUP_TABLE_COLUMNS.read_bursts,
+          ),
           progress_state: toBackupRows(
             host.ctx.storage.sql
               .exec<ProgressRow>(
@@ -321,6 +329,7 @@ export function restoreRegistry(host: SyncHost, backup: RegistryBackup): void {
       "md_status_queue",
       "progress_state",
       "read_events",
+      "read_bursts",
       "list_state",
       "list_events",
       "provider_links",

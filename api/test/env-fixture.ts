@@ -58,6 +58,7 @@ export const unusedSyncStub = (): ManifoldSyncStub => ({
   getRegistryEntry: unusedBinding("ManifoldSyncStub.getRegistryEntry"),
   registrySummary: unusedBinding("ManifoldSyncStub.registrySummary"),
   readingTelemetry: unusedBinding("ManifoldSyncStub.readingTelemetry"),
+  compactReadBursts: unusedBinding("ManifoldSyncStub.compactReadBursts"),
   unlinkProvider: unusedBinding("ManifoldSyncStub.unlinkProvider"),
   setListState: unusedBinding("ManifoldSyncStub.setListState"),
   getListState: unusedBinding("ManifoldSyncStub.getListState"),

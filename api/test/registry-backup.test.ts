@@ -13,6 +13,7 @@ const emptyBackup = {
     canonical_entries: [],
     provider_links: [],
     read_events: [],
+    read_bursts: [{ entry_id: "entry-1", started_at: 1_699_000_000_000, chapters: 120 }],
     progress_state: [],
     md_status_queue: [],
     md_feed_stats: [],
@@ -90,6 +91,12 @@ describe("registry backups", () => {
     expect(parseRegistryBackup(current).tables.md_status_queue).toEqual(
       current.tables.md_status_queue,
     );
+  });
+
+  it("restores backups from before compacted bulk marks with no bursts", () => {
+    const { read_bursts: _bursts, ...tables } = emptyBackup.tables;
+
+    expect(parseRegistryBackup({ ...emptyBackup, tables }).tables.read_bursts).toEqual([]);
   });
 
   it("accepts only generated registry backup keys", () => {
