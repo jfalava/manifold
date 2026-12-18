@@ -1,3 +1,4 @@
+import { AuthProvider } from "@manifold/contract";
 import { Schema } from "effect";
 import { Route } from "effect/ui";
 
@@ -11,7 +12,14 @@ export const AdminRoute = Route.union({
   RegistryEntry: Route.make("/registry/:id", { params: { id: Schema.String } }),
   MangaDexLibrary: Route.make("/mangadex-library"),
   Operations: Route.make("/operations"),
-  Credentials: Route.make("/credentials"),
+  // MAL's sign-in returns here with `?oauth=connected|denied&provider=mal`, and the AniList
+  // callback with `?oauth=connected&provider=anilist`; the page shows it once and drops it.
+  Credentials: Route.make("/credentials", {
+    search: {
+      oauth: Schema.optional(Schema.Literals(["connected", "denied"])),
+      provider: Schema.optional(AuthProvider),
+    },
+  }),
   // AniList's registered redirect for the admin app (lib/registry.ts); it imports the token.
   AniListCallback: Route.make("/api/anilist/callback"),
   NotFound: Route.make("/*"),

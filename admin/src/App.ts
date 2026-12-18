@@ -22,6 +22,8 @@ import {
 import { frame } from "./frame";
 import type { IconData } from "./icon";
 import { navGroups, pageTitles } from "./navigation";
+import { AniListCallbackPage } from "./pages/AniListCallbackPage";
+import { CredentialsPage } from "./pages/CredentialsPage";
 import { MangaDexLibraryPage } from "./pages/MangaDexLibraryPage";
 import { OperationsPage } from "./pages/OperationsPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -158,29 +160,35 @@ const sidebarView = (h: Html.H<AppMessage>, model: AppModel) => {
   });
 };
 
-/** Until a page is ported, its route says so. */
-const pageView = (h: Html.H<AppMessage>, route: AdminRoute) =>
-  AdminRoute.guards.NotFound(route)
-    ? h.section
-        .class("max-w-2xl space-y-3 rounded-xl bg-surface p-card inset-shadow-lit")
-        .children(
-          h.p.class("text-sm").children("This admin page does not exist."),
-          h.a.attr("href", AdminRoute.Overview.href()).class("text-sm").children("Go to Overview"),
-        )
-    : h.section
-        .class("max-w-2xl rounded-xl bg-surface p-card inset-shadow-lit")
-        .children(
-          h.p
-            .class("text-sm text-muted-foreground")
-            .children(`${titleOf(route)} is being rebuilt and is not here yet.`),
-        );
+/** A path the routes don't know. */
+const notFoundView = (h: Html.H<AppMessage>) =>
+  h.section
+    .class("max-w-2xl space-y-3 rounded-xl bg-surface p-card inset-shadow-lit")
+    .children(
+      h.p.class("text-sm").children("This admin page does not exist."),
+      h.a.attr("href", AdminRoute.Overview.href()).class("text-sm").children("Go to Overview"),
+    );
 
 const onEmit = { RequestedNavigation: () => AppMessage.RequestedOpenDrawer() };
 
-/** The ported page for the route, or the placeholder in the frame. */
+/** The page for the route, or the not-found card in the frame. */
 const routeView = (h: Html.H<AppMessage>, route: AdminRoute) => {
   if (AdminRoute.guards.Overview(route)) {
     return OverviewPage(h, { key: "overview", props: {}, onEmit });
+  }
+  if (AdminRoute.guards.Credentials(route)) {
+    const { oauth, provider } = route.search;
+    return CredentialsPage(h, {
+      key: "credentials",
+      props: {
+        ...(oauth !== undefined && { oauth }),
+        ...(provider !== undefined && { provider }),
+      },
+      onEmit,
+    });
+  }
+  if (AdminRoute.guards.AniListCallback(route)) {
+    return AniListCallbackPage(h, { key: "anilist-callback", props: {}, onEmit });
   }
   if (AdminRoute.guards.MangaDexLibrary(route)) {
     return MangaDexLibraryPage(h, { key: "mangadex-library", props: {}, onEmit });
@@ -198,7 +206,7 @@ const routeView = (h: Html.H<AppMessage>, route: AdminRoute) => {
   return frame(h, {
     title: titleOf(route),
     onOpenNavigation: AppMessage.RequestedOpenDrawer(),
-    content: pageView(h, route),
+    content: notFoundView(h),
   });
 };
 

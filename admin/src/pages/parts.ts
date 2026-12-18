@@ -23,8 +23,13 @@ export const cardDangerButtonClass = `${cardButton} text-destructive`;
 /** A card's main action. */
 export const primaryButtonClass = `${onCard} h-control gap-control-gap rounded-lg bg-primary px-control-inset text-[0.8125rem] text-primary-foreground hover:bg-primary/90 disabled:hover:bg-primary`;
 
+const smallButton = `${onCard} h-control-sm gap-1.5 rounded-md bg-background px-2.5 text-[0.8125rem] inset-ring inset-ring-border hover:bg-raised disabled:hover:bg-background`;
+
 /** A smaller button for a row's actions on a card. */
-export const smallButtonClass = `${onCard} h-control-sm gap-1.5 rounded-md bg-background px-2.5 text-[0.8125rem] text-foreground inset-ring inset-ring-border hover:bg-raised disabled:hover:bg-background`;
+export const smallButtonClass = `${smallButton} text-foreground`;
+
+/** A smaller row button that takes something away, such as a connection. */
+export const smallCardDangerButtonClass = `${smallButton} text-destructive`;
 
 /** A smaller button that does what can't be undone. */
 export const dangerButtonClass = `${onCard} h-control-sm gap-1.5 rounded-md bg-destructive px-2.5 text-[0.8125rem] text-white hover:bg-destructive/90 disabled:hover:bg-destructive`;

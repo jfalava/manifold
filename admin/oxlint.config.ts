@@ -49,10 +49,7 @@ const config: OxlintConfig = {
     {
       // The browser app must not import the Worker's modules: their top-level programs keep the
       // whole API client, and its `cloudflare:workers` import, in the browser bundle.
-      files: [
-        "src/pages/**",
-        "src/{App,chrome,client,entry,frame,icon,navigation,routes}.ts",
-      ],
+      files: ["src/pages/**", "src/{App,chrome,client,entry,frame,icon,navigation,routes}.ts"],
       rules: {
         "no-restricted-imports": [
           "error",
