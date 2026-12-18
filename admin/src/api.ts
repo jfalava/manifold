@@ -16,6 +16,7 @@ import {
   MangaDexTitleRefresh,
   OkWithListStateResponse,
   OpsSummary,
+  ReadingTelemetry,
   RegistryEntry,
   RegistryListEntry,
   RegistrySummary,
@@ -88,9 +89,17 @@ export const Overview = Schema.Struct({
 });
 export type Overview = typeof Overview.Type;
 
+/** The Reading page: when chapters were read, and the active entries by list status. */
+export const Reading = Schema.Struct({
+  telemetry: ReadingTelemetry,
+  statuses: Schema.Record(Schema.String, Schema.Finite),
+});
+export type Reading = typeof Reading.Type;
+
 export class RegistryApi extends HttpApiGroup.make("registry").add(
   HttpApiEndpoint.get("list", "/admin/api/registry", { success: RegistryResult, error }),
   HttpApiEndpoint.get("overview", "/admin/api/overview", { success: Overview, error }),
+  HttpApiEndpoint.get("reading", "/admin/api/reading", { success: Reading, error }),
   HttpApiEndpoint.get("entry", "/admin/api/registry/entry", {
     query: LoadRegistryEntryInput.fields,
     success: RegistryEntryDetail,

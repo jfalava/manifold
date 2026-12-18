@@ -24,6 +24,7 @@
     "@jfalava/ui-effect-ui": "0.15.0",
     "@manifold/contract": "workspace:*",
     "@manifold/json": "workspace:*",
+    "@tanstack/charts": "1.5.1",
     "effect": "catalog:effect"
   },
   "devDependencies": {

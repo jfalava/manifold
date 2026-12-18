@@ -6,6 +6,7 @@ import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { Schema } from "effect";
 import {
   EventsListResponse,
+  ReadingTelemetryResponse,
   RegistryEntry,
   RegistryListEntry,
   RegistryListResponse,
@@ -210,6 +211,57 @@ describe("entry-targeted provider links over SQLite HTTP", () => {
     await request(`/v1/entries/${target.id}/providers`, { provider: "mal", externalId: "9001" });
 
     expect(await unlinked()).toBe(before);
+  });
+
+  it("splits each title's reads into bulk marks of 4+ reads a minute apart and the rest", async () => {
+    const t = Date.UTC(2001, 0, 1);
+    const u = Date.UTC(2001, 1, 1);
+    const v = Date.UTC(2001, 2, 1);
+    const read = (id: string, readAt: number, n: number) =>
+      request(`/v1/entries/${id}/read`, {
+        eventId: `${id}:${n}`,
+        provider: "kagane",
+        sourceMangaId: `book/${id}`,
+        sourceChapterId: `chapter-${n}`,
+        chapterKey: `kagane:${id}:${n}`,
+        chapterNumber: n,
+        readAt,
+      });
+    const first = await create();
+    const second = await create();
+    // A gap of exactly a minute keeps a burst going, and two reads may share a moment.
+    const marked = [t, t + 60_000, t + 120_000, t + 150_000, t + 150_000];
+    // Three quick reads are reading, not a mark.
+    const quick = [u, u + 30_000, u + 90_000];
+    // Each a minute and a millisecond after the last: four bursts of one.
+    const paced = [v, v + 60_001, v + 120_002, v + 180_003];
+    // The other title's four reads fall between the first title's quick ones.
+    const between = [u + 10_000, u + 20_000, u + 40_000, u + 50_000];
+
+    for (const [n, readAt] of [...marked, ...quick, ...paced].entries()) {
+      await read(first.id, readAt, n);
+    }
+
+    for (const [n, readAt] of between.entries()) {
+      await read(second.id, readAt, n);
+    }
+
+    const { telemetry } = Schema.decodeUnknownSync(ReadingTelemetryResponse)(
+      await request("/v1/reading"),
+    );
+    const ours = (at: number) => at >= t && at < Date.UTC(2001, 3, 1);
+
+    expect(telemetry.reads.filter(ours)).toEqual([...quick, ...paced]);
+    expect(telemetry.bulkMarks.filter((mark) => ours(mark.at))).toEqual([
+      { at: t, count: 5 },
+      { at: u + 10_000, count: 4 },
+    ]);
+    expect(telemetry.topTitles.map((title) => title.entryId)).not.toContain(second.id);
+    expect(telemetry.topTitles).toContainEqual({
+      entryId: first.id,
+      title: "Local title",
+      count: 7,
+    });
   });
 
   it.each([

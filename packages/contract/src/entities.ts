@@ -146,6 +146,26 @@ export const RegistrySummary = Schema.Struct({
 
 export type RegistrySummary = Schema.Schema.Type<typeof RegistrySummary>;
 
+/**
+ * When chapters were read, for the admin's Reading page. A bulk mark is four or more reads of one
+ * title, each within a minute of the one before: a title marked read in one go, not read. `reads`
+ * holds every other read, so it says when reading happened; times are epoch milliseconds.
+ */
+export const ReadingTelemetry = Schema.Struct({
+  reads: Schema.Array(Schema.Finite),
+  bulkMarks: Schema.Array(Schema.Struct({ at: Schema.Finite, count: Schema.Finite })),
+  /** The titles with the most reads outside bulk marks, most first. */
+  topTitles: Schema.Array(
+    Schema.Struct({
+      entryId: Schema.NonEmptyString,
+      title: Schema.NonEmptyString,
+      count: Schema.Finite,
+    }),
+  ),
+});
+
+export type ReadingTelemetry = Schema.Schema.Type<typeof ReadingTelemetry>;
+
 export const OpsSummary = Schema.Struct({
   total: Schema.Finite,
   states: Schema.Record(Schema.String, Schema.Finite),

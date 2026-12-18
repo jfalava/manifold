@@ -16,6 +16,7 @@ import type {
   RegistryEntry,
   RegistryBackupMetadata,
   RegistryListEntry,
+  ReadingTelemetry,
   RegistrySummary,
   ResolveEntryInput,
   SetListStateInput,
@@ -115,6 +116,7 @@ export interface ManifoldSyncStub {
   listRegistry(limit?: number, offset?: number): Promise<readonly RegistryListEntry[]>;
   getRegistryEntry(entryId: string): Promise<RegistryListEntry | undefined>;
   registrySummary(): Promise<RegistrySummary>;
+  readingTelemetry(): Promise<ReadingTelemetry>;
   unlinkProvider(entryId: string, provider: string): Promise<RegistryEntry>;
   setListState(entryId: string, input: SetListStateInput): Promise<ListState>;
   getListState(entryId: string): Promise<ListState | undefined>;

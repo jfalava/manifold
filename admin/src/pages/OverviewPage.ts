@@ -19,7 +19,7 @@ import { buttonClass, isOutboxStale, outboxView, when } from "./parts";
 
 /**
  * The Overview: a glance at the outbox, the ops that are stale or failed, and how much of the
- * registry each tracker and source covers. Every visit reads it fresh; nothing is cached.
+ * registry each tracker covers. Every visit reads it fresh; nothing is cached.
  */
 
 const title = pageTitles.Overview;

@@ -15,6 +15,7 @@ import {
   OkWithListStateResponse,
   OpsListResponse,
   OpsSummaryResponse,
+  ReadingTelemetryResponse,
   RegistryEntry as ContractRegistryEntry,
   RegistryListEntry as RegistryListEntrySchema,
   RegistryListResponse,
@@ -32,7 +33,13 @@ import type {
 import { isJsonObject, isJsonValue, isString, manifoldUserAgent } from "@manifold/json";
 import { Effect, Option, Schema } from "effect";
 
-import type { OperationsResult, Overview, RegistryEntryDetail, RegistryResult } from "../api";
+import type {
+  OperationsResult,
+  Overview,
+  Reading,
+  RegistryEntryDetail,
+  RegistryResult,
+} from "../api";
 
 import {
   AdminError,
@@ -410,6 +417,24 @@ export const overviewProgram = Effect.all(
     ops: ops.summary,
     failed,
     failedTotal: total ?? failed.length,
+  })),
+);
+
+// ------------------------------------------------------------------
+// Reading
+// ------------------------------------------------------------------
+
+/** The Reading page's data: every read time from the sync Durable Object, and list statuses. */
+export const readingProgram = Effect.all(
+  [
+    call("/v1/reading", ReadingTelemetryResponse),
+    call("/v1/registry/summary", RegistrySummaryResponse),
+  ],
+  { concurrency: "unbounded" },
+).pipe(
+  Effect.map(([{ telemetry }, { summary }]): Reading => ({
+    telemetry,
+    statuses: summary.statuses,
   })),
 );
 

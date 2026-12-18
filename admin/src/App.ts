@@ -27,6 +27,7 @@ import { CredentialsPage } from "./pages/CredentialsPage";
 import { MangaDexLibraryPage } from "./pages/MangaDexLibraryPage";
 import { OperationsPage } from "./pages/OperationsPage";
 import { OverviewPage } from "./pages/OverviewPage";
+import { ReadingPage } from "./pages/ReadingPage";
 import { RegistryEntryPage } from "./pages/RegistryEntryPage";
 import { RegistryPage } from "./pages/RegistryPage";
 import { AdminRoute } from "./routes";
@@ -192,6 +193,9 @@ const routeView = (h: Html.H<AppMessage>, route: AdminRoute) => {
   }
   if (AdminRoute.guards.MangaDexLibrary(route)) {
     return MangaDexLibraryPage(h, { key: "mangadex-library", props: {}, onEmit });
+  }
+  if (AdminRoute.guards.Reading(route)) {
+    return ReadingPage(h, { key: "reading", props: {}, onEmit });
   }
   if (AdminRoute.guards.Operations(route)) {
     return OperationsPage(h, { key: "operations", props: {}, onEmit });
