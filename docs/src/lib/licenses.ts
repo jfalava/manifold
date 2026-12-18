@@ -22,13 +22,6 @@ export const packages = [
     "excerpt": "MIT License\nCopyright (c) 2021 [Astro contributors](https://github.com/withastro/compiler/graphs/contributors)\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
-    "name": "@cloudflare/kumo",
-    "version": "2.19.1",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/cloudflare/kumo/blob/main/LICENSE",
-    "excerpt": "MIT License Copyright (c) 2026 Cloudflare, Inc.\nPermission is hereby granted, free of\ncharge, to any person obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the Software without\nrestriction, including without limitation the rights to use, copy, modify, merge,"
-  },
-  {
     "name": "@cloudflare/nimbus-docs",
     "version": "0.20.2",
     "license": "MIT",
@@ -78,25 +71,11 @@ export const packages = [
     "excerpt": "MIT License\nCopyright (c) 2023 Effectful Technologies Inc\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
-    "name": "@fontsource/google-sans-code",
-    "version": "5.3.2",
-    "license": "OFL-1.1",
-    "licenseUrl": "https://github.com/fontsource/font-files/blob/main/fonts/google/google-sans-code/LICENSE",
-    "excerpt": "Copyright 2025 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code) GoogleSansCode-Italic[MONO,wght].ttf: Copyright 2025 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n-----------------------------------------------------------"
-  },
-  {
-    "name": "@fontsource/ibm-plex-sans",
-    "version": "5.3.0",
-    "license": "OFL-1.1",
-    "licenseUrl": "https://github.com/fontsource/font-files/blob/main/fonts/google/ibm-plex-sans/LICENSE",
-    "excerpt": "Copyright 2019 IBM Corp. All rights reserved. IBMPlexSans-Italic[wdth,wght].ttf: Copyright 2019 IBM Corp. All rights reserved.\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n-----------------------------------------------------------"
-  },
-  {
-    "name": "@fontsource/zilla-slab",
-    "version": "5.3.0",
-    "license": "OFL-1.1",
-    "licenseUrl": "https://github.com/fontsource/font-files/blob/main/fonts/google/zilla-slab/LICENSE",
-    "excerpt": "Copyright 2017, The Mozilla Foundation ZillaSlab-LightItalic.ttf: Copyright 2017, The Mozilla Foundation ZillaSlab-Regular.ttf: Copyright 2017, The Mozilla Foundation ZillaSlab-Italic.ttf: Copyright 2017, The Mozilla Foundation ZillaSlab-Medium.ttf: Copyright 2017, The Mozilla Foundation ZillaSlab-MediumItalic.ttf: Copyright 2017, The Mozilla Foundation ZillaSlab-SemiBold.ttf: Copyright 2017, The Mozilla Foundation ZillaSlab-SemiBoldItalic.ttf: Copyright 2017, The Mozilla Foundation ZillaSlab-Bold.ttf: Copyright 2017, The Mozilla Foundation ZillaSlab-BoldItalic.ttf: Copyright 2017, The Mozilla Foundation\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n-----------------------------------------------------------"
+    "name": "@hugeicons/core-free-icons",
+    "version": "4.4.0",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/hugeicons/hugeicons/blob/main/packages/core-free-icons/LICENSE.md",
+    "excerpt": "MIT License\nCopyright (c) 2025 Hugeicons\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "@iconify-json/ph",
@@ -107,7 +86,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/ts-standard",
-    "version": "0.3.11",
+    "version": "0.3.12",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ts-standard/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 jfalava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -127,10 +106,24 @@ export const packages = [
     "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
+    "name": "@jfalava/ui-brand",
+    "version": "0.4.2",
+    "license": "MIT AND OFL-1.1",
+    "licenseUrl": "https://github.com/jfalava/ui/blob/main/brand/LICENSE",
+    "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
+  },
+  {
     "name": "@jfalava/ui-effect-cli",
     "version": "0.4.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ui/blob/main/effect-cli/LICENSE",
+    "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
+  },
+  {
+    "name": "@jfalava/ui-effect-ui",
+    "version": "0.15.0",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/jfalava/ui/blob/main/effect-ui/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
@@ -162,13 +155,6 @@ export const packages = [
     "excerpt": ""
   },
   {
-    "name": "@phosphor-icons/react",
-    "version": "2.1.10",
-    "license": "MIT",
-    "licenseUrl": "https://unpkg.com/@phosphor-icons/react@2.1.10/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) 2020 Phosphor Icons\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
     "name": "@tailwindcss/vite",
     "version": "4.3.5",
     "license": "MIT",
@@ -176,46 +162,11 @@ export const packages = [
     "excerpt": "MIT License\nCopyright (c) Tailwind Labs, Inc.\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
-    "name": "@tanstack/react-hotkeys",
-    "version": "0.30.1",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/TanStack/hotkeys/blob/main/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) 2026 Tanner Linsley\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
-    "name": "@tanstack/react-router",
-    "version": "1.170.46",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/TanStack/router/blob/main/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) 2021-present Tanner Linsley\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
-    "name": "@tanstack/react-start",
-    "version": "1.170.0",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/TanStack/router/blob/main/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) 2021-present Tanner Linsley\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
-    "name": "@tanstack/react-table",
-    "version": "9.3.1",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/TanStack/table/blob/main/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) 2016 Tanner Linsley\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
     "name": "@typescript-eslint/parser",
     "version": "8.74.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/typescript-eslint/typescript-eslint/blob/main/packages/parser/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2019 typescript-eslint and other contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
-    "name": "@vitejs/plugin-react",
-    "version": "6.3.1",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) 2019-present, Yuxi (Evan) You and Vite contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "alchemy",
@@ -309,13 +260,6 @@ export const packages = [
     "excerpt": ""
   },
   {
-    "name": "oxc-transform-react",
-    "version": "0.158.0",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/oxc-project/oxc/blob/main/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) 2024-present VoidZero Inc. & Contributors\nCopyright (c) 2023 Boshen\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal"
-  },
-  {
     "name": "oxfmt",
     "version": "0.81.0",
     "license": "MIT",
@@ -349,20 +293,6 @@ export const packages = [
     "license": "MIT",
     "licenseUrl": "https://github.com/withastro/prettier-plugin-astro/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2021 Nate Moore\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
-    "name": "react",
-    "version": "19.3.1",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/react/react/blob/main/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) Meta Platforms, Inc. and affiliates.\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
-    "name": "react-dom",
-    "version": "19.3.1",
-    "license": "MIT",
-    "licenseUrl": "https://github.com/react/react/blob/main/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) Meta Platforms, Inc. and affiliates.\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "realm",

@@ -2,46 +2,29 @@
 /** @effect-diagnostics globalDate:off */
 /** @effect-diagnostics globalConsole:off */
 /**
- * Custom TanStack Start server entry (same shape as jfa.dev keweke).
+ * The admin's Worker: Access, then the admin API, then the browser app's files.
  *
  * manifold-admin is only reached through the edge router's service binding
- * (`env.ADMIN.fetch`). That path always invokes this user Worker — platform
- * assets-first routing is skipped — so CSS/JS/fonts must be fetched from the
- * ASSETS binding here. Keweke gets away without this only when the platform
- * asset layer still answers; under a service binding we cannot rely on that.
+ * (`env.ADMIN.fetch`). That path always invokes this Worker (platform
+ * assets-first routing is skipped), so the app's files are fetched from the
+ * ASSETS binding here.
  *
  * Try the request path as-is (Vite `base: "/admin/"` keys), then the same path
- * with the mount stripped (if the upload manifest was un-prefixed).
+ * with the mount stripped (the upload manifest is un-prefixed). Any other page
+ * path gets index.html, and the app's router draws the page.
  *
- * Only GET/HEAD hit ASSETS. POST/PUT/… (TanStack serverFns) must reach the
- * Start handler with an unread body — `new Request(url, request)` shares the
- * body stream, and ASSETS.fetch consumes it → "Cannot reconstruct a Request
- * with a used body" / HTTP 500 on registry binds and other mutations.
+ * Only GET/HEAD hit ASSETS, with requests that carry no body: `new Request(url,
+ * request)` shares the body stream, and ASSETS.fetch would consume it.
  */
-import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
-
+import { handleApi, isApiPath } from "./api-server";
 import { createAccessVerifier, fetchAccessKeySet } from "./lib/access-auth";
-import { runHost, workersRuntime } from "./lib/effect-host";
 
 const MOUNT = "/admin";
-
-/** The ASSETS binding inside workerd; null under Vite's Node SSR runner, which serves assets itself. */
-async function getAssetsFetcher(): Promise<Fetcher | null> {
-  try {
-    const { env } = await runHost(workersRuntime());
-
-    return env.ASSETS ?? null;
-  } catch {
-    return null;
-  }
-}
 
 function withPathname(request: Request, pathname: string): Request {
   const url = new URL(request.url);
   url.pathname = pathname;
 
-  // Never forward the original body into ASSETS — static lookups are bodyless
-  // and cloning with `request` would tee/consume the stream for SSR/serverFns.
   return new Request(url.toString(), {
     method: request.method,
     headers: request.headers,
@@ -49,30 +32,17 @@ function withPathname(request: Request, pathname: string): Request {
   });
 }
 
-async function fetchStaticAsset(request: Request): Promise<Response | null> {
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    return null;
-  }
-
-  const assets = await getAssetsFetcher();
-
-  if (assets === null) {
-    return null;
-  }
-
-  const pathname = new URL(request.url).pathname;
-  // Always synthesize body-free Requests so ASSETS never touches the inbound stream.
-  const candidates: Request[] = [withPathname(request, pathname)];
+async function fetchAsset(assets: Fetcher, request: Request, pathname: string) {
+  const candidates = [pathname];
 
   if (pathname === MOUNT || pathname.startsWith(`${MOUNT}/`)) {
-    const stripped = pathname.slice(MOUNT.length) || "/";
-    candidates.push(withPathname(request, stripped));
+    candidates.push(pathname.slice(MOUNT.length) || "/");
   }
 
   for (const candidate of candidates) {
-    const response = await assets.fetch(candidate);
+    const response = await assets.fetch(withPathname(request, candidate));
 
-    // Real file or asset-layer redirect. 404/5xx → try next candidate / SSR.
+    // A real file, or the asset layer's redirect. 404 tries the next candidate.
     if (response.status < 400) {
       return response;
     }
@@ -81,10 +51,30 @@ async function fetchStaticAsset(request: Request): Promise<Response | null> {
   return null;
 }
 
+/** A page of the app, not a file: its last segment has no extension. */
+const isPagePath = (pathname: string) => !/\.[^/]+$/u.test(pathname);
+
+async function serveApp(request: Request, assets: Fetcher | undefined): Promise<Response> {
+  if (assets === undefined || (request.method !== "GET" && request.method !== "HEAD")) {
+    return new Response("Not Found", { status: 404 });
+  }
+
+  const { pathname } = new URL(request.url);
+  const file = await fetchAsset(assets, request, pathname);
+
+  if (file !== null) {
+    return file;
+  }
+
+  const page = isPagePath(pathname) ? await fetchAsset(assets, request, `${MOUNT}/`) : null;
+
+  return page ?? new Response("Not Found", { status: 404 });
+}
+
 const verifyAccess = createAccessVerifier(fetchAccessKeySet);
 
-export default createServerEntry({
-  async fetch(request, options) {
+export default {
+  async fetch(request, env) {
     // Local dev has no Access in front of it. Every built Worker checks, assets included.
     if (!import.meta.env.DEV) {
       const access = await verifyAccess(
@@ -102,12 +92,10 @@ export default createServerEntry({
       }
     }
 
-    const asset = await fetchStaticAsset(request);
-
-    if (asset !== null) {
-      return asset;
+    if (isApiPath(new URL(request.url).pathname)) {
+      return handleApi(request);
     }
 
-    return handler.fetch(request, options);
+    return serveApp(request, env.ASSETS);
   },
-});
+} satisfies ExportedHandler<Cloudflare.Env>;

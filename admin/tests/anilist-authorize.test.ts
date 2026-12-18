@@ -1,6 +1,10 @@
 import { expect, test } from "vitest";
 
-import { beginAniListAuthorize, consumeAniListAuthorize } from "../src/lib/anilist-authorize";
+import {
+  beginAniListAuthorize,
+  consumeAniListAuthorize,
+  readAniListCallback,
+} from "../src/lib/anilist-authorize";
 
 const tabStorage = () => {
   const items = new Map<string, string>();
@@ -47,4 +51,37 @@ test("a mark that is not a past timestamp is rejected", () => {
 
   expect(consumeAniListAuthorize(future, 10 * MINUTE)).toBe(false);
   expect(consumeAniListAuthorize(junk, 10 * MINUTE)).toBe(false);
+});
+
+test("the callback imports the token only in the tab that pressed Authorize", () => {
+  const started = tabStorage();
+  beginAniListAuthorize(started, 0);
+
+  expect(readAniListCallback("#access_token=abc&expires_in=31536000", started, MINUTE)).toEqual({
+    kind: "token",
+    accessToken: "abc",
+    expiresIn: 31_536_000,
+  });
+  expect(readAniListCallback("#access_token=abc", tabStorage(), MINUTE).kind).toBe("refused");
+});
+
+test("the callback spends the mark even when AniList refused, so a later link cannot use it", () => {
+  const storage = tabStorage();
+  beginAniListAuthorize(storage, 0);
+
+  expect(readAniListCallback("#error=access_denied&hint=User+denied", storage, MINUTE)).toEqual({
+    kind: "refused",
+    message: "access_denied: User denied",
+  });
+  expect(readAniListCallback("#access_token=abc", storage, MINUTE).kind).toBe("refused");
+});
+
+test("the callback leaves out an expiry that is not a positive number", () => {
+  const storage = tabStorage();
+  beginAniListAuthorize(storage, 0);
+
+  expect(readAniListCallback("access_token=abc&expires_in=soon", storage, MINUTE)).toEqual({
+    kind: "token",
+    accessToken: "abc",
+  });
 });

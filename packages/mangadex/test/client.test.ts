@@ -1,10 +1,11 @@
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalJson:off */
 import { describe, expect, it } from "vitest";
-import { Effect } from "effect";
+import { Effect, Fiber } from "effect";
+import * as TestClock from "effect/testing/TestClock";
 import { requestHref, requestInitText } from "@manifold/json";
 import type { JsonValue } from "@manifold/json";
-import { createMangaDexClient, MangaDexSourceError } from "../src/index";
+import { createMangaDexClient, createMangaDexThrottle, MangaDexSourceError } from "../src/index";
 
 const jsonResponse = (body: JsonValue, status = 200): Response =>
   new Response(JSON.stringify(body), {
@@ -32,6 +33,7 @@ describe("MangaDex client", () => {
                 description: { en: "A description" },
                 status: "ongoing",
                 year: 2024,
+                latestUploadedChapter: "chapter-9",
               },
               relationships: [
                 {
@@ -58,6 +60,7 @@ describe("MangaDex client", () => {
         coverUrl: "https://uploads.mangadex.org/covers/manga-1/cover.jpg.512.jpg",
         status: "ongoing",
         year: 2024,
+        latestUploadedChapter: "chapter-9",
       },
     ]);
     expect(requests[0]).toContain("/manga?");
@@ -439,6 +442,72 @@ describe("MangaDex client", () => {
     const statuses1 = await Effect.runPromise(client.readingStatuses());
     expect(statuses1).toEqual({});
     expect(calls).toBe(3);
+  });
+
+  it("spaces requests from every client sharing a throttle, retries included", async () => {
+    let sent = 0;
+
+    const fetcher = async () => {
+      sent += 1;
+
+      return sent === 1
+        ? new Response(null, { status: 429, headers: { "retry-after": "0" } })
+        : jsonResponse({ statuses: {} });
+    };
+
+    const throttle = createMangaDexThrottle(50);
+    const shared = { endpoint: "https://mangadex.test", retryDelayMs: 0, fetcher, throttle };
+    const first = createMangaDexClient(shared);
+    const second = createMangaDexClient(shared);
+    // Lets the fetcher's promises settle while virtual time stands still.
+    const settle = TestClock.withLive(Effect.sleep("20 millis"));
+
+    const counts = await Effect.runPromise(
+      Effect.gen(function* () {
+        const calls = yield* Effect.forkChild(
+          Effect.all([first.readingStatuses(), second.readingStatuses(), first.readingStatuses()], {
+            concurrency: "unbounded",
+          }),
+        );
+        const seen: number[] = [];
+
+        for (const step of [0, 49, 1, 49, 1, 49, 1]) {
+          yield* TestClock.adjust(`${step} millis`);
+          yield* settle;
+          seen.push(sent);
+        }
+
+        yield* Fiber.join(calls);
+
+        return seen;
+      }).pipe(Effect.provide(TestClock.layer())),
+    );
+
+    // Three calls and the retry of the first one's 429, each 50 ms after the one before.
+    expect(counts).toEqual([1, 1, 2, 2, 3, 3, 4]);
+  });
+
+  it("reads one title's status, and none for a title outside the library", async () => {
+    const requests: string[] = [];
+
+    const client = createMangaDexClient({
+      endpoint: "https://mangadex.test",
+      fetcher: async (input) => {
+        requests.push(requestHref(input));
+
+        return jsonResponse({
+          result: "ok",
+          status: requests.length === 1 ? "on_hold" : null,
+        });
+      },
+    });
+
+    expect(await Effect.runPromise(client.readingStatus("manga-1"))).toBe("on_hold");
+    expect(await Effect.runPromise(client.readingStatus("manga-2"))).toBeUndefined();
+    expect(requests).toEqual([
+      "https://mangadex.test/manga/manga-1/status",
+      "https://mangadex.test/manga/manga-2/status",
+    ]);
   });
 
   it("reads and writes reading statuses with authentication", async () => {

@@ -13,6 +13,7 @@ import {
   RecordReadInput,
   RegistryEntriesResponse,
   RegistryEntry,
+  RegistryListEntry,
   RegistryListResponse,
   RegistryProvider,
   RegistrySummaryResponse,
@@ -144,6 +145,14 @@ export const handleRegistry = (ctx: RouteContext): RouteEffect =>
 
       return entry
         ? jsonEncoded(RegistryEntry, entry)
+        : jsonEncoded(ErrorBody, { error: "Not found" }, 404);
+    }
+
+    if (path[3] === "detail" && path.length === 4 && request.method === "GET") {
+      const entry = yield* tryPromise(() => sync.getRegistryEntry(entryId));
+
+      return entry
+        ? jsonEncoded(RegistryListEntry, entry)
         : jsonEncoded(ErrorBody, { error: "Not found" }, 404);
     }
 

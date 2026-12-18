@@ -9,10 +9,9 @@ import {
 
 // Rules where the admin panel is stricter than, or differs from, the shared base.
 const adminRules: DummyRuleMap = {
-  // With browser globals, `builtinGlobals` flags Effect's `Option`, Kumo's `Text`
-  // and every `status` or `event`; the admin panel never enabled this rule.
+  // With browser globals, `builtinGlobals` flags Effect's `Option` and every
+  // `status` or `event`; the admin panel never enabled this rule.
   "no-shadow": "off",
-  "no-underscore-dangle": ["error", { allow: ["_splat"] }],
   "no-console": ["error", { allow: ["warn", "error"] }],
   complexity: ["error", 25],
   "max-depth": ["error", 4],
@@ -20,15 +19,7 @@ const adminRules: DummyRuleMap = {
   "max-statements": ["error", 40],
   "import/no-cycle": "error",
   "import/no-self-import": "error",
-  "react/jsx-key": "error",
-  "react/jsx-no-undef": "error",
-  "react/react-in-jsx-scope": "off",
-  "react/no-direct-mutation-state": "error",
-  "react/no-find-dom-node": "error",
-  "react/no-danger": "error",
   "typescript/no-unsafe-type-assertion": "error",
-  // TanStack Table column defs pass cell renderers as config props.
-  "react/no-unstable-nested-components": ["error", { allowAsProps: true }],
   // Side-effect-only stylesheet imports are the standard Vite pattern.
   "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
 };
@@ -37,7 +28,7 @@ const adminRules: DummyRuleMap = {
 // env/globals/overrides from the parent config.
 const config: OxlintConfig = {
   ...base,
-  plugins: ["eslint", "react", "typescript", "jsx-a11y", "unicorn", "oxc", "import", "promise"],
+  plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
   jsPlugins: [...(base.jsPlugins ?? []), antiSlopEffectJsPlugin],
   categories: {
     correctness: "error",
@@ -47,14 +38,7 @@ const config: OxlintConfig = {
     browser: true,
     es2024: true,
   },
-  ignorePatterns: [
-    ...agentIgnores,
-    "*.d.ts",
-    "**/*.d.ts",
-    "public/**",
-    "dist/**",
-    "src/routeTree.gen.ts",
-  ],
+  ignorePatterns: [...agentIgnores, "*.d.ts", "**/*.d.ts", "public/**", "dist/**"],
   rules: {
     ...base.rules,
     ...antiSlopEffectRules,
@@ -62,6 +46,30 @@ const config: OxlintConfig = {
   },
   overrides: [
     ...(base.overrides ?? []),
+    {
+      // The browser app must not import the Worker's modules: their top-level programs keep the
+      // whole API client, and its `cloudflare:workers` import, in the browser bundle.
+      files: ["src/pages/**", "src/{App,chrome,client,entry,frame,icon,navigation,routes}.ts"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: [
+                  "**/lib/registry",
+                  "**/lib/effect-host",
+                  "**/lib/access-auth",
+                  "**/api-server",
+                  "**/server",
+                ],
+                message: "Worker-only module; move what the browser needs to a client-safe one.",
+              },
+            ],
+          },
+        ],
+      },
+    },
     {
       // Correctness is an error here, including in tests.
       files: ["**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts}"],

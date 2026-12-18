@@ -1,11 +1,11 @@
 /**
- * Input schemas for the server functions in `./registry`. The browser is the
- * caller, so a server function's declared input type is a claim: each one
- * decodes its input here before any of it reaches an API path, query or body.
+ * Payload schemas for the admin API's writes (../api.ts), which run the programs
+ * in `./registry`. The browser is the caller, so its input is a claim: HttpApi
+ * decodes it with these before any of it reaches an API path, query or body.
  */
 
 import { AuthProvider, ListStatus, RegistryProvider, SetListStateInput } from "@manifold/contract";
-import { Option, Schema } from "effect";
+import { Schema } from "effect";
 
 /** MangaDex manga ids are UUIDs; anything else must not reach an API path. */
 const MangaDexId = Schema.String.check(Schema.isUUID());
@@ -26,6 +26,15 @@ export const BindProviderInput = Schema.Struct({
   externalId: Schema.NonEmptyString,
 });
 
+/** The entry page: an entry's row and its history. */
+export const LoadRegistryEntryInput = Schema.Struct({ id: Schema.NonEmptyString });
+
+/** MAL's titles for Find; AniList refuses the Worker, so its ids come from MAL's links. */
+export const SearchMalInput = Schema.Struct({ q: Schema.NonEmptyString });
+
+/** MangaDex titles that may be the entry, matched from its AniList or MAL identity. */
+export const MatchMangaDexInput = Schema.Struct({ entryId: Schema.NonEmptyString });
+
 export const UnlinkProviderInput = Schema.Struct({
   entryId: Schema.NonEmptyString,
   provider: RegistryProvider,
@@ -35,7 +44,13 @@ export const NukeEntryInput = Schema.Struct({ entryId: Schema.NonEmptyString });
 
 export const RetryOpInput = Schema.Struct({ opId: Schema.NonEmptyString });
 
-export const LoadMangaDexLibraryInput = Schema.Struct({ status: Schema.optional(ListStatus) });
+/** `refresh` reads MangaDex again instead of the library the API stored in the last day. */
+export const LoadMangaDexLibraryInput = Schema.Struct({
+  status: Schema.optional(ListStatus),
+  refresh: Schema.optional(Schema.Boolean),
+});
+
+export const RefreshMangaDexTitleInput = Schema.Struct({ mangaDexId: MangaDexId });
 
 export const LoadMangaDexStatsInput = Schema.Struct({ ids: Schema.Array(Schema.String) });
 
@@ -50,21 +65,3 @@ export const ImportAniListTokenInput = Schema.Struct({
 });
 
 export const DisconnectAuthInput = Schema.Struct({ provider: AuthProvider });
-
-/**
- * Decode one server-function input, keeping only the declared fields. The
- * error names the function and nothing else: an input can carry a token.
- */
-export const decodeInput = <A>(
-  schema: Schema.ConstraintDecoder<A>,
-  name: string,
-  input: unknown,
-): A => {
-  const decoded = Schema.decodeUnknownOption(schema)(input);
-
-  if (Option.isNone(decoded)) {
-    throw new Error(`Invalid input for ${name}`);
-  }
-
-  return decoded.value;
-};

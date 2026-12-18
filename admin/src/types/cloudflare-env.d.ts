@@ -14,12 +14,9 @@ interface AlchemySecret {
 
 declare namespace Cloudflare {
   interface Env {
-    CF_ACCOUNT_ID: string;
-    MANIFOLD_ADMIN_PANEL_ANALYTICS_API: string | AlchemySecret;
     MANIFOLD_TOKEN: string | AlchemySecret;
     MANIFOLD_API_ORIGIN?: string;
     SYNC_API?: Fetcher;
-    ADMIN_CACHE?: KVNamespace;
     /** Client build output — required when reached via service binding. */
     ASSETS?: Fetcher;
   }

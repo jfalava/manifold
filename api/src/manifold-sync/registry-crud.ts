@@ -11,8 +11,8 @@ import type {
   RegistryEntry,
   RegistryListEntry,
   LinkProviderInput,
+  OpOrigin,
   SetProviderLinkInput,
-  ListState,
   ReadingProgress,
   RegistrySummary,
   UpsertEntryInput,
@@ -113,36 +113,45 @@ export function listRegistry(
   const safeLimit = Math.min(5000, Math.max(1, Math.trunc(limit)));
   const safeOffset = Math.max(0, Math.trunc(offset));
 
-  const results: (RegistryEntry & {
-    state?: ListState;
-    progress?: ReadingProgress;
-    tombstoned?: boolean;
-  })[] = [];
-
-  for (const row of host.ctx.storage.sql
+  return host.ctx.storage.sql
     .exec<EntryRow>(
       "SELECT * FROM canonical_entries ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?",
       safeLimit,
       safeOffset,
     )
-    .toArray()) {
-    const entry = readEntry(host, row.id, false);
+    .toArray()
+    .flatMap((row) => {
+      const entry = registryRow(host, row);
 
-    if (!entry) {
-      continue;
-    }
-
-    const state = readListState(host, row.id);
-    const progress = getProgressSync(host, row.id);
-    results.push({
-      ...entry,
-      ...(state && { state }),
-      ...(progress && { progress }),
-      ...(row.tombstoned_at !== null && { tombstoned: true }),
+      return entry ? [entry] : [];
     });
+}
+
+/** One entry as `listRegistry` lists it, tombstoned or not. */
+export function getRegistryEntry(host: SyncHost, entryId: string): RegistryListEntry | undefined {
+  const row = host.ctx.storage.sql
+    .exec<EntryRow>("SELECT * FROM canonical_entries WHERE id = ?", entryId)
+    .toArray()[0];
+
+  return row ? registryRow(host, row) : undefined;
+}
+
+function registryRow(host: SyncHost, row: EntryRow): RegistryListEntry | undefined {
+  const entry = readEntry(host, row.id, false);
+
+  if (!entry) {
+    return undefined;
   }
 
-  return results;
+  const state = readListState(host, row.id);
+  const progress = getProgressSync(host, row.id);
+
+  return {
+    ...entry,
+    ...(state && { state }),
+    ...(progress && { progress }),
+    ...(row.tombstoned_at !== null && { tombstoned: true }),
+  };
 }
 
 export function registrySummary(host: SyncHost): RegistrySummary {
@@ -286,7 +295,7 @@ export function linkProvider(
       }
     }
 
-    return writeProviderLink(host, entryId, input);
+    return writeProviderLink(host, entryId, input, input.origin ?? "admin");
   });
 }
 
@@ -294,6 +303,7 @@ function writeProviderLink(
   host: SyncHost,
   entryId: string,
   input: LinkProviderInput,
+  origin: OpOrigin,
 ): RegistryEntry {
   const timestamp = now();
   requireEntry(host, entryId);
@@ -333,7 +343,7 @@ function writeProviderLink(
     input.sourceName ?? null,
     timestamp,
   );
-  appendEvent(host, entryId, "link.set", "admin", {
+  appendEvent(host, entryId, "link.set", origin, {
     provider: input.provider,
     externalId: input.externalId,
   });

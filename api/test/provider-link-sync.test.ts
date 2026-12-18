@@ -4,7 +4,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { Schema } from "effect";
-import { EventsListResponse, RegistryEntry, RegistryListResponse } from "@manifold/contract";
+import {
+  EventsListResponse,
+  RegistryEntry,
+  RegistryListEntry,
+  RegistryListResponse,
+} from "@manifold/contract";
 import { isJsonValue } from "@manifold/json";
 import type { JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
@@ -428,6 +433,61 @@ describe("entry-targeted provider links over SQLite HTTP", () => {
     } finally {
       await request("/fixture/fault?enabled=false");
     }
+  });
+
+  it("records who made a link, and admin when the caller doesn't say", async () => {
+    const target = await create();
+    await request(`/v1/entries/${target.id}/providers`, {
+      provider: "kagane",
+      externalId: "origin-cli",
+      onConflict: "reject",
+      origin: "cli",
+    });
+    await request(`/v1/entries/${target.id}/providers`, {
+      provider: "xcomic",
+      externalId: "origin-default",
+      onConflict: "reject",
+    });
+
+    const { events } = Schema.decodeUnknownSync(EventsListResponse)(
+      await request(`/v1/events?entryId=${target.id}&limit=500`),
+    );
+
+    expect(
+      events.flatMap((event) =>
+        event.kind === "link.set" ? [[event.detail?.provider, event.origin]] : [],
+      ),
+    ).toEqual([
+      ["xcomic", "admin"],
+      ["kagane", "cli"],
+    ]);
+  });
+
+  it("reads one entry as the registry lists it, tombstoned too", async () => {
+    const target = await create();
+    await link(target.id, "detail-a");
+    await request(`/v1/entries/${target.id}/list-state`, { status: "on_hold", score: 7 });
+
+    const detail = async () =>
+      Schema.decodeUnknownSync(RegistryListEntry)(await request(`/v1/entries/${target.id}/detail`));
+
+    const listed = async () =>
+      Schema.decodeUnknownSync(RegistryListResponse)(
+        await request("/v1/registry?limit=5000"),
+      ).entries.find((row) => row.id === target.id);
+
+    const live = await detail();
+    expect(live).toMatchObject({ state: { status: "on_hold", score: 7 } });
+    expect(live.tombstoned).toBeUndefined();
+    expect(live).toEqual(await listed());
+
+    await request(`/v1/entries/${target.id}/delete`, {});
+    const nuked = await detail();
+    expect(nuked.tombstoned).toBe(true);
+    expect(nuked).toEqual(await listed());
+    expect(await request(`/v1/entries/${newId()}/detail`, undefined, 404)).toEqual({
+      error: "Not found",
+    });
   });
 
   it("reports how many events match the filter when the list holds only the newest", async () => {

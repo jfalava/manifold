@@ -748,6 +748,7 @@ export const manganatoPrefillCommand = Command.make("manganato", {
                             externalId: selected.id,
                             title: selected.title,
                             onConflict: "reject",
+                            origin: "cli",
                           },
                           RegistryEntry,
                         );

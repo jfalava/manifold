@@ -1,0 +1,21 @@
+/*
+ * @jfalava/ui-effect-ui sets no look of its own: layout.css is the positioning its blocks need,
+ * in a layer of its own that must come before Tailwind's. look.css draws them on
+ * @jfalava/ui-brand's tokens (colours, fonts and Nova spacing), which it imports.
+ */
+@import "@jfalava/ui-effect-ui/layout.css";
+@import "tailwindcss";
+@import "./look.css";
+
+@layer base {
+  /* Tailwind 4 leaves buttons on the default arrow; every control here says it can be pressed. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"],
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}

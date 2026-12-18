@@ -1,0 +1,743 @@
+/*
+ * How @jfalava/ui-effect-ui's blocks look in the admin: the parts of the package's
+ * reference/look-0.13.css the admin draws (shared parts, toasts, sidebar), on @jfalava/ui-brand's
+ * tokens. Control heights read the brand's Nova spacing (`--jfa-spacing-*`).
+ */
+
+@import "@jfalava/ui-brand/tailwind.css";
+
+/* Surfaces step up from the page by mixing toward the text colour, so they go the right way in
+ * both modes: `surface` (a field, a card), `raised` (a popover, a chip), `nested` (a selection
+ * inside either). `faint` is text quieter than muted. On dark, panels get a lit edge. */
+:root,
+.dark,
+[data-mode="dark"] {
+  --surface: color-mix(in oklab, var(--background), var(--foreground) 4%);
+  --raised: color-mix(in oklab, var(--surface), var(--foreground) 7%);
+  --nested: color-mix(in oklab, var(--surface), var(--foreground) 13%);
+  --faint: color-mix(in oklab, var(--muted-foreground) 82%, var(--background));
+}
+:root {
+  --lit-top: transparent;
+  --lit-bottom: transparent;
+  --lit-ring: transparent;
+  --overlay-shadow: rgb(0 0 0 / 0.14);
+}
+.dark,
+[data-mode="dark"] {
+  --lit-top: oklch(1 0 0 / 10%);
+  --lit-bottom: oklch(0 0 0 / 40%);
+  --lit-ring: oklch(1 0 0 / 5%);
+  --overlay-shadow: rgb(0 0 0 / 0.7);
+}
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-nested: var(--nested);
+  --color-faint: var(--faint);
+  --inset-shadow-lit:
+    inset 0 1px 0 0 var(--lit-top), inset 0 -1px 0 0 var(--lit-bottom),
+    inset 0 0 0 1px var(--lit-ring);
+  --shadow-overlay: 0 16px 40px var(--overlay-shadow);
+}
+
+@layer components {
+  /* SHARED PARTS ---------------------------------------------------------------------------- */
+
+  .ui-kbd {
+    @apply inline-flex items-center gap-0.5;
+  }
+  .ui-kbd-key {
+    @apply box-border inline-flex h-5 min-w-5 items-center justify-center rounded-sm px-1 text-xs font-medium;
+  }
+  .ui-kbd[data-tone="muted"] .ui-kbd-key {
+    @apply bg-nested text-muted-foreground;
+  }
+  .ui-kbd[data-tone="onFill"] .ui-kbd-key {
+    @apply bg-current/15;
+  }
+  /* Below `lg` there is no keyboard to use a shortcut with. */
+  .ui-shortcut-hint {
+    @apply hidden lg:contents;
+  }
+
+  /* A segment of a segmented control: the omnibar's condition groups, Folio's Segmented and
+   * Vellum's block kinds. */
+  .ui-segment {
+    @apply m-0 h-control-sm rounded-md border-0 bg-transparent px-3 py-0 [font-family:inherit] text-[0.8125rem] leading-[inherit] font-medium text-muted-foreground transition-colors hover:bg-raised hover:text-foreground;
+  }
+  .ui-segment[aria-pressed="true"] {
+    @apply bg-nested text-foreground;
+  }
+
+  .ui-pill {
+    @apply h-5 shrink-0 rounded-[5px] px-1.5 text-xs leading-5;
+  }
+  .ui-pill[data-tone="plain"] {
+    @apply bg-nested text-muted-foreground;
+  }
+  .ui-pill[data-tone="red"] {
+    @apply bg-[#f87171]/15 text-[#b91c1c] dark:text-[#fca5a5];
+  }
+  .ui-pill[data-tone="orange"] {
+    @apply bg-[#fb923c]/15 text-[#c2410c] dark:text-[#fdba74];
+  }
+  .ui-pill[data-tone="green"] {
+    @apply bg-[#4ade80]/15 text-[#15803d] dark:text-[#86efac];
+  }
+  .ui-pill[data-tone="blue"] {
+    @apply bg-[#60a5fa]/15 text-[#1d4ed8] dark:text-[#93c5fd];
+  }
+  .ui-pill[data-tone="purple"] {
+    @apply bg-[#c084fc]/15 text-[#7e22ce] dark:text-[#d8b4fe];
+  }
+
+  /* TOASTS ---------------------------------------------------------------------------------- */
+
+  .ui-toasts {
+    inset: auto 0 max(1rem, env(safe-area-inset-bottom));
+    margin: 0 auto;
+    width: min(26rem, 100% - 2rem);
+    color: var(--foreground);
+  }
+  .ui-toasts:popover-open {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .ui-toast {
+    box-sizing: border-box;
+    display: grid;
+    /* Icon and text, then an action when there is one, and the close button. */
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 0.625rem;
+    max-width: 100%;
+    padding: 0.375rem 0.375rem 0.375rem 1rem;
+    border-radius: 0.875rem;
+    background: var(--raised);
+    box-shadow:
+      0 8px 24px var(--overlay-shadow),
+      var(--inset-shadow-lit);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .ui-toast svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-toast-icon {
+    color: var(--primary);
+  }
+  .ui-toast[data-type="error"] .ui-toast-icon {
+    color: var(--destructive, currentColor);
+  }
+  .ui-toast-title {
+    font-weight: 500;
+  }
+  .ui-toast-description {
+    margin: 0.375rem 0;
+    max-height: 24dvh;
+    overflow: auto;
+    user-select: all;
+    color: var(--muted-foreground);
+  }
+  .ui-toast-action,
+  .ui-toast-close {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    /* The toast's corner less its padding, as the sidebar's buttons are rounded. */
+    border-radius: 0.5rem;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  :is(.ui-toast-action, .ui-toast-close):hover {
+    background: var(--nested);
+    color: var(--foreground);
+  }
+  .ui-toast :focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-toast {
+      transition:
+        opacity 150ms,
+        translate 150ms;
+    }
+    .ui-toast:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      translate: var(--toast-swipe-movement-x, 0px) 0.5rem;
+    }
+  }
+
+  /* SIDEBAR --------------------------------------------------------------------------------- */
+  /* Place the layout in an `auto minmax(0, 1fr)` grid. */
+
+  .ui-side {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    width: 16.5rem;
+    height: 100dvh;
+    padding: 0.5rem;
+    box-sizing: border-box;
+  }
+  .ui-side-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border-radius: 0.8125rem;
+    box-shadow: var(--inset-shadow-lit);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .ui-side-panel a {
+    text-decoration: none;
+  }
+  .ui-side-panel button {
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    background: var(--surface);
+    font: inherit;
+  }
+  .ui-side-panel :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .ui-side-head,
+  .ui-side-head a,
+  .ui-side-label,
+  .ui-side-heading {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .ui-side-head {
+    flex: none;
+    height: 4rem;
+    justify-content: space-between;
+    padding: 0 0.6875rem 0 0.8125rem;
+    gap: 0.375rem;
+  }
+  .ui-side-head a {
+    gap: 0.5625rem;
+    overflow: hidden;
+  }
+  .ui-side-head img {
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+  }
+  :is(.ui-side-toggle, .ui-side-close) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--jfa-spacing-control-lg);
+    height: var(--jfa-spacing-control-lg);
+    border-radius: 0.5rem;
+    color: var(--muted-foreground);
+  }
+  .ui-side-nav {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    padding: 0 0.5625rem 0.75rem;
+  }
+  .ui-side-heading {
+    position: relative;
+    justify-content: space-between;
+    height: 1.875rem;
+    margin: 0.5rem 0 0;
+    padding: 0 0.6875rem;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+    border-radius: 0.4375rem;
+  }
+  .ui-side-heading svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .ui-side-panel :is(.ui-side-nav a, .ui-side-foot a, .ui-side-foot button) {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .ui-side-label {
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    min-height: var(--jfa-spacing-control-lg);
+    gap: 0.6875rem;
+    padding: 0 0.6875rem;
+    color: color-mix(in oklab, var(--muted-foreground), var(--foreground) 25%);
+    border-radius: 0.4375rem;
+  }
+  .ui-side-label svg,
+  :is(.ui-side-toggle, .ui-side-close) svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .ui-side-label svg * {
+    stroke-width: 1.7;
+  }
+  .ui-side-label span,
+  .ui-side-heading span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :is(.ui-side-toggle, .ui-side-close):hover,
+  a.ui-side-heading:hover,
+  :is(a, button):is(:hover, [data-popup-open]) > .ui-side-label {
+    background: var(--raised);
+    color: var(--foreground);
+  }
+  .ui-side-panel .ui-side-heading[aria-current="page"],
+  .ui-side-panel [aria-current="page"] > .ui-side-label {
+    background: var(--nested);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  [aria-current="page"] > .ui-side-label::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 3px;
+    height: 1rem;
+    border-radius: 3px;
+    background: currentColor;
+  }
+  .ui-side-foot {
+    flex: none;
+    margin: 0 0.5625rem;
+    border-top: 1px solid var(--nested);
+    padding: 0.375rem 0;
+  }
+
+  /* The rail: keep the rows under the pointer as the panel unfolds over the page on hover or
+   * focus. The root flag lets an app collapse it before hydration. */
+  :is(.ui-side[data-rail], :root[data-rail] .ui-side) {
+    width: 4.625rem;
+    & .ui-side-panel {
+      position: absolute;
+      inset: 0.5rem auto 0.5rem 0.5rem;
+      height: auto;
+      width: 3.625rem;
+    }
+    & .ui-side-heading {
+      height: 1.5rem;
+      margin: 0;
+    }
+    &:not(:hover:not([data-rail-settling]), :has(:focus-visible, [data-popup-open])) {
+      & .ui-side-head {
+        justify-content: center;
+        padding: 0;
+        gap: 0;
+      }
+      & .ui-side-head a {
+        width: 0;
+      }
+      & .ui-side-label span,
+      & .ui-side-heading > * {
+        opacity: 0;
+      }
+      & .ui-side-heading::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0.625rem;
+        height: 1px;
+        background: var(--nested);
+      }
+    }
+    &:is(:hover:not([data-rail-settling]), :has(:focus-visible, [data-popup-open])) .ui-side-panel {
+      width: 15.5rem;
+      box-shadow:
+        0 1rem 2.5rem var(--overlay-shadow),
+        var(--inset-shadow-lit);
+    }
+  }
+  .ui-side-backdrop {
+    background: color-mix(in oklab, var(--background) 60%, transparent);
+    backdrop-filter: blur(4px);
+  }
+  .ui-side-drawer {
+    width: min(18.5rem, 88vw);
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    background: var(--background);
+    border-radius: 0 1rem 1rem 0;
+    box-shadow: 0 1rem 2.5rem var(--overlay-shadow);
+    outline: none;
+  }
+  .ui-side-drawer .ui-side-panel {
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.9375rem;
+  }
+  .ui-side-drawer button {
+    background: var(--background);
+  }
+  .ui-side-drawer :is(.ui-side-label, a.ui-side-heading, .ui-side-close) {
+    min-height: 2.75rem;
+  }
+  .ui-side-drawer .ui-side-close {
+    width: 2.75rem;
+  }
+  /* Phones get the drawer instead. */
+  @media (width < 48rem) {
+    .ui-side {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-side-panel {
+      transition: width 150ms ease;
+    }
+    .ui-side-drawer {
+      transition: transform 150ms ease;
+    }
+    .ui-side-drawer:is([data-starting-style], [data-ending-style]) {
+      transform: translateX(-100%);
+    }
+  }
+  /* The nav's edges fade while it scrolls past them. */
+  @supports (animation-timeline: scroll()) {
+    .ui-side-nav {
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        #000 var(--ui-side-fade-top),
+        #000 calc(100% - var(--ui-side-fade-bottom)),
+        transparent
+      );
+      animation:
+        ui-side-fade-top linear both,
+        ui-side-fade-bottom linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range:
+        0 2rem,
+        calc(100% - 2rem) 100%;
+    }
+  }
+
+  /* OMNIBAR --------------------------------------------------------------------------------- */
+
+  .ui-omnibar {
+    @apply min-w-0 flex-1;
+  }
+  .ui-omnibar:not([data-big]) {
+    @apply max-w-3xl;
+  }
+  /* A big bar in a box of capped height, such as the palette's, scrolls only its results. */
+  .ui-omnibar[data-big] {
+    @apply flex min-h-0 flex-col;
+  }
+  .ui-omnibar-field {
+    @apply box-border flex min-h-control-lg min-w-0 flex-wrap items-center gap-control-gap rounded-lg bg-surface py-1 pr-1 pl-3 focus-within:ring-2 focus-within:ring-ring/50;
+  }
+  .ui-omnibar[data-big] > .ui-omnibar-field {
+    @apply min-h-14 py-1.5 pr-1.5;
+  }
+  .ui-omnibar-icon {
+    @apply size-[18px] shrink-0 text-muted-foreground;
+  }
+  .ui-omnibar-chip {
+    @apply flex h-control-sm shrink-0 items-center gap-1 rounded-md bg-nested pr-1 pl-2 text-[0.8125rem] font-medium;
+  }
+  .ui-omnibar-chip[data-scope] {
+    @apply bg-raised;
+  }
+  .ui-omnibar-chip-remove {
+    @apply m-0 grid size-5 place-items-center rounded-sm border-0 bg-foreground/10 p-0 text-inherit hover:bg-foreground/20;
+  }
+  .ui-omnibar-chip-remove svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar-input {
+    @apply m-0 h-control-sm min-w-24 flex-1 border-0 bg-transparent p-0 [font-family:inherit] text-sm text-inherit outline-none placeholder:text-faint placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:appearance-none;
+  }
+  .ui-omnibar[data-big] .ui-omnibar-input {
+    @apply text-base;
+  }
+  .ui-omnibar-slash {
+    @apply hidden lg:contents;
+  }
+  .ui-omnibar-filter {
+    @apply m-0 box-border flex h-control-sm shrink-0 items-center gap-control-gap rounded-md border-0 bg-raised px-control-inset py-0 [font-family:inherit] text-[0.8125rem] leading-[inherit] font-medium text-inherit hover:bg-nested;
+  }
+  .ui-omnibar-filter[aria-expanded="true"] {
+    @apply bg-nested;
+  }
+  .ui-omnibar-filter svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar:not([data-big]) > .ui-omnibar-list {
+    @apply mt-1.5 box-border max-h-[min(32rem,70dvh)] overflow-y-auto rounded-xl bg-raised p-1.5 inset-shadow-lit shadow-overlay;
+  }
+  .ui-omnibar[data-big] > .ui-omnibar-list {
+    @apply mt-3 box-border min-h-0 overflow-y-auto rounded-xl bg-surface p-1.5 inset-shadow-lit;
+  }
+  .ui-omnibar-section {
+    @apply m-0 px-2.5 pt-2.5 pb-1 text-xs font-medium text-faint;
+  }
+  .ui-omnibar-row {
+    @apply m-0 box-border flex min-h-11 w-full items-center gap-2.5 rounded-md border-0 bg-transparent px-2 py-0 text-left [font-family:inherit] text-sm text-inherit;
+  }
+  .ui-omnibar-row[aria-selected="true"] {
+    @apply bg-nested;
+  }
+  .ui-omnibar-lead {
+    @apply size-control shrink-0 rounded-md bg-nested;
+  }
+  span.ui-omnibar-lead {
+    @apply grid place-items-center text-muted-foreground;
+  }
+  img.ui-omnibar-lead {
+    @apply object-cover;
+  }
+  .ui-omnibar-lead svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar-row-text {
+    @apply flex min-w-0 flex-1 items-center gap-2;
+  }
+  .ui-omnibar-row-label {
+    @apply truncate;
+  }
+  .ui-omnibar-row-meta {
+    @apply hidden max-w-[40%] shrink-0 truncate text-xs text-faint sm:block;
+  }
+  .ui-omnibar-empty {
+    @apply m-0 px-2.5 py-3 text-sm text-muted-foreground;
+  }
+  .ui-omnibar-keys {
+    @apply mx-0 mt-1 mb-0 hidden border-t border-background/60 px-2.5 pt-2 pb-1 text-xs text-muted-foreground md:block;
+  }
+  .ui-omnibar-picker {
+    @apply mt-1.5 w-[min(25rem,calc(100vw-1.5rem))] rounded-xl bg-raised inset-shadow-lit shadow-overlay;
+  }
+  .ui-omnibar-picker-head {
+    @apply flex items-center justify-between gap-2 px-3 pt-3;
+  }
+  .ui-omnibar-picker-title {
+    @apply m-0 text-sm font-semibold;
+  }
+  .ui-omnibar-picker-close {
+    @apply m-0 grid size-control place-items-center rounded-md border-0 bg-nested p-0 text-inherit hover:text-foreground;
+  }
+  .ui-omnibar-picker-close svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar-groups {
+    @apply flex flex-wrap gap-1 px-3 pt-2.5 pb-2;
+  }
+  .ui-omnibar-options {
+    @apply max-h-80 overflow-y-auto border-t border-background/60 p-1.5;
+  }
+  .ui-omnibar-option {
+    @apply m-0 box-border flex min-h-row w-full items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 py-0 text-left [font-family:inherit] text-sm text-inherit hover:bg-nested;
+  }
+  .ui-omnibar-option-tick {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar-option-key {
+    @apply ml-auto font-mono text-xs text-faint;
+  }
+  .ui-omnibar-picker-hint {
+    @apply m-0 border-t border-background/60 px-3 py-2.5 text-xs text-muted-foreground;
+  }
+
+  /* LEDGER ---------------------------------------------------------------------------------- */
+
+  /* The table scrolls sideways in its own box when it is wider than its container. */
+  .ui-ledger {
+    @apply overflow-x-auto;
+  }
+  .ui-ledger-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .ui-ledger-heading,
+  .ui-ledger-cell {
+    @apply px-3 py-cell text-left align-middle first:pl-2 last:pr-2;
+  }
+  :is(.ui-ledger-heading, .ui-ledger-cell)[data-align="end"] {
+    @apply text-right tabular-nums;
+  }
+  .ui-ledger-heading {
+    @apply h-row border-b border-border py-0 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground;
+  }
+  .ui-ledger-cell {
+    @apply font-normal;
+  }
+  .ui-ledger-sort {
+    @apply -mx-1 inline-flex items-center gap-1 rounded-md border-0 bg-transparent px-1 py-0.5 align-middle [font:inherit] text-inherit no-underline outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60;
+  }
+  button.ui-ledger-sort {
+    @apply cursor-pointer;
+  }
+  .ui-ledger-heading[data-align="end"] .ui-ledger-sort {
+    @apply flex-row-reverse;
+  }
+  .ui-ledger-sort-icon {
+    @apply size-5 shrink-0;
+  }
+  .ui-ledger-sort-icon * {
+    stroke-width: 2;
+  }
+  /* An unsorted column shows its arrows faintly on hover. */
+  .ui-ledger-heading:not([aria-sort]) .ui-ledger-sort-icon {
+    @apply opacity-0;
+  }
+  @media (hover: hover) {
+    .ui-ledger-heading:not([aria-sort]) .ui-ledger-sort:hover .ui-ledger-sort-icon {
+      @apply opacity-60;
+    }
+  }
+  /* While a row moves, a line along the top or foot of the row it would land by. */
+  .ui-ledger-row {
+    @apply border-b border-border last:border-b-0 data-moving:opacity-60 data-[drop-position=after]:*:shadow-[inset_0_-2px_0_var(--color-ring)] data-[drop-position=before]:*:shadow-[inset_0_2px_0_var(--color-ring)];
+  }
+  .ui-ledger-empty {
+    @apply px-3 py-6 text-sm text-muted-foreground;
+  }
+  .ui-ledger-handle-heading {
+    @apply w-0 border-b border-border p-0;
+  }
+  .ui-ledger-handle-cell {
+    @apply w-0 py-1 pr-0 pl-1 align-middle;
+  }
+  .ui-ledger-handle {
+    @apply flex size-control cursor-grab touch-none items-center justify-center rounded-md border-0 bg-transparent text-base text-muted-foreground hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing data-disabled:cursor-default data-disabled:opacity-30 data-moving:bg-nested data-moving:ring-2 data-moving:ring-ring;
+  }
+
+  /* ADMIN PARTS ----------------------------------------------------------------------------- */
+
+  /* A select tinted like a pill of its `data-tone`, as a status that changes on pick. */
+  .tone-select {
+    @apply h-control-sm appearance-none rounded-md border-0 bg-(image:--chevron) bg-size-[1rem] bg-position-[right_0.5rem_center] bg-no-repeat py-0 pr-7 pl-2.5 [font-family:inherit] text-[0.8125rem] font-medium disabled:cursor-progress disabled:opacity-60;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  }
+  .tone-select[data-tone="plain"] {
+    @apply bg-nested text-muted-foreground;
+  }
+  .tone-select[data-tone="red"] {
+    @apply bg-[#f87171]/15 text-[#b91c1c] dark:text-[#fca5a5];
+  }
+  .tone-select[data-tone="orange"] {
+    @apply bg-[#fb923c]/15 text-[#c2410c] dark:text-[#fdba74];
+  }
+  .tone-select[data-tone="green"] {
+    @apply bg-[#4ade80]/15 text-[#15803d] dark:text-[#86efac];
+  }
+  .tone-select[data-tone="blue"] {
+    @apply bg-[#60a5fa]/15 text-[#1d4ed8] dark:text-[#93c5fd];
+  }
+  /* The option list is the platform's, on the page's colours. */
+  .tone-select option {
+    @apply bg-background text-foreground;
+  }
+
+  /* How caught up a title is: quiet when barely started, warmer as it closes in, and a small
+   * celebration at 100%. */
+  .caught-up[data-band="low"] {
+    @apply text-muted-foreground;
+  }
+  .caught-up[data-band="mid"] {
+    @apply text-[#1d4ed8] dark:text-[#93c5fd];
+  }
+  .caught-up[data-band="high"] {
+    @apply text-warning;
+  }
+  .caught-up[data-band="near"] {
+    @apply font-medium text-success;
+  }
+  .caught-up[data-band="done"] {
+    @apply bg-linear-to-r from-fuchsia-500 via-amber-400 to-emerald-400 bg-clip-text font-semibold text-transparent;
+  }
+
+  /* A registry entry's links: filled for a provider it is linked to, outlined for one it lacks. */
+  .link-chip {
+    @apply inline-flex h-5 min-w-7 items-center justify-center rounded-sm bg-primary/15 px-1 font-mono text-[0.625rem] font-semibold text-primary;
+  }
+  .link-chip[data-off] {
+    @apply bg-transparent font-normal text-faint inset-ring inset-ring-border;
+  }
+
+  /* A number edited in its table cell; `aria-invalid` once a value is refused. */
+  .cell-input {
+    @apply h-control-sm w-16 rounded-md border-0 bg-transparent px-2 text-right text-[0.8125rem] tabular-nums inset-ring inset-ring-transparent placeholder:text-faint hover:inset-ring-border focus:bg-background focus:inset-ring-ring focus:outline-none disabled:cursor-default disabled:text-muted-foreground disabled:hover:inset-ring-transparent;
+  }
+  .cell-input[aria-invalid="true"] {
+    @apply inset-ring-destructive;
+  }
+  .cell-input[data-saving] {
+    @apply cursor-progress opacity-60;
+  }
+
+  /* An entry page's field; `data-changed` once it differs from what is stored. */
+  .entry-field {
+    @apply grid gap-1.5 text-[0.8125rem];
+  }
+  .entry-field :is(input, select, textarea) {
+    @apply h-control w-full rounded-lg border-0 bg-background px-control-inset [font-family:inherit] text-sm inset-ring inset-ring-border focus:inset-ring-ring focus:outline-none disabled:cursor-default disabled:text-muted-foreground;
+  }
+  .entry-field textarea {
+    @apply h-auto min-h-20 py-2;
+  }
+  .entry-field[data-changed] :is(input, select, textarea) {
+    @apply inset-ring-primary;
+  }
+  .entry-field[data-invalid] :is(input, select, textarea) {
+    @apply inset-ring-destructive;
+  }
+
+  /* A cover that follows the pointer (`--x`, `--y`): right of it, or left of it where the right
+   * has no room (the 9999 turns the room left into a sign), and centred on it but inside the
+   * viewport. */
+  .hover-cover {
+    @apply pointer-events-none fixed z-50 h-[min(30rem,calc(100dvh-1rem))] w-auto max-w-none rounded-lg shadow-overlay;
+    left: var(--x);
+    top: var(--y);
+    translate: clamp(calc(-100% - 1rem), calc((100vw - var(--x) - 100% - 1.5rem) * 9999), 1rem)
+      clamp(calc(0.5rem - var(--y)), -50%, calc(100dvh - var(--y) - 100% - 0.5rem));
+  }
+}
+
+/* Outside the layer: @property and @keyframes are global. */
+@property --ui-side-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --ui-side-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes ui-side-fade-top {
+  to {
+    --ui-side-fade-top: 2rem;
+  }
+}
+@keyframes ui-side-fade-bottom {
+  from {
+    --ui-side-fade-bottom: 2rem;
+  }
+}

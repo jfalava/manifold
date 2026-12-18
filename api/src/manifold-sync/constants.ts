@@ -20,4 +20,11 @@ export const MAX_ERROR_LENGTH = 2000;
 
 /** MangaDex status shelves: one idempotent PUT per entry; small cap per alarm. */
 export const MD_STATUS_DRAIN_LIMIT = 50;
+/** How long the stored library is served before statuses and ratings are read again. */
 export const MD_LIBRARY_TTL_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The gap between two MangaDex requests from this object, about 4 a second. MangaDex allows
+ * about 5 a second per IP and bans an IP for a while when 429s are ignored.
+ */
+export const MD_REQUEST_INTERVAL_MS = 250;

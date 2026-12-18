@@ -18,6 +18,7 @@ export {
   MangaDexMatchCandidate,
   MangaDexMatchInput,
   MangaDexMatchResult,
+  MangaDexTitleRefresh,
   NukeEntryInput,
   OAuthProvider,
   OpKind,

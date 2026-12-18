@@ -155,7 +155,7 @@ const restoreBackupEffect = (host: SyncHost, key: string) =>
     yield* fromPromise(() => validateBackupKey(host, backup));
     // Preserve the state being replaced, including when the wrong backup was chosen.
     yield* fromPromise(() => backupRegistry(host));
-    applyRegistryBackup(host, backup);
+    restoreRegistry(host, backup);
 
     return backupMetadata(backup, key, object.uploaded.getTime(), object.size);
   });
@@ -190,11 +190,6 @@ const validateBackupKeyEffect = (host: SyncHost, backup: RegistryBackup) =>
 
 export const validateBackupKey = (host: SyncHost, backup: RegistryBackup): Promise<void> =>
   Effect.runPromise(validateBackupKeyEffect(host, backup));
-
-export function applyRegistryBackup(host: SyncHost, backup: RegistryBackup): void {
-  restoreRegistry(host, backup);
-  host.mdLibraryCache = undefined;
-}
 
 const snapshotRegistryEffect = (host: SyncHost) =>
   Effect.gen(function* () {

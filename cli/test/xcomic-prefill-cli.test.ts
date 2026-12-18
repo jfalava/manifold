@@ -368,7 +368,7 @@ describe("registry xcomic", () => {
     const result = run(["--apply"]);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain(
-      'WRITE {"provider":"xcomic","externalId":"large","title":"A Story","sourceName":"Origin unknown","onConflict":"reject"}',
+      'WRITE {"provider":"xcomic","externalId":"large","title":"A Story","sourceName":"Origin unknown","onConflict":"reject","origin":"cli"}',
     );
     expect(result.stdout).toContain("SELECTION_BEFORE_WRITE true");
   });

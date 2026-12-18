@@ -49,8 +49,6 @@ const SYNC_STORE_NAMES = [
   "MANIFOLD_MANGADEX_PASSWORD",
 ] as const;
 
-const CF_ACCOUNT_ID = "cb3d0c5cb46f4e801b0b7f4cc3fc78d3";
-
 export const MangaDexIndex = Cloudflare.Vectorize.Index("MangaDexIndex", {
   name: "manifold-mangadex",
   dimensions: 1024,
@@ -148,13 +146,6 @@ export const ManifoldDocs = Cloudflare.Worker("ManifoldDocs", {
   },
 });
 
-/** Snapshot cache for the admin dashboard's server functions (analytics,
- * cache metrics, library overview) — survives isolate eviction so the
- * Overview renders from the last stored snapshot instead of recomputing. */
-export const AdminCache = Cloudflare.KV.Namespace("AdminCache", {
-  title: "manifold-admin-cache",
-});
-
 export const ManifoldAdmin = Cloudflare.Website.Vite("ManifoldAdmin", {
   name: "manifold-admin",
   rootDir: "../admin",
@@ -172,11 +163,9 @@ export const ManifoldAdmin = Cloudflare.Website.Vite("ManifoldAdmin", {
     lockfile: true,
   },
   env: {
-    CF_ACCOUNT_ID,
-    // Direct service binding: admin's server functions call the sync API
+    // Direct service binding: the admin API calls the sync API
     // without a public-hostname round trip (same-zone subrequests 522).
     SYNC_API: ManifoldApi,
-    ADMIN_CACHE: AdminCache,
   },
 });
 
@@ -234,12 +223,6 @@ export default Alchemy.Stack(
     const dfAdmin = yield* ManifoldAdmin;
     yield* dfAdmin.bind("ManifoldAdminSecretsStoreBindings", {
       bindings: [
-        {
-          type: "secrets_store_secret" as const,
-          name: "MANIFOLD_ADMIN_PANEL_ANALYTICS_API",
-          secretName: "MANIFOLD_ADMIN_PANEL_ANALYTICS_API",
-          storeId: sharedSecretsStore.storeId,
-        },
         {
           type: "secrets_store_secret" as const,
           name: "MANIFOLD_TOKEN",

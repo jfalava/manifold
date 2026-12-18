@@ -1,36 +1,8 @@
-/**
- * Client-safe types for the MangaDex library admin page. The server
- * functions live in `./registry` — keeping this module free of server
- * imports lets route components pull the constants without dragging
- * `cloudflare:workers` into the client bundle.
- */
+/** MangaDex reading statuses as the library page shows and sets them, and its cover URLs. */
 
 import type { ListStatus } from "@manifold/contract";
 
 export type MangaDexReadingStatus = ListStatus;
-
-// Type alias (not interface) so TanStack Table v9's `TData extends Record<string, any>` constraint accepts it
-export type MangaDexLibraryItem = {
-  readonly mangaDexId: string;
-  readonly status: string;
-  readonly entryId: string | null;
-  readonly title?: string;
-  readonly coverUrl?: string;
-  readonly stat?: MangaDexStat;
-  readonly hasRating?: boolean;
-  readonly rating?: number;
-  readonly ratingCreatedAt?: string;
-};
-
-/** Per-entry reading stats from POST /v1/mangadex/stats (server-computed). */
-export type MangaDexStat = {
-  readonly lastRead: number | null;
-  readonly readChapters: number | null;
-  readonly totalListed: number | null;
-  readonly latestChapter: number | null;
-  readonly latestDate: string | null;
-  readonly percent: number | null;
-};
 
 const MANGADEX_READING_STATUSES: readonly MangaDexReadingStatus[] = [
   "reading",
@@ -41,6 +13,7 @@ const MANGADEX_READING_STATUSES: readonly MangaDexReadingStatus[] = [
   "re_reading",
 ];
 
+/** Every status a title can be set to; `unset` clears it. */
 export const MANGADEX_STATUSES: readonly (MangaDexReadingStatus | "unset")[] = [
   ...MANGADEX_READING_STATUSES,
   "unset",

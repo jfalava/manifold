@@ -7,6 +7,7 @@ import type {
   ListState,
   MangaDexLibraryItem,
   MangaDexLibrarySummary,
+  MangaDexTitleRefresh,
   NukeEntryInput,
   OpsSummary,
   OAuthProvider,
@@ -96,7 +97,8 @@ export interface ManifoldSyncStub {
   listPendingSync(): Promise<readonly SyncOp[]>;
   retryFailedSync(): Promise<{ retried: number }>;
   backfillMangaDexShelf(): Promise<{ enqueued: number }>;
-  mangaDexLibrary(status?: string): Promise<readonly MangaDexLibraryItem[]>;
+  mangaDexLibrary(status?: string, refresh?: boolean): Promise<readonly MangaDexLibraryItem[]>;
+  refreshMangaDexTitle(mangaDexId: string): Promise<MangaDexTitleRefresh>;
   mangaDexLibrarySummary(): Promise<MangaDexLibrarySummary>;
   mangaDexCurrentUser(): Promise<{ id: string; name?: string }>;
   mangaDexReadMarkers(mangaDexId: string): Promise<readonly string[]>;
@@ -111,6 +113,7 @@ export interface ManifoldSyncStub {
   ingestCandidate(input: IngestCandidateInput): Promise<RegistryEntry>;
   searchRegistry(query: string, limit?: number): Promise<readonly RegistryEntry[]>;
   listRegistry(limit?: number, offset?: number): Promise<readonly RegistryListEntry[]>;
+  getRegistryEntry(entryId: string): Promise<RegistryListEntry | undefined>;
   registrySummary(): Promise<RegistrySummary>;
   unlinkProvider(entryId: string, provider: string): Promise<RegistryEntry>;
   setListState(entryId: string, input: SetListStateInput): Promise<ListState>;

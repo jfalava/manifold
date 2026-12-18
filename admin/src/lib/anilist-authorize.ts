@@ -29,3 +29,71 @@ export const consumeAniListAuthorize = (storage: TabStorage, now: number): boole
 
   return elapsed >= 0 && elapsed <= AUTHORIZE_WINDOW_MS;
 };
+
+/**
+ * AniList client for the admin browser implicit login: the dedicated admin
+ * app 50915. Register exactly this redirect on the app (AniList matches it
+ * exactly, and allows one per app):
+ * https://manifold.jfa.dev/admin/api/anilist/callback
+ * App assignment (memory 1067): the Worker/tracker app is 49060 (PIN
+ * callback); 49218 is the CLI app (localhost callback) — neither is used
+ * here. The authorize URL carries no redirect_uri — AniList uses the app's
+ * registered redirect, which lands on /api/anilist/callback to import the
+ * hash token.
+ */
+export const ANILIST_IMPLICIT_CLIENT_ID = "50915";
+
+export const ANILIST_IMPLICIT_CALLBACK_PATH = "/admin/api/anilist/callback";
+
+/** Same shape as tracker OAuthButtonRow (clientId + response_type=token only). */
+export const anilistImplicitAuthorizeUrl = (): string =>
+  `https://anilist.co/api/v2/oauth/authorize?client_id=${encodeURIComponent(ANILIST_IMPLICIT_CLIENT_ID)}` +
+  `&response_type=token`;
+
+/** What the callback found in the URL fragment AniList returned with. */
+export type AniListCallback =
+  | { readonly kind: "token"; readonly accessToken: string; readonly expiresIn?: number }
+  | { readonly kind: "refused"; readonly message: string };
+
+const NOT_STARTED_HERE =
+  "This tab did not start an AniList authorization in the last ten minutes, so the token was not imported. Authorize again from Credentials, or paste the token there.";
+
+const NO_TOKEN =
+  "AniList returned no access token. Authorize again, or paste a token on Credentials.";
+
+/**
+ * Reads the fragment (with or without its `#`). A token is accepted only in the tab whose
+ * Authorize mark is fresh, and the mark is spent either way; an `error` from AniList wins.
+ */
+export const readAniListCallback = (
+  hash: string,
+  storage: TabStorage,
+  now: number,
+): AniListCallback => {
+  const params = new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash);
+  const isStartedHere = consumeAniListAuthorize(storage, now);
+  const error = params.get("error");
+
+  if (error !== null && error !== "") {
+    const hint = params.get("error_description") ?? params.get("message") ?? params.get("hint");
+    return { kind: "refused", message: hint === null ? error : `${error}: ${hint}` };
+  }
+
+  const accessToken = params.get("access_token");
+
+  if (accessToken === null || accessToken === "") {
+    return { kind: "refused", message: NO_TOKEN };
+  }
+
+  // A token nobody asked for from this tab is someone else's link: importing it would attach
+  // their AniList account to this registry.
+  if (!isStartedHere) {
+    return { kind: "refused", message: NOT_STARTED_HERE };
+  }
+
+  const expiresIn = Number(params.get("expires_in") ?? Number.NaN);
+
+  return Number.isFinite(expiresIn) && expiresIn > 0
+    ? { kind: "token", accessToken, expiresIn }
+    : { kind: "token", accessToken };
+};

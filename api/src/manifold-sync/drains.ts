@@ -18,6 +18,7 @@ import {
 } from "./constants";
 import type { SyncHost } from "./host";
 import { getEntry } from "./registry-crud";
+import { storeMangaDexStatus } from "./mangadex-api";
 import { apiError, fromPromise } from "./from-promise";
 import { scheduleSync } from "./schedule";
 import { appendEvent, readEntry, readListState } from "./sql-helpers";
@@ -256,6 +257,7 @@ const drainMangaDexOutboxEffect = (host: SyncHost, rows: readonly OpRow[]) =>
     const client = createMangaDexClient({
       accessToken: token.success,
       userAgent: manifoldUserAgent("api"),
+      throttle: host.mdThrottle,
     });
 
     // One MangaDex round-trip per manga, not per chapter: per-chapter calls
@@ -341,7 +343,11 @@ const drainMangaDexStatusQueueEffect = (host: SyncHost): Effect.Effect<void> =>
 
     yield* Effect.gen(function* () {
       const accessToken = yield* fromPromise(() => getAuthAccessToken(host, "mangadex"));
-      const client = createMangaDexClient({ accessToken, userAgent: manifoldUserAgent("api") });
+      const client = createMangaDexClient({
+        accessToken,
+        userAgent: manifoldUserAgent("api"),
+        throttle: host.mdThrottle,
+      });
       const statuses = yield* client.readingStatuses();
       const known = new Set(Object.keys(statuses));
 
@@ -366,6 +372,7 @@ const drainMangaDexStatusQueueEffect = (host: SyncHost): Effect.Effect<void> =>
 
           if (!known.has(mdLink.external_id)) {
             yield* client.updateReadingStatus(mdLink.external_id, "reading");
+            storeMangaDexStatus(host, mdLink.external_id, "reading");
             known.add(mdLink.external_id);
           }
 

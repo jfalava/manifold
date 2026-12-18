@@ -84,6 +84,8 @@ export default { async fetch(request, env) {
     }
     case 'library': result = await sync.mangaDexLibrary(input.status); break;
     case 'stats': result = await sync.mangaDexStats(input.ids); break;
+    case 'set-status': await sync.setMangaDexStatus(input.id, { status: input.status }); result = {}; break;
+    case 'refresh-title': result = await sync.refreshMangaDexTitle(input.id); break;
     default: throw new Error('Unknown fixture action');
   }
   return Response.json(result);
@@ -103,12 +105,25 @@ describe("MangaDex sync against a mocked upstream", () => {
   let markStatus = 200;
   let feedLength = 0;
   let feedFailsFromOffset = Number.POSITIVE_INFINITY;
+  let latestUpload = new Map<string, string>();
+  const feedRequests: { limit: number; offset: number }[] = [];
   let refreshes: ((response: WorkerResponse) => void)[] = [];
   let racedRefresh = false;
   const marked: string[] = [];
 
+  // Newest first, named by chapter number, so a chapter keeps its id as the feed grows.
   const feedIds = (mangaId: string): string[] =>
-    Array.from({ length: feedLength }, (_, index) => `${mangaId}-chapter-${index}`);
+    Array.from({ length: feedLength }, (_, index) => `${mangaId}-chapter-${feedLength - index}`);
+
+  const mangaResource = (id: string) => ({
+    id,
+    type: "manga",
+    attributes: {
+      title: { en: `Title ${id}` },
+      ...(latestUpload.has(id) && { latestUploadedChapter: latestUpload.get(id) }),
+    },
+    relationships: [],
+  });
 
   const tokenResponse = (accessToken: string): WorkerResponse =>
     WorkerResponse.json({
@@ -224,6 +239,36 @@ describe("MangaDex sync against a mocked upstream", () => {
             });
           }
 
+          if (url.pathname === "/manga") {
+            const ids = url.searchParams.getAll("ids[]");
+
+            return WorkerResponse.json({
+              result: "ok",
+              data: ids.map(mangaResource),
+              total: ids.length,
+            });
+          }
+
+          const statusPath = /^\/manga\/([^/]+)\/status$/u.exec(url.pathname);
+
+          if (statusPath !== null && statusPath[1] !== undefined) {
+            if (outbound.method === "POST") {
+              return WorkerResponse.json({ result: "ok" });
+            }
+
+            return WorkerResponse.json({
+              result: "ok",
+              status: shelf.get(statusPath[1]) ?? null,
+            });
+          }
+
+          if (/^\/manga\/(?!read$)[^/]+$/u.test(url.pathname) && outbound.method === "GET") {
+            return WorkerResponse.json({
+              result: "ok",
+              data: mangaResource(url.pathname.split("/")[2] ?? ""),
+            });
+          }
+
           if (url.pathname === "/manga/read") {
             return WorkerResponse.json({
               result: "ok",
@@ -239,6 +284,7 @@ describe("MangaDex sync against a mocked upstream", () => {
             const mangaId = url.pathname.split("/")[2] ?? "";
             const offset = Number(url.searchParams.get("offset"));
             const limit = Number(url.searchParams.get("limit"));
+            feedRequests.push({ limit, offset });
 
             if (offset >= feedFailsFromOffset) {
               // 4xx: the MangaDex client retries 429 and 5xx with a delay.
@@ -250,10 +296,10 @@ describe("MangaDex sync against a mocked upstream", () => {
               total: feedLength,
               data: feedIds(mangaId)
                 .slice(offset, offset + limit)
-                .map((id, index) => ({
+                .map((id) => ({
                   id,
                   type: "chapter",
-                  attributes: { chapter: String(feedLength - offset - index) },
+                  attributes: { chapter: id.split("-chapter-")[1] },
                   relationships: [{ type: "manga", id: mangaId }],
                 })),
             });
@@ -283,6 +329,8 @@ describe("MangaDex sync against a mocked upstream", () => {
     markStatus = 200;
     feedLength = 0;
     feedFailsFromOffset = Number.POSITIVE_INFINITY;
+    latestUpload = new Map();
+    feedRequests.length = 0;
     refreshes = [];
     racedRefresh = false;
     marked.length = 0;
@@ -381,9 +429,19 @@ describe("MangaDex sync against a mocked upstream", () => {
       ["md-b", "reading"],
     ]);
     expect(await library(nonce, "reading")).toEqual(["md-a", "md-b"]);
-    // Served from the 24 hour cache: upstream is not asked for the shelves again.
+    // Served from the stored library: upstream is not asked for the shelves again.
     shelf = new Map();
     expect(await library(nonce)).toEqual(["md-a", "md-b"]);
+
+    // A status set from here changes the stored row; asking for a refresh reads MangaDex again.
+    await request({ action: "set-status", nonce, id: "md-a", status: "completed" });
+    const stored = Schema.decodeUnknownSync(Schema.Array(MangaDexLibraryItem))(
+      await request({ action: "library", nonce }),
+    );
+    expect(stored.map((row) => [row.mangaDexId, row.status, row.title])).toEqual([
+      ["md-a", "completed", "Title md-a"],
+      ["md-b", "reading", "Title md-b"],
+    ]);
   });
 
   it("waits longer after each failed attempt, keeps the attempt limit and does not hold back new ops", async () => {
@@ -478,4 +536,72 @@ describe("MangaDex sync against a mocked upstream", () => {
 
     expect(whole["md-cut"]).toMatchObject({ readChapters: 1200, totalListed: 1200 });
   });
+
+  it("reads a stored feed again only when MangaDex names a new upload, and then only its newest end", async () => {
+    const nonce = "feed-changes";
+    await request({ action: "login", nonce });
+    const decode = Schema.decodeUnknownSync(Schema.Record(Schema.String, MangaDexEntryStat));
+    const stats = async () => decode(await request({ action: "stats", nonce, ids: ["md-x"] }));
+    feedLength = 1200;
+    latestUpload = new Map([["md-x", "upload-1"]]);
+
+    expect((await stats())["md-x"]).toMatchObject({ totalListed: 1200, latestChapter: 1200 });
+    expect(feedRequests.map((page) => page.offset)).toEqual([0, 500, 1000]);
+
+    // Nothing new: the stored feed answers, and only the read markers are asked for.
+    feedRequests.length = 0;
+    expect((await stats())["md-x"]).toMatchObject({ readChapters: 1200, totalListed: 1200 });
+    expect(feedRequests).toEqual([]);
+
+    // Three new chapters: one page from the newest end finds where the stored feed starts.
+    feedLength = 1203;
+    latestUpload = new Map([["md-x", "upload-2"]]);
+    expect((await stats())["md-x"]).toMatchObject({
+      readChapters: 1203,
+      totalListed: 1203,
+      latestChapter: 1203,
+      percent: 100,
+    });
+    expect(feedRequests).toEqual([{ limit: 50, offset: 0 }]);
+
+    // More new chapters than that page holds: the merged feed falls short of the total, so the
+    // whole feed is read again.
+    feedRequests.length = 0;
+    feedLength = 1300;
+    latestUpload = new Map([["md-x", "upload-3"]]);
+    expect((await stats())["md-x"]).toMatchObject({ readChapters: 1300, totalListed: 1300 });
+    expect(feedRequests.map((page) => page.offset)).toEqual([0, 0, 500, 1000]);
+  }, 20_000);
+
+  it("refreshes one title from MangaDex, its whole feed included, into the stored library", async () => {
+    const nonce = "refresh-title";
+    await request({ action: "login", nonce });
+    shelf = new Map([["md-r", "reading"]]);
+    feedLength = 10;
+    latestUpload = new Map([["md-r", "upload-1"]]);
+    await request({ action: "stats", nonce, ids: ["md-r"] });
+    expect(await library(nonce)).toEqual(["md-r"]);
+
+    // Unchanged upload marker, but an explicit refresh reads the feed whole anyway.
+    feedRequests.length = 0;
+    feedLength = 12;
+    shelf = new Map([["md-r", "on_hold"]]);
+
+    const refreshed = Schema.decodeUnknownSync(
+      Schema.Struct({ item: MangaDexLibraryItem, stat: Schema.NullOr(MangaDexEntryStat) }),
+    )(await request({ action: "refresh-title", nonce, id: "md-r" }));
+
+    expect(refreshed.item).toMatchObject({
+      mangaDexId: "md-r",
+      status: "on_hold",
+      title: "Title md-r",
+    });
+    expect(refreshed.stat).toMatchObject({ totalListed: 12, latestChapter: 12 });
+    expect(feedRequests).toEqual([{ limit: 500, offset: 0 }]);
+
+    const stored = Schema.decodeUnknownSync(Schema.Array(MangaDexLibraryItem))(
+      await request({ action: "library", nonce }),
+    );
+    expect(stored.map((row) => row.status)).toEqual(["on_hold"]);
+  }, 20_000);
 });

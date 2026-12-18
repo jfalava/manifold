@@ -712,7 +712,7 @@ describe("registry kagane", () => {
     const result = run(["--apply"]);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain(
-      'WRITE /api/v1/entries/target/providers {"provider":"kagane","externalId":"series/one","title":"A Story","sourceName":"Example Source","onConflict":"reject"}',
+      'WRITE /api/v1/entries/target/providers {"provider":"kagane","externalId":"series/one","title":"A Story","sourceName":"Example Source","onConflict":"reject","origin":"cli"}',
     );
     expect(result.stdout).toContain("LINKED target");
     expect(result.stdout).toContain("SELECTION_BEFORE_WRITE true");
