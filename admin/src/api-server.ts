@@ -11,8 +11,8 @@ import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 
 import { AdminApi, ApiFailure } from "./api";
+import { ANILIST_IMPLICIT_CALLBACK_PATH } from "./lib/anilist-authorize";
 import {
-  ANILIST_IMPLICIT_CALLBACK_PATH,
   bindProviderProgram,
   disconnectAuthProgram,
   importAniListTokenProgram,

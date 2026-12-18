@@ -47,6 +47,33 @@ const config: OxlintConfig = {
   overrides: [
     ...(base.overrides ?? []),
     {
+      // The browser app must not import the Worker's modules: their top-level programs keep the
+      // whole API client, and its `cloudflare:workers` import, in the browser bundle.
+      files: [
+        "src/pages/**",
+        "src/{App,chrome,client,entry,frame,icon,navigation,routes}.ts",
+      ],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: [
+                  "**/lib/registry",
+                  "**/lib/effect-host",
+                  "**/lib/access-auth",
+                  "**/api-server",
+                  "**/server",
+                ],
+                message: "Worker-only module; move what the browser needs to a client-safe one.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // Correctness is an error here, including in tests.
       files: ["**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts}"],
       rules: { "typescript/unbound-method": "error" },

@@ -11,8 +11,7 @@ import { AdminClient, errorText } from "../client";
 import { frame } from "../frame";
 import { icon } from "../icon";
 import { describeOp, entryIdOf, errorStateOf, stateNames, stateTones } from "../lib/operations";
-import { TRACKER_PROVIDERS } from "../lib/registry";
-import { REGISTRY_PROVIDERS, providerNames } from "../lib/registry-filters";
+import { REGISTRY_PROVIDERS, TRACKER_PROVIDERS, providerNames } from "../lib/registry-filters";
 import { pageTitles } from "../navigation";
 import { AdminRoute } from "../routes";
 

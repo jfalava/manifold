@@ -16,6 +16,9 @@ export const REGISTRY_STATUSES = [
   "completed",
 ] as const;
 
+/** Providers a canonical entry can be bound to; "full coverage" = all three trackers. */
+export const TRACKER_PROVIDERS = ["anilist", "mal", "mangadex"] as const;
+
 export const REGISTRY_PROVIDERS = [
   "anilist",
   "mal",

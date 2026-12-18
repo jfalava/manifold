@@ -390,9 +390,6 @@ export const setMangaDexStatusProgram = (input: typeof SetMangaDexStatusInput.Ty
 // Overview
 // ------------------------------------------------------------------
 
-/** Providers a canonical entry can be bound to; "full coverage" = all three trackers. */
-export const TRACKER_PROVIDERS = ["anilist", "mal", "mangadex"] as const;
-
 /** Failed ops the Overview lists; Sync operations has the rest. */
 export const OVERVIEW_OPS_LIMIT = 5;
 
@@ -485,26 +482,6 @@ export const importAniListTokenProgram = (input: typeof ImportAniListTokenInput.
       : { method: "POST", body: { accessToken } },
   );
 };
-
-/**
- * AniList client for the admin browser implicit login: the dedicated admin
- * app 50915. Register exactly this redirect on the app (AniList matches it
- * exactly, and allows one per app):
- * https://manifold.jfa.dev/admin/api/anilist/callback
- * App assignment (memory 1067): the Worker/tracker app is 49060 (PIN
- * callback); 49218 is the CLI app (localhost callback) — neither is used
- * here. The authorize URL carries no redirect_uri — AniList uses the app's
- * registered redirect, which lands on /api/anilist/callback to import the
- * hash token.
- */
-export const ANILIST_IMPLICIT_CLIENT_ID = "50915";
-
-export const ANILIST_IMPLICIT_CALLBACK_PATH = "/admin/api/anilist/callback";
-
-/** Same shape as tracker OAuthButtonRow (clientId + response_type=token only). */
-export const anilistImplicitAuthorizeUrl = (): string =>
-  `https://anilist.co/api/v2/oauth/authorize?client_id=${encodeURIComponent(ANILIST_IMPLICIT_CLIENT_ID)}` +
-  `&response_type=token`;
 
 export const disconnectAuthProgram = ({ provider }: typeof DisconnectAuthInput.Type) => {
   if (!isAuthProvider(provider)) {
