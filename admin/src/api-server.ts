@@ -25,6 +25,7 @@ import {
   loadRegistryProgram,
   loginMangaDexProgram,
   nukeEntryProgram,
+  refreshMangaDexTitleProgram,
   retryOpProgram,
   saveListStateProgram,
   setMangaDexStatusProgram,
@@ -67,6 +68,8 @@ const MangaDexHandlers = HttpApiBuilder.group(AdminApi, "mangadex", (handlers) =
     library: ({ query }) => relay(loadMangaDexLibraryProgram(query)),
     stats: ({ payload }) => relay(loadMangaDexStatsProgram(payload)),
     setStatus: ({ payload }) => relay(setMangaDexStatusProgram(payload)),
+    check: () => relay(loadMangaDexLibraryProgram({ refresh: true })),
+    refreshTitle: ({ payload }) => relay(refreshMangaDexTitleProgram(payload)),
   }),
 );
 

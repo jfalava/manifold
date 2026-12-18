@@ -1,15 +1,19 @@
+import { MangaDexEntryStat } from "@manifold/contract";
 import type { MangaDexLibraryItem } from "@manifold/contract";
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalDate:off */
 /** @effect-diagnostics newPromise:off */
 import { isJsonObject, isFiniteNumber, isString } from "@manifold/json";
+import { Schema } from "effect";
 
 import type { MangaDexReadingStatus } from "./mangadex";
 
 const DB_NAME = "manifold-admin-mangadex";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_ENTRIES = "entries";
 const STORE_META = "meta";
+/** Reading stats by MangaDex id, kept until a newer read replaces them. */
+const STORE_STATS = "stats";
 const META_SNAPSHOT = "snapshot";
 
 export type MangaDexLibrarySnapshotMeta = {
@@ -52,6 +56,10 @@ const openDb = (): Promise<IDBDatabase> =>
       if (!db.objectStoreNames.contains(STORE_META)) {
         db.createObjectStore(STORE_META);
       }
+
+      if (!db.objectStoreNames.contains(STORE_STATS)) {
+        db.createObjectStore(STORE_STATS);
+      }
     });
     request.addEventListener("success", () => resolve(request.result));
   });
@@ -62,6 +70,28 @@ const isLibraryItem = (value: unknown): value is MangaDexLibraryItem => {
   }
 
   return value.entryId === null || isString(value.entryId);
+};
+
+const isStat = Schema.is(MangaDexEntryStat);
+
+const readAllStats = async (store: IDBObjectStore): Promise<Record<string, MangaDexEntryStat>> => {
+  const keys: unknown = await requestToPromise(store.getAllKeys());
+  const values: unknown = await requestToPromise(store.getAll());
+  const stats: Record<string, MangaDexEntryStat> = {};
+
+  if (!Array.isArray(keys) || !Array.isArray(values)) {
+    return stats;
+  }
+
+  for (const [index, key] of keys.entries()) {
+    const value: unknown = values[index];
+
+    if (isString(key) && isStat(value)) {
+      stats[key] = value;
+    }
+  }
+
+  return stats;
 };
 
 const isSnapshotMeta = (value: unknown): value is MangaDexLibrarySnapshotMeta =>
@@ -80,19 +110,45 @@ const readAllEntries = async (store: IDBObjectStore): Promise<MangaDexLibraryIte
 export async function readMangaDexLibraryCache(): Promise<{
   readonly items: readonly MangaDexLibraryItem[];
   readonly meta: MangaDexLibrarySnapshotMeta | undefined;
+  readonly stats: Readonly<Record<string, MangaDexEntryStat>>;
 }> {
   const db = await openDb();
 
   try {
-    const tx = db.transaction([STORE_ENTRIES, STORE_META], "readonly");
+    const tx = db.transaction([STORE_ENTRIES, STORE_META, STORE_STATS], "readonly");
     const items = await readAllEntries(tx.objectStore(STORE_ENTRIES));
     const metaRaw: unknown = await requestToPromise(tx.objectStore(STORE_META).get(META_SNAPSHOT));
     const meta = isSnapshotMeta(metaRaw) ? metaRaw : undefined;
+    const stats = await readAllStats(tx.objectStore(STORE_STATS));
     await txDone(tx);
 
-    return { items, meta };
+    return { items, meta, stats };
   } finally {
     db.close();
+  }
+}
+
+/** Keep reading stats, each in place of the title's last ones. Best-effort like the other writes. */
+export async function putMangaDexStats(
+  stats: Readonly<Record<string, MangaDexEntryStat>>,
+): Promise<void> {
+  try {
+    const db = await openDb();
+
+    try {
+      const tx = db.transaction(STORE_STATS, "readwrite");
+      const store = tx.objectStore(STORE_STATS);
+
+      for (const [mangaDexId, stat] of Object.entries(stats)) {
+        store.put(stat, mangaDexId);
+      }
+
+      await txDone(tx);
+    } finally {
+      db.close();
+    }
+  } catch {
+    // The page shows the stats; only the next visit reads them again.
   }
 }
 
@@ -138,7 +194,7 @@ export async function replaceMangaDexLibraryCache(
  * Merge a status-scoped refresh into a library.
  * - Upserts every returned shelf item (hydrated titles/covers/ratings).
  * - Any row previously on `status` but missing from `shelf` is cleared
- *   to unset. A later Refresh all / other-shelf refetch assigns the real status.
+ *   to unset. A later Check for changes / other-shelf refetch assigns the real status.
  */
 const mergeStatusShelf = (
   existing: readonly MangaDexLibraryItem[],

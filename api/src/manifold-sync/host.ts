@@ -1,11 +1,12 @@
-import type { MangaDexLibraryItem } from "../domain";
+import type { Effect } from "effect";
 import type { Env } from "../types";
 
 /** DO state passed into free-function sync modules. */
 export type SyncHost = {
   ctx: DurableObjectState;
   env: Env;
-  mdLibraryCache?: { at: number; data: readonly MangaDexLibraryItem[] };
+  /** Spaces every MangaDex request this object sends; see createMangaDexThrottle. */
+  mdThrottle: Effect.Effect<void>;
 };
 
 /** Statement runner slice of `SqlStorage`; real `ctx.storage.sql` satisfies it. */

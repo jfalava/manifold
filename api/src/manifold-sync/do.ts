@@ -11,6 +11,7 @@ import type {
   ListState,
   MangaDexLibraryItem,
   MangaDexLibrarySummary,
+  MangaDexTitleRefresh,
   NukeEntryInput,
   OAuthProvider,
   OpsSummary,
@@ -55,8 +56,10 @@ import type {
   DeviceGrantStatus,
   DevicePollResult,
 } from "./device-grant";
+import { createMangaDexThrottle } from "@manifold/mangadex";
 import type { MangaDexChapter, MangaDexPaged } from "@manifold/mangadex";
 import type { MangaDexEntryStat } from "../mangadex-stats";
+import { MD_REQUEST_INTERVAL_MS } from "./constants";
 import type { Env } from "../types";
 import type { SyncHost } from "./host";
 import { migrate } from "./migrate";
@@ -92,6 +95,7 @@ import {
   mangaDexLibrarySummary,
   mangaDexReadMarkers,
   mangaDexStats,
+  refreshMangaDexTitle,
   setMangaDexStatus,
 } from "./mangadex-api";
 import { ingestCandidate, resolveEntries, resolveEntry } from "./resolve-ingest";
@@ -114,8 +118,8 @@ import {
 import { scheduleSync as runScheduleSync } from "./schedule";
 
 export class ManifoldSync extends DurableObject<Env> {
-  /** Shared with mangadex-api via SyncHost. */
-  mdLibraryCache?: { at: number; data: readonly MangaDexLibraryItem[] };
+  /** One gate for every MangaDex client this object makes, so callers together stay under the limit. */
+  private readonly mdThrottle = createMangaDexThrottle(MD_REQUEST_INTERVAL_MS);
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -124,24 +128,9 @@ export class ManifoldSync extends DurableObject<Env> {
     });
   }
 
-  /** Host view for free-function modules (shares mdLibraryCache on this). */
+  /** Host view for free-function modules. */
   private host(): SyncHost {
-    const getLibraryCache = () => this.mdLibraryCache;
-
-    const setLibraryCache = (value: ManifoldSync["mdLibraryCache"]): void => {
-      this.mdLibraryCache = value;
-    };
-
-    return {
-      ctx: this.ctx,
-      env: this.env,
-      get mdLibraryCache() {
-        return getLibraryCache();
-      },
-      set mdLibraryCache(value) {
-        setLibraryCache(value);
-      },
-    };
+    return { ctx: this.ctx, env: this.env, mdThrottle: this.mdThrottle };
   }
 
   private migrate(): void {
@@ -302,8 +291,15 @@ export class ManifoldSync extends DurableObject<Env> {
     return mangaDexStats(this.host(), mangaDexIds);
   }
 
-  async mangaDexLibrary(status?: string): Promise<readonly MangaDexLibraryItem[]> {
-    return mangaDexLibrary(this.host(), status);
+  async mangaDexLibrary(
+    status?: string,
+    refresh?: boolean,
+  ): Promise<readonly MangaDexLibraryItem[]> {
+    return mangaDexLibrary(this.host(), status, refresh);
+  }
+
+  async refreshMangaDexTitle(mangaDexId: string): Promise<MangaDexTitleRefresh> {
+    return refreshMangaDexTitle(this.host(), mangaDexId);
   }
 
   async mangaDexLibrarySummary(): Promise<MangaDexLibrarySummary> {

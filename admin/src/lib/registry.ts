@@ -8,6 +8,7 @@ import {
   MangaDexLibraryResponse,
   MangaDexLibrarySummaryResponse,
   MangaDexStatsResponse,
+  MangaDexTitleRefresh,
   OAuthStart,
   OkResponse,
   OkWithListStateResponse,
@@ -50,6 +51,7 @@ import type {
   ImportAniListTokenInput,
   LoadMangaDexLibraryInput,
   LoadMangaDexStatsInput,
+  RefreshMangaDexTitleInput,
   NukeEntryInput,
   RetryOpInput,
   SaveListStateInput,
@@ -275,11 +277,17 @@ export const retryOpProgram = (input: typeof RetryOpInput.Type) =>
     Effect.tap(() => invalidateLibraryOverview),
   );
 
-export const loadMangaDexLibraryProgram = ({ status }: typeof LoadMangaDexLibraryInput.Type) =>
-  call(
-    status === undefined
-      ? "/v1/mangadex/library"
-      : `/v1/mangadex/library?status=${encodeURIComponent(status)}`,
+export const loadMangaDexLibraryProgram = ({
+  status,
+  refresh,
+}: typeof LoadMangaDexLibraryInput.Type) => {
+  const query = new URLSearchParams([
+    ...(status === undefined ? [] : [["status", status]]),
+    ...(refresh === true ? [["refresh", "1"]] : []),
+  ]).toString();
+
+  return call(
+    query === "" ? "/v1/mangadex/library" : `/v1/mangadex/library?${query}`,
     MangaDexLibraryResponse,
   ).pipe(
     Effect.map((body): readonly MangaDexLibraryItem[] =>
@@ -295,13 +303,21 @@ export const loadMangaDexLibraryProgram = ({ status }: typeof LoadMangaDexLibrar
       })),
     ),
   );
+};
+
+/** One title read again from MangaDex, its whole feed included. */
+export const refreshMangaDexTitleProgram = (input: typeof RefreshMangaDexTitleInput.Type) =>
+  call(`/v1/mangadex/refresh/${encodeURIComponent(input.mangaDexId)}`, MangaDexTitleRefresh, {
+    method: "POST",
+  });
 
 /**
  * Reading stats for a page slice of the MangaDex library. Entries whose stats
  * are not (yet) computable are simply absent from the response.
  */
 export const loadMangaDexStatsProgram = (input: typeof LoadMangaDexStatsInput.Type) => {
-  const ids = [...new Set(input.ids)].slice(0, 200);
+  // The most ids the API reads stats for in one request.
+  const ids = [...new Set(input.ids)].slice(0, 100);
 
   return ids.length === 0
     ? Effect.succeed<Record<string, MangaDexEntryStat>>({})

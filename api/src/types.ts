@@ -7,6 +7,7 @@ import type {
   ListState,
   MangaDexLibraryItem,
   MangaDexLibrarySummary,
+  MangaDexTitleRefresh,
   NukeEntryInput,
   OpsSummary,
   OAuthProvider,
@@ -96,7 +97,8 @@ export interface ManifoldSyncStub {
   listPendingSync(): Promise<readonly SyncOp[]>;
   retryFailedSync(): Promise<{ retried: number }>;
   backfillMangaDexShelf(): Promise<{ enqueued: number }>;
-  mangaDexLibrary(status?: string): Promise<readonly MangaDexLibraryItem[]>;
+  mangaDexLibrary(status?: string, refresh?: boolean): Promise<readonly MangaDexLibraryItem[]>;
+  refreshMangaDexTitle(mangaDexId: string): Promise<MangaDexTitleRefresh>;
   mangaDexLibrarySummary(): Promise<MangaDexLibrarySummary>;
   mangaDexCurrentUser(): Promise<{ id: string; name?: string }>;
   mangaDexReadMarkers(mangaDexId: string): Promise<readonly string[]>;

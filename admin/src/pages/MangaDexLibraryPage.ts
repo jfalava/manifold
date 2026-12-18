@@ -25,6 +25,7 @@ import {
 import {
   mergeMangaDexStatusShelf,
   patchMangaDexLibraryEntry,
+  putMangaDexStats,
   readMangaDexLibraryCache,
   replaceMangaDexLibraryCache,
 } from "../lib/mangadex-idb";
@@ -34,10 +35,13 @@ import { AdminRoute } from "../routes";
 /**
  * The MangaDex library: every followed title in one Ledger, filtered from the header's Omnibar
  * (`status:` and `rated:` conditions, and text that matches a title or a MangaDex id). The list
- * is kept in this browser's IndexedDB, so a visit opens on the last copy; Refresh all and
- * Refetch <status> fetch it again. Reading stats load for the page on screen, or for every match
- * while a stat column sorts them. A status picked in a row goes to MangaDex at once, and the row
- * stays on screen until the filters change. A cover follows the pointer over a title.
+ * and every title's reading stats are kept in this browser's IndexedDB, so a visit opens on the
+ * last copy. Check for changes reads statuses and ratings again, and Refetch <status> one shelf.
+ * The stats of the page on screen are checked once a visit, which reads a title's chapters again
+ * only when MangaDex has new ones; a stat column sorts by the stats kept, and Load all fetches
+ * the rest. A row's Refresh reads that title again whole. A status picked in a row goes to
+ * MangaDex at once, and the row stays on screen until the filters change. A cover follows the
+ * pointer over a title.
  */
 
 const title = pageTitles.MangaDexLibrary;
@@ -79,6 +83,10 @@ export const MangaDexLibraryModel = Schema.Struct({
   /** The time the snapshot's age is measured at, advanced each minute. */
   now: Schema.Finite,
   stats: Stats,
+  /** Titles whose stats were asked for this visit, which are not asked for again. */
+  checked: Schema.Array(Schema.String),
+  /** Stats load for every matching title without any, not only the page on screen. */
+  isLoadingAll: Schema.Boolean,
   text: Schema.String,
   filters: Schema.Array(AppliedFilter),
   sort: Schema.NullOr(Sort),
@@ -89,7 +97,9 @@ export const MangaDexLibraryModel = Schema.Struct({
   kept: Schema.Array(Schema.String),
   /** Titles whose status is being saved. */
   saving: Schema.Array(Schema.String),
-  isRefreshingAll: Schema.Boolean,
+  /** Titles being read again from MangaDex. */
+  refreshing: Schema.Array(Schema.String),
+  isChecking: Schema.Boolean,
   refetching: Schema.NullOr(ListStatus),
   /** What the last refresh failed with, until one succeeds. */
   error: Schema.NullOr(Schema.String),
@@ -105,13 +115,17 @@ const Snapshot = {
 };
 
 export const MangaDexLibraryMessage = UiSchema.TaggedEnum({
-  GotCache: Snapshot,
+  GotCache: { ...Snapshot, stats: Stats },
   GotLibrary: Snapshot,
   GotShelf: { ...Snapshot, status: ListStatus, count: Schema.Int },
   FailedRefresh: { error: Schema.String },
   GotStats: { ids: Schema.Array(Schema.String), stats: Stats },
   Ticked: { now: Schema.Finite },
-  ClickedRefreshAll: {},
+  ClickedCheck: {},
+  ClickedLoadAll: {},
+  ClickedRefreshTitle: { id: Schema.String },
+  GotTitle: { item: MangaDexLibraryItem, stat: Schema.NullOr(MangaDexEntryStat) },
+  FailedTitle: { id: Schema.String, error: Schema.String },
   ClickedRefetch: { status: ListStatus },
   PickedStatus: { id: Schema.String, value: Schema.String },
   SavedStatus: { id: Schema.String, status: Schema.String },
@@ -226,22 +240,32 @@ const derive = (model: MangaDexLibraryModel) => {
 
 const statColumns: ReadonlySet<SortColumn> = new Set(["lastRead", "latest", "progress"]);
 
-/** The most ids the stats route reads in one request (api/src/routes/mangadex.ts). */
-const statsBatch = 200;
+/**
+ * Stats asked for in one request: a title MangaDex has new chapters for costs a feed read, and
+ * a short batch answers well inside the API's timeout.
+ */
+const statsBatch = 25;
+
+/** Matching titles with no stats kept, and those of them not asked for this visit. */
+const withoutStats = (model: MangaDexLibraryModel) => {
+  const checked = new Set(model.checked);
+  const missing = derive(model).rows.filter((item) => model.stats[item.mangaDexId] === undefined);
+  return { missing, loadable: missing.filter((item) => !checked.has(item.mangaDexId)) };
+};
 
 /**
- * The next ids to read stats for: the page on screen's, or every matching title's while a stat
- * column sorts them, since the sort ranks only titles with stats. One batch at a time.
+ * The next ids to read stats for, one batch at a time: the page on screen's not checked this
+ * visit, or with Load all, every matching title's that has none.
  */
 const missingStats = (model: MangaDexLibraryModel) => {
   if (!model.isLoaded) {
     return [];
   }
-  const { rows, pageRows } = derive(model);
-  const isStatSort = model.sort !== null && statColumns.has(model.sort.column);
-  return (isStatSort ? rows : pageRows)
+  const checked = new Set(model.checked);
+  const wanted = model.isLoadingAll ? withoutStats(model).loadable : derive(model).pageRows;
+  return wanted
     .map((item) => item.mangaDexId)
-    .filter((id) => model.stats[id] === undefined)
+    .filter((id) => !checked.has(id))
     .slice(0, statsBatch);
 };
 
@@ -279,24 +303,33 @@ const snapshotOf = (items: ReadonlyArray<Item>, fetchedAt: number | undefined) =
 /** The copy kept in this browser; none when storage is unavailable. */
 const LoadCache = Command.make("LoadMangaDexCache", {}, () =>
   Effect.tryPromise(() => readMangaDexLibraryCache()).pipe(
-    Effect.orElseSucceed(() => ({ items: [], meta: undefined })),
-    Effect.flatMap(({ items, meta }) => snapshotOf(items, meta?.fetchedAt)),
-    Effect.map((snapshot) => Message.GotCache(snapshot)),
+    Effect.orElseSucceed(() => ({ items: [], meta: undefined, stats: {} })),
+    Effect.flatMap(({ items, meta, stats }) =>
+      Effect.map(snapshotOf(items, meta?.fetchedAt), (snapshot) =>
+        Message.GotCache({ ...snapshot, stats }),
+      ),
+    ),
   ),
 );
 
 const failedRefresh = (error: unknown) => Message.FailedRefresh({ error: errorText(error) });
 
-/** The whole library from MangaDex, kept in this browser in place of the last copy. */
-class RefreshAll extends Command.Service<RefreshAll>()("admin/mangadex/RefreshAll", {
+/**
+ * The whole library, kept in this browser in place of the last copy: the API's stored copy on a
+ * first visit, or with `check`, statuses and ratings read from MangaDex again.
+ */
+class LoadLibrary extends Command.Service<LoadLibrary>()("admin/mangadex/LoadLibrary", {
+  args: { check: Schema.Boolean },
   success: MangaDexLibraryMessage,
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
       const client = yield* AdminClient;
-      return () =>
+      return ({ check }) =>
         Effect.gen(function* () {
-          const items = yield* client.mangadex.library({ query: {} });
+          const items = yield* check
+            ? client.mangadex.check()
+            : client.mangadex.library({ query: {} });
           const meta = yield* Effect.promise(() => replaceMangaDexLibraryCache(items));
           return Message.GotLibrary(yield* snapshotOf(items, meta?.fetchedAt));
         }).pipe(Effect.catch((error) => Effect.succeed(failedRefresh(error))));
@@ -348,11 +381,42 @@ class SaveStatus extends Command.Service<SaveStatus>()("admin/mangadex/SaveStatu
   );
 }
 
-/** Reading stats for `ids`; an id the server can't resolve, or a failed request, gets none. */
+/** One title read again from MangaDex, whole, and kept in this browser. */
+class RefreshTitle extends Command.Service<RefreshTitle>()("admin/mangadex/RefreshTitle", {
+  args: { id: Schema.String },
+  success: MangaDexLibraryMessage,
+}) {
+  static readonly layer = this.toLayer(
+    Effect.gen(function* () {
+      const client = yield* AdminClient;
+      return ({ id }) =>
+        Effect.gen(function* () {
+          const { item, stat } = yield* client.mangadex.refreshTitle({
+            payload: { mangaDexId: id },
+          });
+          yield* Effect.promise(() => patchMangaDexLibraryEntry(id, item));
+          if (stat !== null) {
+            yield* Effect.promise(() => putMangaDexStats({ [id]: stat }));
+          }
+          return Message.GotTitle({ item, stat });
+        }).pipe(
+          Effect.catch((error) =>
+            Effect.succeed(Message.FailedTitle({ id, error: errorText(error) })),
+          ),
+        );
+    }),
+  );
+}
+
+/**
+ * Reading stats for `ids`, kept in this browser; a title the server could not read, or a failed
+ * request, gets none and keeps what was kept.
+ */
 const loadStats = (ids: ReadonlyArray<string>) =>
   Stream.fromEffect(
     AdminClient.pipe(
       Effect.flatMap((client) => client.mangadex.stats({ payload: { ids } })),
+      Effect.tap((stats) => Effect.promise(() => putMangaDexStats(stats))),
       Effect.orElseSucceed((): Stats => ({})),
       Effect.map((stats) => Message.GotStats({ ids, stats })),
     ),
@@ -476,9 +540,41 @@ const syncButton = (
       config.isBusy ? config.busyLabel : config.label,
     );
 
+/** While a stat column sorts, the titles it cannot rank yet and the button that loads them. */
+const withoutStatsView = (h: H, model: MangaDexLibraryModel) => {
+  if (!model.isLoaded || model.sort === null || !statColumns.has(model.sort.column)) {
+    return undefined;
+  }
+  const { missing, loadable } = withoutStats(model);
+  if (missing.length === 0) {
+    return undefined;
+  }
+  return h.div.class("flex flex-wrap items-center gap-x-3 gap-y-2").children(
+    h.p
+      .class("m-0 min-w-56 flex-1 text-[0.8125rem] text-pretty text-muted-foreground")
+      .children(
+        h.strong
+          .class("font-medium text-foreground")
+          .children(`${missing.length} ${missing.length === 1 ? "title" : "titles"} without stats`),
+        " sort last.",
+      ),
+    loadable.length > 0 &&
+      syncButton(
+        h,
+        {
+          label: "Load all",
+          busyLabel: `Loading ${loadable.length}…`,
+          isBusy: model.isLoadingAll,
+          isDisabled: model.isLoadingAll,
+        },
+        Message.ClickedLoadAll(),
+      ),
+  );
+};
+
 const toolbarView = (h: H, model: MangaDexLibraryModel) => {
   const { rows } = derive(model);
-  const isBusy = model.isRefreshingAll || model.refetching !== null;
+  const isBusy = model.isChecking || model.refetching !== null;
   const only = onlyStatus(model.filters);
   const kept =
     model.snapshotAt === null
@@ -511,12 +607,12 @@ const toolbarView = (h: H, model: MangaDexLibraryModel) => {
     syncButton(
       h,
       {
-        label: "Refresh all",
-        busyLabel: "Refreshing…",
-        isBusy: model.isRefreshingAll,
+        label: "Check for changes",
+        busyLabel: "Checking…",
+        isBusy: model.isChecking,
         isDisabled: isBusy,
       },
-      Message.ClickedRefreshAll(),
+      Message.ClickedCheck(),
     ),
   );
 };
@@ -603,11 +699,26 @@ const statusCell = (h: H, model: MangaDexLibraryModel, item: Item) => {
     );
 };
 
+const refreshCell = (h: H, model: MangaDexLibraryModel, item: Item) => {
+  const isRefreshing = model.refreshing.includes(item.mangaDexId);
+  const name = item.title ?? item.mangaDexId;
+  return h.button
+    .attrs({ type: "button", "aria-label": `Refresh ${name}`, title: "Read again from MangaDex" })
+    .disabled(isRefreshing)
+    .on("click", Message.ClickedRefreshTitle({ id: item.mangaDexId }))
+    .class(
+      "inline-flex size-control items-center justify-center rounded-lg text-muted-foreground hover:bg-raised hover:text-foreground disabled:cursor-default disabled:hover:bg-transparent",
+    )
+    .children(icon(h, Refresh01Icon, isRefreshing ? "size-4 animate-spin" : "size-4"));
+};
+
 const columns = (
   h: H,
   model: MangaDexLibraryModel,
 ): ReadonlyArray<LedgerColumn<Item, MangaDexLibraryMessage, SortColumn>> => {
   const stat = (item: Item) => model.stats[item.mangaDexId];
+  // A title asked for this visit that got no stats shows a dash, not a loading bar.
+  const unknown = (item: Item) => (model.checked.includes(item.mangaDexId) ? dash(h) : pending(h));
   return [
     {
       id: "title",
@@ -626,7 +737,7 @@ const columns = (
       cell: (item) => {
         const value = stat(item);
         if (value === undefined) {
-          return pending(h);
+          return unknown(item);
         }
         return value.lastRead === null ? dash(h) : chapter(value.lastRead);
       },
@@ -640,7 +751,7 @@ const columns = (
       cell: (item) => {
         const value = stat(item);
         if (value === undefined) {
-          return pending(h);
+          return unknown(item);
         }
         if (value.latestChapter === null && value.latestDate === null) {
           return dash(h);
@@ -665,7 +776,7 @@ const columns = (
       cell: (item) => {
         const value = stat(item);
         if (value === undefined) {
-          return pending(h);
+          return unknown(item);
         }
         const { percent, readChapters, totalListed } = value;
         if (percent === null) {
@@ -704,6 +815,13 @@ const columns = (
       heading: "Status",
       sortKey: "status",
       cell: (item) => statusCell(h, model, item),
+    },
+    {
+      id: "refresh",
+      heading: "Refresh",
+      isHeadingHidden: true,
+      className: "w-control",
+      cell: (item) => refreshCell(h, model, item),
     },
   ];
 };
@@ -771,15 +889,6 @@ const pagerView = (h: H, model: MangaDexLibraryModel) => {
 const changedFilters = (filters: ReadonlyArray<AppliedFilter>) =>
   ({ filters, kept: [], page: 0 }) as const;
 
-const emptyStat: MangaDexEntryStat = {
-  lastRead: null,
-  readChapters: null,
-  totalListed: null,
-  latestChapter: null,
-  latestDate: null,
-  percent: null,
-};
-
 export const MangaDexLibraryPage = Html.component({
   name: "MangaDexLibraryPage",
   props: Schema.Struct({}),
@@ -790,7 +899,9 @@ export const MangaDexLibraryPage = Html.component({
   restore: (model) => ({
     ...model,
     saving: [],
-    isRefreshingAll: false,
+    refreshing: [],
+    isChecking: false,
+    isLoadingAll: false,
     refetching: null,
     cover: null,
   }),
@@ -803,6 +914,8 @@ export const MangaDexLibraryPage = Html.component({
         snapshotAt: null,
         now: 0,
         stats: {},
+        checked: [],
+        isLoadingAll: false,
         text: "",
         filters: [],
         sort: null,
@@ -810,42 +923,45 @@ export const MangaDexLibraryPage = Html.component({
         perPage: 25,
         kept: [],
         saving: [],
-        isRefreshingAll: false,
+        refreshing: [],
+        isChecking: false,
         refetching: null,
         error: null,
         cover: null,
       }).run(LoadCache.make({})),
     update: {
-      // An empty copy (a first visit, or storage that keeps nothing) loads from MangaDex.
-      GotCache: ($, { items, snapshotAt, now }) => {
+      // An empty copy (a first visit, or storage that keeps nothing) loads from the API.
+      GotCache: ($, { items, snapshotAt, now, stats }) => {
         if (items.length > 0) {
-          return $.evolve({ items, snapshotAt, now, isLoaded: true });
+          return $.evolve({ items, snapshotAt, now, stats, isLoaded: true });
         }
         return $.model.items.length > 0
           ? $.evolve({ isLoaded: true })
-          : $.evolve({ isRefreshingAll: true }).run(RefreshAll.make({}));
+          : $.evolve({ isChecking: true }).run(LoadLibrary.make({ check: false }));
       },
-      // Stats are read again for what is on screen.
+      // The kept stats stay on screen while the page's are checked again.
       GotLibrary: ($, { items, snapshotAt, now }) =>
         $.evolve({
           items,
           snapshotAt,
           now,
-          stats: {},
+          checked: [],
           isLoaded: true,
-          isRefreshingAll: false,
+          isChecking: false,
           error: null,
         }).send(
           ToastProvider,
           toast(
             "mangadex-refresh",
             "success",
-            `Loaded ${items.length} titles from MangaDex`,
+            $.model.items.length === 0
+              ? `Loaded ${items.length} titles`
+              : `Checked ${items.length} titles on MangaDex`,
             snapshotAt === null ? NO_LOCAL_COPY : undefined,
           ),
         ),
       GotShelf: ($, { items, snapshotAt, now, status, count }) =>
-        $.evolve({ items, snapshotAt, now, stats: {}, refetching: null, error: null }).send(
+        $.evolve({ items, snapshotAt, now, refetching: null, error: null }).send(
           ToastProvider,
           toast(
             "mangadex-refresh",
@@ -855,21 +971,55 @@ export const MangaDexLibraryPage = Html.component({
           ),
         ),
       FailedRefresh: ($, { error }) =>
-        $.evolve({ isLoaded: true, isRefreshingAll: false, refetching: null, error }),
-      GotStats: ($, { ids, stats }) =>
-        $.evolve({
-          stats: {
-            ...$.model.stats,
-            ...Object.fromEntries(ids.map((id) => [id, stats[id] ?? emptyStat])),
-          },
-        }),
+        $.evolve({ isLoaded: true, isChecking: false, refetching: null, error }),
+      // Load all ends once no matching title is left to ask for.
+      GotStats: ($, { ids, stats }) => {
+        const next = {
+          ...$.model,
+          stats: { ...$.model.stats, ...stats },
+          checked: [...$.model.checked, ...ids],
+        };
+        return $.evolve({
+          stats: next.stats,
+          checked: next.checked,
+          isLoadingAll: next.isLoadingAll && missingStats(next).length > 0,
+        });
+      },
       Ticked: ($, { now }) => $.evolve({ now }),
-      ClickedRefreshAll: ($) =>
-        $.model.isRefreshingAll || $.model.refetching !== null
+      ClickedCheck: ($) =>
+        $.model.isChecking || $.model.refetching !== null
           ? $.model
-          : $.evolve({ isRefreshingAll: true }).run(RefreshAll.make({})),
+          : $.evolve({ isChecking: true }).run(LoadLibrary.make({ check: true })),
+      ClickedLoadAll: ($) => $.evolve({ isLoadingAll: true }),
+      ClickedRefreshTitle: ($, { id }) =>
+        $.model.refreshing.includes(id)
+          ? $.model
+          : $.evolve({ refreshing: [...$.model.refreshing, id] }).run(RefreshTitle.make({ id })),
+      GotTitle: ($, { item, stat }) =>
+        $.evolve({
+          items: $.model.items.map((entry) =>
+            entry.mangaDexId === item.mangaDexId ? item : entry,
+          ),
+          stats: stat === null ? $.model.stats : { ...$.model.stats, [item.mangaDexId]: stat },
+          refreshing: $.model.refreshing.filter((entry) => entry !== item.mangaDexId),
+          kept: $.model.kept.includes(item.mangaDexId)
+            ? $.model.kept
+            : [...$.model.kept, item.mangaDexId],
+        }).send(
+          ToastProvider,
+          toast(
+            `mangadex-title-${item.mangaDexId}`,
+            "success",
+            `Refreshed ${item.title ?? item.mangaDexId}`,
+          ),
+        ),
+      FailedTitle: ($, { id, error }) =>
+        $.evolve({ refreshing: $.model.refreshing.filter((entry) => entry !== id) }).send(
+          ToastProvider,
+          toast(`mangadex-title-${id}`, "error", "Could not refresh the title", error),
+        ),
       ClickedRefetch: ($, { status }) =>
-        $.model.isRefreshingAll || $.model.refetching !== null
+        $.model.isChecking || $.model.refetching !== null
           ? $.model
           : $.evolve({ refetching: status }).run(
               RefetchShelf.make({ status, current: $.model.items }),
@@ -976,6 +1126,7 @@ export const MangaDexLibraryPage = Html.component({
         content: h.div.class("grid gap-card").children(
           model.error !== null && errorView(h, model.error),
           toolbarView(h, model),
+          withoutStatsView(h, model),
           // Clear of the sticky header, which takes two rows on phones.
           h.div.ref(Table).class("scroll-mt-28 md:scroll-mt-18").children(tableView(h, model)),
           pagerView(h, model),
@@ -989,8 +1140,11 @@ export const MangaDexLibraryPage = Html.component({
   })
   .pipe(
     Component.provide(
-      Layer.mergeAll(RefreshAll.layer, RefetchShelf.layer, SaveStatus.layer).pipe(
-        Layer.provideMerge(AdminClient.layer),
-      ),
+      Layer.mergeAll(
+        LoadLibrary.layer,
+        RefetchShelf.layer,
+        SaveStatus.layer,
+        RefreshTitle.layer,
+      ).pipe(Layer.provideMerge(AdminClient.layer)),
     ),
   );

@@ -6,6 +6,7 @@ import {
   MangaDexLibrarySummaryResponse,
   MangaDexReadMarkersResponse,
   MangaDexStatsResponse,
+  MangaDexTitleRefresh,
   MangaDexUserResponse,
   OkResponse,
   SetMangaDexStatusInput,
@@ -38,9 +39,11 @@ export const handleMangaDex = (ctx: RouteContext): RouteEffect =>
 
     if (path.length === 3 && path[2] === "library" && request.method === "GET") {
       const status = url.searchParams.get("status") ?? undefined;
+      // Without it the library stored in the last day is served as it is.
+      const refresh = url.searchParams.get("refresh") === "1";
 
       return jsonEncoded(MangaDexLibraryResponse, {
-        library: yield* tryPromise(() => sync.mangaDexLibrary(status)),
+        library: yield* tryPromise(() => sync.mangaDexLibrary(status, refresh)),
       });
     }
 
@@ -60,7 +63,7 @@ export const handleMangaDex = (ctx: RouteContext): RouteEffect =>
       const idsField = isJsonObject(raw) ? raw.ids : undefined;
 
       const ids = isJsonArray(idsField)
-        ? idsField.filter((id): id is string => isString(id) && id.trim().length > 0).slice(0, 200)
+        ? idsField.filter((id): id is string => isString(id) && id.trim().length > 0).slice(0, 100)
         : [];
 
       if (ids.length === 0) {
@@ -70,6 +73,15 @@ export const handleMangaDex = (ctx: RouteContext): RouteEffect =>
       return jsonEncoded(MangaDexStatsResponse, {
         stats: yield* tryPromise(() => sync.mangaDexStats(ids)),
       });
+    }
+
+    if (path.length === 4 && path[2] === "refresh" && request.method === "POST") {
+      const mangaId = yield* routeId(path[3]);
+
+      return jsonEncoded(
+        MangaDexTitleRefresh,
+        yield* tryPromise(() => sync.refreshMangaDexTitle(mangaId)),
+      );
     }
 
     if (path.length === 3 && path[2] === "feed" && request.method === "GET") {

@@ -35,7 +35,13 @@ export const NukeEntryInput = Schema.Struct({ entryId: Schema.NonEmptyString });
 
 export const RetryOpInput = Schema.Struct({ opId: Schema.NonEmptyString });
 
-export const LoadMangaDexLibraryInput = Schema.Struct({ status: Schema.optional(ListStatus) });
+/** `refresh` reads MangaDex again instead of the library the API stored in the last day. */
+export const LoadMangaDexLibraryInput = Schema.Struct({
+  status: Schema.optional(ListStatus),
+  refresh: Schema.optional(Schema.Boolean),
+});
+
+export const RefreshMangaDexTitleInput = Schema.Struct({ mangaDexId: MangaDexId });
 
 export const LoadMangaDexStatsInput = Schema.Struct({ ids: Schema.Array(Schema.String) });
 

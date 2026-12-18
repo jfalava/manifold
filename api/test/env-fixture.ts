@@ -42,6 +42,7 @@ export const unusedSyncStub = (): ManifoldSyncStub => ({
   retryFailedSync: unusedBinding("ManifoldSyncStub.retryFailedSync"),
   backfillMangaDexShelf: unusedBinding("ManifoldSyncStub.backfillMangaDexShelf"),
   mangaDexLibrary: unusedBinding("ManifoldSyncStub.mangaDexLibrary"),
+  refreshMangaDexTitle: unusedBinding("ManifoldSyncStub.refreshMangaDexTitle"),
   mangaDexLibrarySummary: unusedBinding("ManifoldSyncStub.mangaDexLibrarySummary"),
   mangaDexCurrentUser: unusedBinding("ManifoldSyncStub.mangaDexCurrentUser"),
   mangaDexReadMarkers: unusedBinding("ManifoldSyncStub.mangaDexReadMarkers"),

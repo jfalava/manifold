@@ -12,6 +12,7 @@ import {
   MangaDexEntryStat,
   MangaDexLibraryItem,
   MangaDexLibrarySummary,
+  MangaDexTitleRefresh,
   OkWithListStateResponse,
   OpsSummary,
   RegistryEntry,
@@ -27,6 +28,7 @@ import {
   DisconnectAuthInput,
   ImportAniListTokenInput,
   LoadMangaDexStatsInput,
+  RefreshMangaDexTitleInput,
   NukeEntryInput,
   RetryOpInput,
   SaveListStateInput,
@@ -127,6 +129,16 @@ export class MangaDexApi extends HttpApiGroup.make("mangadex").add(
   }),
   HttpApiEndpoint.post("setStatus", "/admin/api/mangadex/status", {
     payload: SetMangaDexStatusInput,
+    error,
+  }),
+  /** The whole library read from MangaDex again: statuses, ratings, and titles it lacked. */
+  HttpApiEndpoint.post("check", "/admin/api/mangadex/library/check", {
+    success: Schema.Array(MangaDexLibraryItem),
+    error,
+  }),
+  HttpApiEndpoint.post("refreshTitle", "/admin/api/mangadex/title", {
+    payload: RefreshMangaDexTitleInput,
+    success: MangaDexTitleRefresh,
     error,
   }),
 ) {}

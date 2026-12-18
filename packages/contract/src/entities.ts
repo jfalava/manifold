@@ -297,3 +297,11 @@ export const MangaDexEntryStat = Schema.Struct({
 });
 
 export type MangaDexEntryStat = Schema.Schema.Type<typeof MangaDexEntryStat>;
+
+/** One title read again from MangaDex: its library row, and its stats when they could be read. */
+export const MangaDexTitleRefresh = Schema.Struct({
+  item: MangaDexLibraryItem,
+  stat: Schema.NullOr(MangaDexEntryStat),
+});
+
+export type MangaDexTitleRefresh = Schema.Schema.Type<typeof MangaDexTitleRefresh>;

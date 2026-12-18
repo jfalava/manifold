@@ -76,6 +76,19 @@ export function migrate(host: SqlHost): void {
       computed_at INTEGER NOT NULL
     );
 
+    -- The MangaDex library as last read, in MangaDex's order. A copy of upstream, so backups
+    -- leave it out; rated is 1 or 0, and NULL when ratings could not be read.
+    CREATE TABLE IF NOT EXISTS md_library (
+      manga_id TEXT PRIMARY KEY,
+      position INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      title TEXT,
+      cover_url TEXT,
+      rated INTEGER,
+      rating REAL,
+      rating_created_at TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS oauth_sessions (
       provider TEXT NOT NULL,
       state TEXT NOT NULL,

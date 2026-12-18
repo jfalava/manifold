@@ -3,8 +3,10 @@
 /* Last modified by Manifold on 2026-11-01. See ATTRIBUTIONS.md. */
 
 /** @effect-diagnostics globalFetch:off */
+import * as Clock from "effect/Clock";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
+import * as Semaphore from "effect/Semaphore";
 import { Schema } from "effect";
 import {
   isFiniteNumber,
@@ -69,6 +71,8 @@ export interface MangaDexManga {
   readonly coverUrl?: string;
   readonly status?: string;
   readonly year?: number;
+  /** The chapter uploaded last, in any language; it changes with every upload. */
+  readonly latestUploadedChapter?: MangaDexChapterId;
 }
 
 export interface MangaDexChapter {
@@ -135,6 +139,8 @@ export const MangaDexReadingStatus = Schema.Literals([
 
 export type MangaDexReadingStatus = typeof MangaDexReadingStatus.Type;
 
+const isReadingStatus = Schema.is(MangaDexReadingStatus);
+
 export interface MangaDexRating {
   readonly rating: number;
   readonly createdAt: string;
@@ -181,6 +187,10 @@ export interface MangaDexClient {
   readonly readingStatuses: (options?: {
     readonly status?: MangaDexReadingStatus;
   }) => Effect.Effect<Readonly<Record<string, MangaDexReadingStatus>>, MangaDexSourceError>;
+  /** One title's reading status; undefined when the title is not in the library. */
+  readonly readingStatus: (
+    mangaId: MangaDexMangaId,
+  ) => Effect.Effect<MangaDexReadingStatus | undefined, MangaDexSourceError>;
   readonly updateReadingStatus: (
     mangaId: MangaDexMangaId,
     status: MangaDexReadingStatus | null,
@@ -222,7 +232,34 @@ export interface MangaDexClientOptions {
   readonly retryDelayMs?: number;
   /** Override outbound User-Agent (defaults to manifold/mangadex). */
   readonly userAgent?: string;
+  /** Awaited before every request attempt, retries included; see createMangaDexThrottle. */
+  readonly throttle?: Effect.Effect<void>;
 }
+
+/**
+ * A gate that holds every client sharing it to one request per `intervalMs`: a request leaves
+ * once that long has passed since the one before it left, in the order they came. A burst
+ * queues instead of running into MangaDex's per-IP limit, whose 429s turn into a temporary ban
+ * when a client keeps going. The wait is counted from when the last request left, not from a
+ * slot booked ahead, so a timer that fires late cannot bring two requests closer together.
+ */
+export const createMangaDexThrottle = (intervalMs: number): Effect.Effect<void> => {
+  const gate = Semaphore.makeUnsafe(1);
+  let lastSent: number | undefined;
+
+  return gate.withPermit(
+    Effect.gen(function* () {
+      const wait =
+        lastSent === undefined ? 0 : lastSent + intervalMs - (yield* Clock.currentTimeMillis);
+
+      if (wait > 0) {
+        yield* Effect.sleep(`${wait} millis`);
+      }
+
+      lastSent = yield* Clock.currentTimeMillis;
+    }),
+  );
+};
 
 // Injected by createMangaDexClient; resolve platform fetch only when the
 // default client is actually used so Paperback's JSCore can load this module.
@@ -314,6 +351,9 @@ const mangaFromResource = (value: JsonValue | undefined): MangaDexManga | undefi
     ...(coverFileName && { coverUrl: `${MANGADEX_COVER_ORIGIN}/${id}/${coverFileName}.512.jpg` }),
     ...(stringValue(attributes.status) && { status: stringValue(attributes.status) }),
     ...(!(numberValue(attributes.year) === undefined) && { year: numberValue(attributes.year) }),
+    ...(stringValue(attributes.latestUploadedChapter) && {
+      latestUploadedChapter: stringValue(attributes.latestUploadedChapter),
+    }),
   };
 };
 
@@ -451,6 +491,10 @@ export const createMangaDexClient = (options: MangaDexClientOptions = {}): Manga
 
       if (body !== undefined) {
         headers["content-type"] = "application/json";
+      }
+
+      if (options.throttle !== undefined) {
+        yield* options.throttle;
       }
 
       const response = yield* Effect.tryPromise({
@@ -728,20 +772,17 @@ export const createMangaDexClient = (options: MangaDexClientOptions = {}): Manga
         const result: Record<string, MangaDexReadingStatus> = {};
 
         for (const [mangaId, status] of Object.entries(statuses ?? {})) {
-          if (
-            status === "reading" ||
-            status === "on_hold" ||
-            status === "plan_to_read" ||
-            status === "dropped" ||
-            status === "re_reading" ||
-            status === "completed"
-          ) {
+          if (isReadingStatus(status)) {
             result[mangaId] = status;
           }
         }
 
         return result;
       }),
+    readingStatus: (mangaId) =>
+      requestJson(`/manga/${encodeURIComponent(mangaId)}/status`).pipe(
+        Effect.map((body) => (isReadingStatus(body.status) ? body.status : undefined)),
+      ),
     updateReadingStatus: (mangaId, status) =>
       request(`/manga/${encodeURIComponent(mangaId)}/status`, "POST", {
         status: status ?? null,

@@ -3,9 +3,21 @@ import { isFiniteNumber, isJsonObject, isString, numberField, objectField } from
 import type { JsonObject } from "@manifold/json";
 import { parseJsonText } from "@manifold/json/text";
 
-export const MD_STATS_TTL_MS = 24 * 60 * 60 * 1000;
 export const MD_STATS_CONCURRENCY = 4;
 export const MD_STATS_FEED_SAMPLE = 500;
+
+/**
+ * The newest chapters read to check a title whose feed is stored: when one of them is known, the
+ * rest of the feed is too. Most checks end on this one page.
+ */
+export const MD_STATS_PROBE = 50;
+
+/**
+ * How long a stored feed is trusted while the title's latest upload is unchanged. That marker
+ * misses some uploads, and names a scheduled chapter before the feed lists it, so a title on
+ * screen is checked at least this often.
+ */
+export const MD_STATS_RECHECK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** MangaDex refuses a feed offset + limit above 10 000; longer feeds are counted up to here. */
 export const MD_STATS_FEED_MAX = 10_000;
@@ -25,8 +37,13 @@ export interface MdFeedStatsPayload {
   readonly totalListed: number;
   readonly latestChapter: number | null;
   readonly latestPublishedAt: number | null;
-  /** chapter id → chapter number for every feed chapter read, up to MD_STATS_FEED_MAX. */
+  /**
+   * chapter id → chapter number for every feed chapter read, up to MD_STATS_FEED_MAX; "" for a
+   * chapter without a number, which is known but never counted as read.
+   */
   readonly numbersById: Readonly<Record<string, string>>;
+  /** The title's latest upload on MangaDex when the feed was read; another one means new chapters. */
+  readonly latestUploadedChapter: string | null;
 }
 
 export interface MangaDexEntryStat {
@@ -59,12 +76,9 @@ export const sampleFeedStats = (page: MdFeedPage): MdFeedStatsPayload => {
     latestChapter: newest?.chapterNumber ?? null,
     latestPublishedAt: newest?.publishedAt ?? null,
     numbersById: Object.fromEntries(
-      page.items.flatMap((chapter) =>
-        chapter.chapterNumber === undefined
-          ? []
-          : [[chapter.id, String(chapter.chapterNumber)] as const],
-      ),
+      page.items.map((chapter) => [chapter.id, String(chapter.chapterNumber ?? "")] as const),
     ),
+    latestUploadedChapter: null,
   };
 };
 
@@ -118,53 +132,53 @@ export const parseMdFeedStatsPayload = (text: string): MdFeedStatsPayload | unde
     return undefined;
   }
 
-  return { totalListed, latestChapter, latestPublishedAt, numbersById };
+  const uploaded = parsed.latestUploadedChapter;
+
+  return {
+    totalListed,
+    latestChapter,
+    latestPublishedAt,
+    numbersById,
+    // Feeds stored before the marker was kept have none, and are checked once on their next read.
+    latestUploadedChapter: isString(uploaded) ? uploaded : null,
+  };
 };
 
+/** A title's stats from its stored feed and its read markers, the chapter ids read. */
 export const composeMangaDexEntryStat = (
-  feed: MdFeedStatsPayload | undefined,
+  feed: MdFeedStatsPayload,
   marks: ReadonlySet<string> | undefined,
-  markerFailed: boolean,
 ): MangaDexEntryStat => {
-  const totalListed = feed?.totalListed ?? null;
   let lastRead: number | null = null;
-  let readChapters: number | null = null;
+  let readChapters = 0;
 
-  if (!markerFailed) {
-    readChapters = 0;
+  for (const chapterId of marks ?? []) {
+    const numberText = feed.numbersById[chapterId];
 
-    if (marks !== undefined && feed !== undefined) {
-      for (const chapterId of marks) {
-        const numberText = feed.numbersById[chapterId];
+    if (numberText === undefined || numberText === "") {
+      continue;
+    }
 
-        if (numberText === undefined) {
-          continue;
-        }
+    readChapters += 1;
+    const parsed = Number.parseFloat(numberText);
 
-        readChapters += 1;
-        const parsed = Number.parseFloat(numberText);
-
-        if (Number.isFinite(parsed) && (lastRead === null || parsed > lastRead)) {
-          lastRead = parsed;
-        }
-      }
+    if (Number.isFinite(parsed) && (lastRead === null || parsed > lastRead)) {
+      lastRead = parsed;
     }
   }
-
-  const percent =
-    totalListed !== null && totalListed > 0 && readChapters !== null
-      ? Math.min(100, Math.round((readChapters / totalListed) * 100))
-      : null;
 
   return {
     lastRead,
     readChapters,
-    totalListed,
-    latestChapter: feed?.latestChapter ?? null,
+    totalListed: feed.totalListed,
+    latestChapter: feed.latestChapter,
     latestDate:
-      feed?.latestPublishedAt !== undefined && feed?.latestPublishedAt !== null
-        ? DateTime.formatIsoDateUtc(DateTime.makeUnsafe(feed.latestPublishedAt))
+      feed.latestPublishedAt === null
+        ? null
+        : DateTime.formatIsoDateUtc(DateTime.makeUnsafe(feed.latestPublishedAt)),
+    percent:
+      feed.totalListed > 0
+        ? Math.min(100, Math.round((readChapters / feed.totalListed) * 100))
         : null,
-    percent,
   };
 };
