@@ -1,7 +1,7 @@
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
 import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
 import { ListState, RegistryEntry } from "@manifold/contract";
-import { DateTime, Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import type { View } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -42,6 +42,7 @@ import {
   primaryButtonClass,
   smallButtonClass,
   toast,
+  when,
 } from "./parts";
 
 /**
@@ -151,9 +152,6 @@ const providerUrls: Partial<Record<RegistryProviderName, (id: string) => string>
   mal: (id) => `https://myanimelist.net/manga/${encodeURIComponent(id)}`,
   mangadex: (id) => `https://mangadex.org/title/${encodeURIComponent(id)}`,
 };
-
-const when = (millis: number) =>
-  DateTime.formatLocal(DateTime.makeUnsafe(millis), { dateStyle: "medium", timeStyle: "short" });
 
 const without = (list: ReadonlyArray<string>, item: string) =>
   list.filter((entry) => entry !== item);

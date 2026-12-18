@@ -435,6 +435,34 @@ describe("entry-targeted provider links over SQLite HTTP", () => {
     }
   });
 
+  it("records who made a link, and admin when the caller doesn't say", async () => {
+    const target = await create();
+    await request(`/v1/entries/${target.id}/providers`, {
+      provider: "kagane",
+      externalId: "origin-cli",
+      onConflict: "reject",
+      origin: "cli",
+    });
+    await request(`/v1/entries/${target.id}/providers`, {
+      provider: "xcomic",
+      externalId: "origin-default",
+      onConflict: "reject",
+    });
+
+    const { events } = Schema.decodeUnknownSync(EventsListResponse)(
+      await request(`/v1/events?entryId=${target.id}&limit=500`),
+    );
+
+    expect(
+      events.flatMap((event) =>
+        event.kind === "link.set" ? [[event.detail?.provider, event.origin]] : [],
+      ),
+    ).toEqual([
+      ["xcomic", "admin"],
+      ["kagane", "cli"],
+    ]);
+  });
+
   it("reads one entry as the registry lists it, tombstoned too", async () => {
     const target = await create();
     await link(target.id, "detail-a");

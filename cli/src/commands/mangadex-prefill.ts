@@ -294,6 +294,7 @@ export const mangadexPrefillCommand = Command.make("mangadex", {
                         externalId: result.externalId,
                         title: row.title,
                         onConflict: "reject",
+                        origin: "cli",
                       },
                       RegistryEntry,
                     );

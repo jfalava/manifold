@@ -597,7 +597,7 @@ export const pas5ImportCommand = Command.make("import-pas5", {
                     config,
                     `/v1/entries/${encodeURIComponent(entryId)}/providers`,
                     "POST",
-                    { ...link, onConflict: "reject" },
+                    { ...link, onConflict: "reject", origin: "cli" },
                     RegistryEntry,
                   );
                   written.add(key);

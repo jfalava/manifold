@@ -457,7 +457,7 @@ export const createPersonalApiClient = (
           const response = yield* rawRequestEffect(
             `/v1/entries/${encodeURIComponent(entryId)}/providers`,
             "POST",
-            link,
+            { ...link, origin: link.origin ?? "device" },
           );
 
           return yield* requireDecoded(RegistryEntry, response.body, "entries.linkProvider");

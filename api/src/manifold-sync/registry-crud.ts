@@ -11,6 +11,7 @@ import type {
   RegistryEntry,
   RegistryListEntry,
   LinkProviderInput,
+  OpOrigin,
   SetProviderLinkInput,
   ReadingProgress,
   RegistrySummary,
@@ -294,7 +295,7 @@ export function linkProvider(
       }
     }
 
-    return writeProviderLink(host, entryId, input);
+    return writeProviderLink(host, entryId, input, input.origin ?? "admin");
   });
 }
 
@@ -302,6 +303,7 @@ function writeProviderLink(
   host: SyncHost,
   entryId: string,
   input: LinkProviderInput,
+  origin: OpOrigin,
 ): RegistryEntry {
   const timestamp = now();
   requireEntry(host, entryId);
@@ -341,7 +343,7 @@ function writeProviderLink(
     input.sourceName ?? null,
     timestamp,
   );
-  appendEvent(host, entryId, "link.set", "admin", {
+  appendEvent(host, entryId, "link.set", origin, {
     provider: input.provider,
     externalId: input.externalId,
   });

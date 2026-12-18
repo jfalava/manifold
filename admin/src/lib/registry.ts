@@ -32,7 +32,6 @@ import type {
   OpsSummary as ContractOpsSummary,
   RegistryListEntry,
   RegistrySummary as ContractRegistrySummary,
-  ListEvent,
 } from "@manifold/contract";
 import { isJsonObject, isJsonValue, isString, manifoldUserAgent } from "@manifold/json";
 import { DateTime, Effect, Option, Schema } from "effect";
@@ -91,10 +90,6 @@ export type RegistryLink = RegistryListEntry["providers"][number];
 export type RegistryListState = NonNullable<RegistryListEntry["state"]>;
 
 export type RegistryEntry = RegistryListEntry;
-
-export type SyncOpItem = SyncOp;
-
-export type ListEventItem = ListEvent;
 
 const call = Effect.fnUntraced(function* <A>(
   path: string,
@@ -178,8 +173,6 @@ const call = Effect.fnUntraced(function* <A>(
 
 export type LoadRegistryResult = RegistryResult;
 
-export type LoadOperationsResult = OperationsResult;
-
 const capture = Effect.fnUntraced(function* <A>(
   label: string,
   action: Effect.Effect<A, AdminError | ResponseDecodeError>,
@@ -226,37 +219,13 @@ export const loadRegistryProgram = capture("registry", loadAllEntries()).pipe(
   ),
 );
 
-/**
- * Row limits of the two operations lists. The API returns the newest rows up
- * to the limit and does not say whether more exist, so the page shows a
- * notice when a list comes back full.
- */
+/** Failed ops the page lists; the API returns the newest up to this, and counts them all. */
 export const OPS_LIST_LIMIT = 500;
 
-export const EVENTS_LIST_LIMIT = 100;
-
-export const loadOperationsProgram = Effect.fnUntraced(
-  function* (): Effect.fn.Return<LoadOperationsResult> {
-    const [ops, events] = yield* Effect.all(
-      [
-        capture("ops", call(`/v1/ops?state=error&limit=${OPS_LIST_LIMIT}`, OpsListResponse)),
-        capture("events", call(`/v1/events?limit=${EVENTS_LIST_LIMIT}`, EventsListResponse)),
-      ],
-      { concurrency: "unbounded" },
-    );
-
-    const errors = {
-      ...(!ops.ok && { ops: ops.error }),
-      ...(!events.ok && { events: events.error }),
-    };
-
-    return {
-      ops: ops.ok ? ops.value.ops : [],
-      events: events.ok ? events.value.events : [],
-      errors,
-    };
-  },
-);
+export const loadOperationsProgram = call(
+  `/v1/ops?state=error&limit=${OPS_LIST_LIMIT}`,
+  OpsListResponse,
+).pipe(Effect.map(({ ops, total }): OperationsResult => ({ ops, total: total ?? ops.length })));
 
 export const saveListStateProgram = ({ entryId, ...patch }: typeof SaveListStateInput.Type) =>
   call(`/v1/entries/${encodeURIComponent(entryId)}/list-state`, ListState, {
@@ -343,7 +312,12 @@ export const matchMangaDexProgram = ({ entryId }: typeof MatchMangaDexInput.Type
 export const bindProviderProgram = (input: typeof BindProviderInput.Type) =>
   call(`/v1/entries/${encodeURIComponent(input.entryId)}/providers`, ContractRegistryEntry, {
     method: "POST",
-    body: { provider: input.provider, externalId: input.externalId, onConflict: "reject" },
+    body: {
+      provider: input.provider,
+      externalId: input.externalId,
+      onConflict: "reject",
+      origin: "admin",
+    },
   }).pipe(Effect.tap(() => invalidateLibraryOverview));
 
 export const unlinkProviderProgram = (input: typeof UnlinkProviderInput.Type) =>

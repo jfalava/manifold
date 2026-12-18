@@ -70,14 +70,10 @@ export const RegistryEntryDetail = Schema.Struct({
 });
 export type RegistryEntryDetail = typeof RegistryEntryDetail.Type;
 
-/** Failed ops and recent list events; each list fails on its own. */
+/** Ops that failed at least once, newest first, and how many there are in all. */
 export const OperationsResult = Schema.Struct({
   ops: Schema.Array(SyncOp),
-  events: Schema.Array(ListEvent),
-  errors: Schema.Struct({
-    ops: Schema.optional(Schema.String),
-    events: Schema.optional(Schema.String),
-  }),
+  total: Schema.Finite,
 });
 export type OperationsResult = typeof OperationsResult.Type;
 

@@ -64,7 +64,7 @@ const RegistryHandlers = HttpApiBuilder.group(AdminApi, "registry", (handlers) =
 
 const OperationsHandlers = HttpApiBuilder.group(AdminApi, "operations", (handlers) =>
   handlers.handleAll({
-    list: () => loadOperationsProgram(),
+    list: () => relay(loadOperationsProgram),
     retry: ({ payload }) => relay(retryOpProgram(payload)),
   }),
 );

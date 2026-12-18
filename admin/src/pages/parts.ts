@@ -1,4 +1,5 @@
 import { Toast } from "@jfalava/ui-effect-ui/toast";
+import { DateTime } from "effect";
 
 /** What the admin's pages share: their buttons' look and their toasts. */
 
@@ -41,3 +42,7 @@ export const statusTones: ReadonlyMap<string, string> = new Map([
   ["dropped", "red"],
   ["on_hold", "orange"],
 ]);
+
+/** A moment in the browser's time zone and locale. */
+export const when = (millis: number) =>
+  DateTime.formatLocal(DateTime.makeUnsafe(millis), { dateStyle: "medium", timeStyle: "short" });

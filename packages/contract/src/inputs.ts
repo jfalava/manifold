@@ -56,6 +56,8 @@ export type LinkProviderInput = Schema.Schema.Type<typeof LinkProviderInput>;
 export const SetProviderLinkInput = Schema.Struct({
   ...LinkProviderInput.fields,
   onConflict: Schema.optional(Schema.Literals(["reject", "replace"])),
+  /** Who made the link, for its event; "admin" when left out. */
+  origin: Schema.optional(OpOrigin),
 });
 
 export type SetProviderLinkInput = Schema.Schema.Type<typeof SetProviderLinkInput>;

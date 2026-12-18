@@ -1,5 +1,6 @@
 import type { ListEvent, ListState } from "@manifold/contract";
 import { isFiniteNumber, isString } from "@manifold/json";
+import type { JsonObject } from "@manifold/json";
 import { Option, Schema } from "effect";
 
 import { filterValueName, statusNames } from "./registry-filters";
@@ -147,31 +148,38 @@ const stateWords: ReadonlyArray<readonly [string, string]> = [
   ["notes", "notes"],
 ];
 
+/** List-state fields in words, as a list.state event or an AniList op carries them. */
+export const describeListChanges = (detail: JsonObject): string =>
+  stateWords
+    .flatMap(([key, name]) => {
+      if (!(key in detail)) {
+        return [];
+      }
+      const value = detailText(detail, key);
+      if (value === undefined || value === "") {
+        return [`${name} cleared`];
+      }
+      if (key === "notes") {
+        return ["notes edited"];
+      }
+      return [`${name} ${key === "status" ? statusText(value) : value}`];
+    })
+    .join(", ");
+
+/** A string or number field of `detail`, as text. */
+export const detailText = (detail: JsonObject, key: string): string | undefined => {
+  const value = detail[key];
+  return isString(value) || isFiniteNumber(value) ? String(value) : undefined;
+};
+
 /** What an event changed, in words; empty when its detail says nothing more than its kind. */
 export const describeEvent = (event: ListEvent): string => {
   const detail = event.detail ?? {};
-  const string = (key: string) => {
-    const value = detail[key];
-    return isString(value) || isFiniteNumber(value) ? String(value) : undefined;
-  };
+  const string = (key: string) => detailText(detail, key);
   const provider = filterValueName(string("provider") ?? "");
   switch (event.kind) {
     case "list.state":
-      return stateWords
-        .flatMap(([key, name]) => {
-          if (!(key in detail)) {
-            return [];
-          }
-          const value = string(key);
-          if (value === undefined || value === "") {
-            return [`${name} cleared`];
-          }
-          if (key === "notes") {
-            return ["notes edited"];
-          }
-          return [`${name} ${key === "status" ? statusText(value) : value}`];
-        })
-        .join(", ");
+      return describeListChanges(detail);
     case "link.set":
     case "link.observed":
       return `${provider} ${string("externalId") ?? ""}`.trim();

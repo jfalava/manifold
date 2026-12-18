@@ -265,6 +265,7 @@ export const xcomicPrefillCommand = Command.make("xcomic", {
                         title: selected.title,
                         sourceName: selected.source,
                         onConflict: "reject",
+                        origin: "cli",
                       },
                       RegistryEntry,
                     );

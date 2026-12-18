@@ -586,6 +586,7 @@ export const kaganePrefillCommand = Command.make("kagane", {
                           title: selected.title,
                           sourceName: selected.source,
                           onConflict: "reject",
+                          origin: "cli",
                         },
                         RegistryEntry,
                       );
