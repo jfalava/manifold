@@ -8,7 +8,6 @@ import {
 } from "@manifold/json";
 import type { JsonObject, JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
-import { createServerFn } from "@tanstack/react-start";
 import { DateTime, Effect } from "effect";
 import type { Types } from "effect";
 
@@ -26,7 +25,6 @@ import {
   AdminError,
   platformFetch,
   resolveSecret,
-  runHost,
   tryPromise,
   workersRuntime,
 } from "./effect-host";
@@ -605,10 +603,6 @@ export const analyticsSnapshotProgram = cachedJsonProgram(
     ),
 );
 
-export const getAnalyticsSnapshot = createServerFn({ method: "GET" }).handler(() =>
-  runHost(analyticsSnapshotProgram),
-);
-
 // ------------------------------------------------------------------
 // Edge cache analytics (zone-level HTTP requests by cacheStatus)
 // ------------------------------------------------------------------
@@ -947,8 +941,4 @@ export const cacheSnapshotProgram = cachedJsonProgram(
         cacheable: snapshot.ok,
       })),
     ),
-);
-
-export const getCacheSnapshot = createServerFn({ method: "GET" }).handler(() =>
-  runHost(cacheSnapshotProgram),
 );

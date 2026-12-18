@@ -1,20 +1,21 @@
 import path from "node:path";
 
 import tailwindcss from "@tailwindcss/vite";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-const MOUNT_PATH = "/admin/";
-
+// The browser app. Alchemy adds the Cloudflare plugin, which builds src/server.ts as the Worker
+// (iac/alchemy.run.ts `main`); a plain `vite dev` or `vite build` has the app without the API.
 export default defineConfig({
-  base: MOUNT_PATH,
+  base: "/admin/",
   server: { port: 5173, strictPort: false },
-  plugins: [tailwindcss(), tanstackStart(), viteReact({ compiler: true })],
+  plugins: [tailwindcss()],
   optimizeDeps: {
     exclude: ["cloudflare:workers"],
   },
   build: {
+    // ui-brand's small font subsets would otherwise be inlined into the CSS as base64, about
+    // 100 kB the browser must read before the first paint; as files only the used ones load.
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
     rolldownOptions: {
       external: ["cloudflare:workers"],
     },
@@ -24,6 +25,5 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "./src"),
     },
     tsconfigPaths: true,
-    dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime"],
   },
 });

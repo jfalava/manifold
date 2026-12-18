@@ -17,9 +17,11 @@
           "effect/http",
           "effect/http-api",
           "effect/Terminal",
+          "effect/ui",
           "@effect/platform-bun/BunRuntime",
           "@effect/platform-bun/BunServices"
         ],
+        "allowedExperimentalApis": ["effect/ui"],
         "diagnosticSeverity": {
           "abortControllerInEffect": "error",
           "acquireReleaseDisposable": "error",

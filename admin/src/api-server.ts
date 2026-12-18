@@ -1,8 +1,7 @@
 /** @effect-diagnostics asyncFunction:off */
 /**
  * Serves AdminApi (./api) under /admin/api, ahead of the app in server.ts, which has already
- * checked Cloudflare Access. Each endpoint runs a program from lib/, so the API and the React
- * admin's server functions share one implementation until the React admin is gone.
+ * checked Cloudflare Access. Each endpoint runs a program from lib/.
  *
  * /admin/api/anilist/callback is not part of the API: AniList redirects the browser there with
  * the token in the URL fragment, and the app's page imports it (lib/anilist-authorize.ts).
@@ -39,7 +38,7 @@ const API_PREFIX = "/admin/api/";
 export const isApiPath = (pathname: string): boolean =>
   pathname.startsWith(API_PREFIX) && pathname !== ANILIST_IMPLICIT_CALLBACK_PATH;
 
-/** Fail an endpoint with the upstream message, as the server functions did. */
+/** Fail an endpoint with the upstream message. */
 const relay = <A, E extends { readonly message: string }>(
   program: Effect.Effect<A, E>,
 ): Effect.Effect<A, ApiFailure> =>

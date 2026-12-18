@@ -148,7 +148,7 @@ export const ManifoldDocs = Cloudflare.Worker("ManifoldDocs", {
   },
 });
 
-/** Snapshot cache for the admin dashboard's server functions (analytics,
+/** Snapshot cache for the admin API (analytics,
  * cache metrics, library overview) — survives isolate eviction so the
  * Overview renders from the last stored snapshot instead of recomputing. */
 export const AdminCache = Cloudflare.KV.Namespace("AdminCache", {
@@ -173,7 +173,7 @@ export const ManifoldAdmin = Cloudflare.Website.Vite("ManifoldAdmin", {
   },
   env: {
     CF_ACCOUNT_ID,
-    // Direct service binding: admin's server functions call the sync API
+    // Direct service binding: the admin API calls the sync API
     // without a public-hostname round trip (same-zone subrequests 522).
     SYNC_API: ManifoldApi,
     ADMIN_CACHE: AdminCache,

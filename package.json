@@ -49,11 +49,6 @@
         "@paperback/types": "1.0.0-alpha.95",
         "realm": "20.2.0"
       },
-      "fonts": {
-        "@fontsource/google-sans-code": "5.3.2",
-        "@fontsource/ibm-plex-sans": "5.3.0",
-        "@fontsource/zilla-slab": "5.3.0"
-      },
       "iac": {
         "alchemy": "2.0.0-beta.88",
         "@alchemy.run/cloudflare": "2.0.0-beta.88"

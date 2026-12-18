@@ -36,7 +36,7 @@ export const toError = (cause: unknown): AdminError => {
 export const tryPromise = <A>(action: () => Promise<A>): Effect.Effect<A, AdminError> =>
   Effect.tryPromise({ try: action, catch: toError });
 
-/** Run an Effect at the TanStack/Cloudflare host boundary. */
+/** Run an Effect at the Worker's Promise boundary. */
 export const runHost = <A, E>(effect: Effect.Effect<A, E>): Promise<A> => Effect.runPromise(effect);
 
 /** Fetch that re-reads globalThis.fetch so tests and the Worker host can provide it. */

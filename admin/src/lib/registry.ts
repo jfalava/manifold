@@ -29,7 +29,6 @@ import type {
   ListEvent,
 } from "@manifold/contract";
 import { isJsonObject, isJsonValue, isString, manifoldUserAgent } from "@manifold/json";
-import { createServerFn } from "@tanstack/react-start";
 import { DateTime, Effect, Option, Schema } from "effect";
 
 import { LibraryOverview as LibraryOverviewSchema } from "../api";
@@ -39,15 +38,13 @@ import {
   AdminError,
   platformFetch,
   resolveSecret,
-  runHost,
   toError,
   tryPromise,
   workersRuntime,
 } from "./effect-host";
-import type { MangaDexLibraryItem, MangaDexReadingStatus, MangaDexStat } from "./mangadex";
-import {
+import type { MangaDexLibraryItem, MangaDexStat } from "./mangadex";
+import type {
   BindProviderInput,
-  decodeInput,
   DisconnectAuthInput,
   ImportAniListTokenInput,
   LoadMangaDexLibraryInput,
@@ -75,7 +72,6 @@ const API_TIMEOUT_MS = 30_000;
 const LIBRARY_OVERVIEW_CACHE_KEY = "library-overview:v2";
 const invalidateLibraryOverview = invalidateCachedJsonProgram(LIBRARY_OVERVIEW_CACHE_KEY);
 
-// Type aliases (not interfaces) so TanStack Table v9 accepts them as TData.
 export type RegistryLink = RegistryListEntry["providers"][number];
 
 export type RegistryListState = NonNullable<RegistryListEntry["state"]>;
@@ -216,10 +212,6 @@ export const loadRegistryProgram = capture("registry", loadAllEntries()).pipe(
   ),
 );
 
-export const loadRegistry = createServerFn({ method: "GET" }).handler(() =>
-  runHost(loadRegistryProgram),
-);
-
 /**
  * Row limits of the two operations lists. The API returns the newest rows up
  * to the limit and does not say whether more exist, so the page shows a
@@ -252,50 +244,17 @@ export const loadOperationsProgram = Effect.fnUntraced(
   },
 );
 
-export const loadOperations = createServerFn({ method: "GET" }).handler(() =>
-  runHost(loadOperationsProgram()),
-);
-
-export interface ListStatePatch {
-  readonly entryId: string;
-  readonly status?: string | null;
-  readonly score?: number | null;
-  readonly notes?: string | null;
-  readonly startedAt?: string | null;
-  readonly completedAt?: string | null;
-  readonly volumeProgress?: number | null;
-}
-
 export const saveListStateProgram = ({ entryId, ...patch }: typeof SaveListStateInput.Type) =>
   call(`/v1/entries/${encodeURIComponent(entryId)}/list-state`, ListState, {
     method: "POST",
     body: { ...patch, origin: "admin" },
   }).pipe(Effect.tap(() => invalidateLibraryOverview));
 
-export const saveListState = createServerFn({ method: "POST" })
-  .validator((data: ListStatePatch) => decodeInput(SaveListStateInput, "saveListState", data))
-  .handler(({ data }) => runHost(saveListStateProgram(data)));
-
-interface BindInput {
-  readonly entryId: string;
-  readonly provider: string;
-  readonly externalId: string;
-}
-
 export const bindProviderProgram = (input: typeof BindProviderInput.Type) =>
   call(`/v1/entries/${encodeURIComponent(input.entryId)}/providers`, ContractRegistryEntry, {
     method: "POST",
     body: { provider: input.provider, externalId: input.externalId },
   }).pipe(Effect.tap(() => invalidateLibraryOverview));
-
-export const bindProvider = createServerFn({ method: "POST" })
-  .validator((data: BindInput) => decodeInput(BindProviderInput, "bindProvider", data))
-  .handler(({ data }) => runHost(bindProviderProgram(data)));
-
-interface UnlinkInput {
-  readonly entryId: string;
-  readonly provider: string;
-}
 
 export const unlinkProviderProgram = (input: typeof UnlinkProviderInput.Type) =>
   call(
@@ -304,28 +263,16 @@ export const unlinkProviderProgram = (input: typeof UnlinkProviderInput.Type) =>
     { method: "POST" },
   ).pipe(Effect.tap(() => invalidateLibraryOverview));
 
-export const unlinkProvider = createServerFn({ method: "POST" })
-  .validator((data: UnlinkInput) => decodeInput(UnlinkProviderInput, "unlinkProvider", data))
-  .handler(({ data }) => runHost(unlinkProviderProgram(data)));
-
 export const nukeEntryProgram = (input: typeof NukeEntryInput.Type) =>
   call(`/v1/entries/${encodeURIComponent(input.entryId)}/delete`, OkWithListStateResponse, {
     method: "POST",
     body: { origin: "admin" },
   }).pipe(Effect.tap(() => invalidateLibraryOverview));
 
-export const nukeEntry = createServerFn({ method: "POST" })
-  .validator((data: { entryId: string }) => decodeInput(NukeEntryInput, "nukeEntry", data))
-  .handler(({ data }) => runHost(nukeEntryProgram(data)));
-
 export const retryOpProgram = (input: typeof RetryOpInput.Type) =>
   call(`/v1/ops/${encodeURIComponent(input.opId)}/retry`, SyncOp, { method: "POST" }).pipe(
     Effect.tap(() => invalidateLibraryOverview),
   );
-
-export const retryOp = createServerFn({ method: "POST" })
-  .validator((data: { opId: string }) => decodeInput(RetryOpInput, "retryOp", data))
-  .handler(({ data }) => runHost(retryOpProgram(data)));
 
 export const loadMangaDexLibraryProgram = ({ status }: typeof LoadMangaDexLibraryInput.Type) =>
   call(
@@ -348,12 +295,6 @@ export const loadMangaDexLibraryProgram = ({ status }: typeof LoadMangaDexLibrar
     ),
   );
 
-export const loadMangaDexLibrary = createServerFn({ method: "POST" })
-  .validator((data: { status?: MangaDexReadingStatus } | undefined) =>
-    decodeInput(LoadMangaDexLibraryInput, "loadMangaDexLibrary", data ?? {}),
-  )
-  .handler(({ data }) => runHost(loadMangaDexLibraryProgram(data)));
-
 /**
  * Reading stats for a page slice of the MangaDex library. Entries whose stats
  * are not (yet) computable are simply absent from the response.
@@ -369,12 +310,6 @@ export const loadMangaDexStatsProgram = (input: typeof LoadMangaDexStatsInput.Ty
       }).pipe(Effect.map((body): Record<string, MangaDexStat> => body.stats));
 };
 
-export const loadMangaDexStats = createServerFn({ method: "POST" })
-  .validator((data: { ids: readonly string[] }) =>
-    decodeInput(LoadMangaDexStatsInput, "loadMangaDexStats", data),
-  )
-  .handler(({ data }) => runHost(loadMangaDexStatsProgram(data)));
-
 /** Pass "unset" to clear the reading status (null on the MangaDex API). */
 export const setMangaDexStatusProgram = (input: typeof SetMangaDexStatusInput.Type) =>
   call(`/v1/mangadex/status/${encodeURIComponent(input.mangaDexId)}`, OkResponse, {
@@ -384,12 +319,6 @@ export const setMangaDexStatusProgram = (input: typeof SetMangaDexStatusInput.Ty
     Effect.tap(() => invalidateLibraryOverview),
     Effect.asVoid,
   );
-
-export const setMangaDexStatus = createServerFn({ method: "POST" })
-  .validator((data: { mangaDexId: string; status: MangaDexReadingStatus | "unset" }) =>
-    decodeInput(SetMangaDexStatusInput, "setMangaDexStatus", data),
-  )
-  .handler(({ data }) => runHost(setMangaDexStatusProgram(data)));
 
 // ------------------------------------------------------------------
 // Dashboard overview
@@ -470,10 +399,6 @@ export const libraryOverviewProgram = cachedJsonProgram(
   }),
 );
 
-export const getLibraryOverview = createServerFn({ method: "GET" }).handler(() =>
-  runHost(libraryOverviewProgram),
-);
-
 // ------------------------------------------------------------------
 // Upstream auth connections (AniList / MAL / MangaDex)
 // ------------------------------------------------------------------
@@ -497,10 +422,6 @@ const isAuthProvider = (value: string): value is AuthProvider => {
 // A failed load must reach the page; an empty list would render every provider as disconnected.
 export const loadAuthConnectionsProgram = call("/v1/auth", AuthConnectionsResponse);
 
-export const loadAuthConnections = createServerFn({ method: "GET" }).handler(() =>
-  runHost(loadAuthConnectionsProgram),
-);
-
 /**
  * MangaDex password-grant bootstrap. Uses the MANGADEX_* deployment secrets
  * already bound to the sync Worker — never asks the browser for a password.
@@ -509,10 +430,6 @@ export const loadAuthConnections = createServerFn({ method: "GET" }).handler(() 
 export const loginMangaDexProgram = call("/v1/auth/mangadex/login", AuthConnectionSchema, {
   method: "POST",
 }).pipe(Effect.tap(() => invalidateLibraryOverview));
-
-export const loginMangaDex = createServerFn({ method: "POST" }).handler(() =>
-  runHost(loginMangaDexProgram),
-);
 
 /**
  * MAL only — authorization-code flow works from Worker egress.
@@ -529,10 +446,6 @@ export const startMalOAuthProgram = call(
           new AdminError({ message: "OAuth start for mal returned no authorization URL" }),
         ),
   ),
-);
-
-export const startMalOAuth = createServerFn({ method: "POST" }).handler(() =>
-  runHost(startMalOAuthProgram),
 );
 
 /**
@@ -555,12 +468,6 @@ export const importAniListTokenProgram = (input: typeof ImportAniListTokenInput.
       : { method: "POST", body: { accessToken } },
   ).pipe(Effect.tap(() => invalidateLibraryOverview));
 };
-
-export const importAniListToken = createServerFn({ method: "POST" })
-  .validator((data: { accessToken: string; expiresIn?: number }) =>
-    decodeInput(ImportAniListTokenInput, "importAniListToken", data),
-  )
-  .handler(({ data }) => runHost(importAniListTokenProgram(data)));
 
 /**
  * AniList client for the admin browser implicit login: the dedicated admin
@@ -594,9 +501,3 @@ export const disconnectAuthProgram = ({ provider }: typeof DisconnectAuthInput.T
     Effect.map((): AuthConnection => ({ provider, connected: false })),
   );
 };
-
-export const disconnectAuth = createServerFn({ method: "POST" })
-  .validator((data: { provider: AuthProvider }) =>
-    decodeInput(DisconnectAuthInput, "disconnectAuth", data),
-  )
-  .handler(({ data }) => runHost(disconnectAuthProgram(data)));

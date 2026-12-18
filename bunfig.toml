@@ -6,6 +6,7 @@ minimumReleaseAgeExcludes = [
   "@jfalava/ui-brand",
   "@jfalava/ui-og",
   "@jfalava/ui-effect-cli",
+  "@jfalava/ui-effect-ui",
   "@types/node",
   "@effect/tsgo",
   "@effect/tsgo-darwin-arm64",

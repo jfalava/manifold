@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta
+      name="description"
+      content="Manifold admin: library, sync operations and infrastructure on manifold.jfa.dev."
+    />
+    <meta name="theme-color" content="oklch(0.511 0.262 276.966)" />
+    <meta name="author" content="Jorge Fernando Álava" />
+    <link rel="me" href="https://github.com/jfalava" />
+    <title>MANIFOLD/admin</title>
+    <script>
+      // Pre-paint: the colour mode, so the first frame is already in it. Mirrors src/chrome.ts,
+      // which keeps it from here on.
+      (function () {
+        var root = document.documentElement;
+        try {
+          var mode = localStorage.getItem("theme-mode");
+          if (mode !== "light" && mode !== "dark") {
+            mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          root.dataset.mode = mode;
+          root.style.colorScheme = mode;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/entry.ts"></script>
+  </body>
+</html>

@@ -9,7 +9,6 @@ import type { ListStatus } from "@manifold/contract";
 
 export type MangaDexReadingStatus = ListStatus;
 
-// Type alias (not interface) so TanStack Table v9's `TData extends Record<string, any>` constraint accepts it
 export type MangaDexLibraryItem = {
   readonly mangaDexId: string;
   readonly status: string;

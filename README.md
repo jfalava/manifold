@@ -20,7 +20,7 @@ This repository is a monorepo:
 
 - `cli/` — the `manifold` CLI, compiled with Bun for each platform.
 - `api/` — the registry API Worker and its Durable Object.
-- `admin/` — the admin panel, built with TanStack Start on Vite.
+- `admin/` — the admin panel, an Effect UI app on Vite with its API in the same Worker.
 - `router/` — the edge router in front of the API, the admin panel and the docs.
 - `docs/` — the documentation site, built with Astro and Nimbus.
 - `tracker/` — the Paperback tracker extension.
