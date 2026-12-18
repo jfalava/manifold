@@ -1,7 +1,7 @@
+import type { MangaDexLibraryItem } from "@manifold/contract";
 /** @effect-diagnostics asyncFunction:off */
 import { expect, test } from "vitest";
 
-import type { MangaDexLibraryItem } from "../src/lib/mangadex";
 import {
   mergeMangaDexStatusShelf,
   patchMangaDexLibraryEntry,

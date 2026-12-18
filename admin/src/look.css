@@ -436,6 +436,252 @@
         calc(100% - 2rem) 100%;
     }
   }
+
+  /* OMNIBAR --------------------------------------------------------------------------------- */
+
+  .ui-omnibar {
+    @apply min-w-0 flex-1;
+  }
+  .ui-omnibar:not([data-big]) {
+    @apply max-w-3xl;
+  }
+  /* A big bar in a box of capped height, such as the palette's, scrolls only its results. */
+  .ui-omnibar[data-big] {
+    @apply flex min-h-0 flex-col;
+  }
+  .ui-omnibar-field {
+    @apply box-border flex min-h-control-lg min-w-0 flex-wrap items-center gap-control-gap rounded-lg bg-surface py-1 pr-1 pl-3 focus-within:ring-2 focus-within:ring-ring/50;
+  }
+  .ui-omnibar[data-big] > .ui-omnibar-field {
+    @apply min-h-14 py-1.5 pr-1.5;
+  }
+  .ui-omnibar-icon {
+    @apply size-[18px] shrink-0 text-muted-foreground;
+  }
+  .ui-omnibar-chip {
+    @apply flex h-control-sm shrink-0 items-center gap-1 rounded-md bg-nested pr-1 pl-2 text-[0.8125rem] font-medium;
+  }
+  .ui-omnibar-chip[data-scope] {
+    @apply bg-raised;
+  }
+  .ui-omnibar-chip-remove {
+    @apply m-0 grid size-5 place-items-center rounded-sm border-0 bg-foreground/10 p-0 text-inherit hover:bg-foreground/20;
+  }
+  .ui-omnibar-chip-remove svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar-input {
+    @apply m-0 h-control-sm min-w-24 flex-1 border-0 bg-transparent p-0 [font-family:inherit] text-sm text-inherit outline-none placeholder:text-faint placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:appearance-none;
+  }
+  .ui-omnibar[data-big] .ui-omnibar-input {
+    @apply text-base;
+  }
+  .ui-omnibar-slash {
+    @apply hidden lg:contents;
+  }
+  .ui-omnibar-filter {
+    @apply m-0 box-border flex h-control-sm shrink-0 items-center gap-control-gap rounded-md border-0 bg-raised px-control-inset py-0 [font-family:inherit] text-[0.8125rem] leading-[inherit] font-medium text-inherit hover:bg-nested;
+  }
+  .ui-omnibar-filter[aria-expanded="true"] {
+    @apply bg-nested;
+  }
+  .ui-omnibar-filter svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar:not([data-big]) > .ui-omnibar-list {
+    @apply mt-1.5 box-border max-h-[min(32rem,70dvh)] overflow-y-auto rounded-xl bg-raised p-1.5 inset-shadow-lit shadow-overlay;
+  }
+  .ui-omnibar[data-big] > .ui-omnibar-list {
+    @apply mt-3 box-border min-h-0 overflow-y-auto rounded-xl bg-surface p-1.5 inset-shadow-lit;
+  }
+  .ui-omnibar-section {
+    @apply m-0 px-2.5 pt-2.5 pb-1 text-xs font-medium text-faint;
+  }
+  .ui-omnibar-row {
+    @apply m-0 box-border flex min-h-11 w-full items-center gap-2.5 rounded-md border-0 bg-transparent px-2 py-0 text-left [font-family:inherit] text-sm text-inherit;
+  }
+  .ui-omnibar-row[aria-selected="true"] {
+    @apply bg-nested;
+  }
+  .ui-omnibar-lead {
+    @apply size-control shrink-0 rounded-md bg-nested;
+  }
+  span.ui-omnibar-lead {
+    @apply grid place-items-center text-muted-foreground;
+  }
+  img.ui-omnibar-lead {
+    @apply object-cover;
+  }
+  .ui-omnibar-lead svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar-row-text {
+    @apply flex min-w-0 flex-1 items-center gap-2;
+  }
+  .ui-omnibar-row-label {
+    @apply truncate;
+  }
+  .ui-omnibar-row-meta {
+    @apply hidden max-w-[40%] shrink-0 truncate text-xs text-faint sm:block;
+  }
+  .ui-omnibar-empty {
+    @apply m-0 px-2.5 py-3 text-sm text-muted-foreground;
+  }
+  .ui-omnibar-keys {
+    @apply mx-0 mt-1 mb-0 hidden border-t border-background/60 px-2.5 pt-2 pb-1 text-xs text-muted-foreground md:block;
+  }
+  .ui-omnibar-picker {
+    @apply mt-1.5 w-[min(25rem,calc(100vw-1.5rem))] rounded-xl bg-raised inset-shadow-lit shadow-overlay;
+  }
+  .ui-omnibar-picker-head {
+    @apply flex items-center justify-between gap-2 px-3 pt-3;
+  }
+  .ui-omnibar-picker-title {
+    @apply m-0 text-sm font-semibold;
+  }
+  .ui-omnibar-picker-close {
+    @apply m-0 grid size-control place-items-center rounded-md border-0 bg-nested p-0 text-inherit hover:text-foreground;
+  }
+  .ui-omnibar-picker-close svg {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar-groups {
+    @apply flex flex-wrap gap-1 px-3 pt-2.5 pb-2;
+  }
+  .ui-omnibar-options {
+    @apply max-h-80 overflow-y-auto border-t border-background/60 p-1.5;
+  }
+  .ui-omnibar-option {
+    @apply m-0 box-border flex min-h-row w-full items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 py-0 text-left [font-family:inherit] text-sm text-inherit hover:bg-nested;
+  }
+  .ui-omnibar-option-tick {
+    @apply size-5 shrink-0;
+  }
+  .ui-omnibar-option-key {
+    @apply ml-auto font-mono text-xs text-faint;
+  }
+  .ui-omnibar-picker-hint {
+    @apply m-0 border-t border-background/60 px-3 py-2.5 text-xs text-muted-foreground;
+  }
+
+  /* LEDGER ---------------------------------------------------------------------------------- */
+
+  /* The table scrolls sideways in its own box when it is wider than its container. */
+  .ui-ledger {
+    @apply overflow-x-auto;
+  }
+  .ui-ledger-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .ui-ledger-heading,
+  .ui-ledger-cell {
+    @apply px-3 py-cell text-left align-middle first:pl-2 last:pr-2;
+  }
+  :is(.ui-ledger-heading, .ui-ledger-cell)[data-align="end"] {
+    @apply text-right tabular-nums;
+  }
+  .ui-ledger-heading {
+    @apply h-row border-b border-border py-0 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground;
+  }
+  .ui-ledger-cell {
+    @apply font-normal;
+  }
+  .ui-ledger-sort {
+    @apply -mx-1 inline-flex items-center gap-1 rounded-md border-0 bg-transparent px-1 py-0.5 align-middle [font:inherit] text-inherit no-underline outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60;
+  }
+  button.ui-ledger-sort {
+    @apply cursor-pointer;
+  }
+  .ui-ledger-heading[data-align="end"] .ui-ledger-sort {
+    @apply flex-row-reverse;
+  }
+  .ui-ledger-sort-icon {
+    @apply size-5 shrink-0;
+  }
+  .ui-ledger-sort-icon * {
+    stroke-width: 2;
+  }
+  /* An unsorted column shows its arrows faintly on hover. */
+  .ui-ledger-heading:not([aria-sort]) .ui-ledger-sort-icon {
+    @apply opacity-0;
+  }
+  @media (hover: hover) {
+    .ui-ledger-heading:not([aria-sort]) .ui-ledger-sort:hover .ui-ledger-sort-icon {
+      @apply opacity-60;
+    }
+  }
+  /* While a row moves, a line along the top or foot of the row it would land by. */
+  .ui-ledger-row {
+    @apply border-b border-border last:border-b-0 data-moving:opacity-60 data-[drop-position=after]:*:shadow-[inset_0_-2px_0_var(--color-ring)] data-[drop-position=before]:*:shadow-[inset_0_2px_0_var(--color-ring)];
+  }
+  .ui-ledger-empty {
+    @apply px-3 py-6 text-sm text-muted-foreground;
+  }
+  .ui-ledger-handle-heading {
+    @apply w-0 border-b border-border p-0;
+  }
+  .ui-ledger-handle-cell {
+    @apply w-0 py-1 pr-0 pl-1 align-middle;
+  }
+  .ui-ledger-handle {
+    @apply flex size-control cursor-grab touch-none items-center justify-center rounded-md border-0 bg-transparent text-base text-muted-foreground hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring/60 active:cursor-grabbing data-disabled:cursor-default data-disabled:opacity-30 data-moving:bg-nested data-moving:ring-2 data-moving:ring-ring;
+  }
+
+  /* ADMIN PARTS ----------------------------------------------------------------------------- */
+
+  /* A select tinted like a pill of its `data-tone`, as a status that changes on pick. */
+  .tone-select {
+    @apply h-control-sm appearance-none rounded-md border-0 bg-(image:--chevron) bg-size-[1rem] bg-position-[right_0.5rem_center] bg-no-repeat py-0 pr-7 pl-2.5 [font-family:inherit] text-[0.8125rem] font-medium disabled:cursor-progress disabled:opacity-60;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  }
+  .tone-select[data-tone="plain"] {
+    @apply bg-nested text-muted-foreground;
+  }
+  .tone-select[data-tone="red"] {
+    @apply bg-[#f87171]/15 text-[#b91c1c] dark:text-[#fca5a5];
+  }
+  .tone-select[data-tone="orange"] {
+    @apply bg-[#fb923c]/15 text-[#c2410c] dark:text-[#fdba74];
+  }
+  .tone-select[data-tone="green"] {
+    @apply bg-[#4ade80]/15 text-[#15803d] dark:text-[#86efac];
+  }
+  .tone-select[data-tone="blue"] {
+    @apply bg-[#60a5fa]/15 text-[#1d4ed8] dark:text-[#93c5fd];
+  }
+  /* The option list is the platform's, on the page's colours. */
+  .tone-select option {
+    @apply bg-background text-foreground;
+  }
+
+  /* How caught up a title is: quiet when barely started, warmer as it closes in, and a small
+   * celebration at 100%. */
+  .caught-up[data-band="low"] {
+    @apply text-muted-foreground;
+  }
+  .caught-up[data-band="mid"] {
+    @apply text-[#1d4ed8] dark:text-[#93c5fd];
+  }
+  .caught-up[data-band="high"] {
+    @apply text-warning;
+  }
+  .caught-up[data-band="near"] {
+    @apply font-medium text-success;
+  }
+  .caught-up[data-band="done"] {
+    @apply bg-linear-to-r from-fuchsia-500 via-amber-400 to-emerald-400 bg-clip-text font-semibold text-transparent;
+  }
+
+  /* A cover that follows the pointer (`--x`, `--y`): right of it, or left of it where the right
+   * has no room (the 9999 turns the room left into a sign), and centred on it but inside the
+   * viewport. */
+  .hover-cover {
+    @apply pointer-events-none fixed z-50 h-[min(30rem,calc(100dvh-1rem))] w-auto max-w-none rounded-lg shadow-overlay;
+    left: var(--x);
+    top: var(--y);
+    translate: clamp(calc(-100% - 1rem), calc((100vw - var(--x) - 100% - 1.5rem) * 9999), 1rem)
+      clamp(calc(0.5rem - var(--y)), -50%, calc(100dvh - var(--y) - 100% - 0.5rem));
+  }
 }
 
 /* Outside the layer: @property and @keyframes are global. */

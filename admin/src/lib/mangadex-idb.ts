@@ -1,9 +1,10 @@
+import type { MangaDexLibraryItem } from "@manifold/contract";
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalDate:off */
 /** @effect-diagnostics newPromise:off */
 import { isJsonObject, isFiniteNumber, isString } from "@manifold/json";
 
-import type { MangaDexLibraryItem, MangaDexReadingStatus } from "./mangadex";
+import type { MangaDexReadingStatus } from "./mangadex";
 
 const DB_NAME = "manifold-admin-mangadex";
 const DB_VERSION = 1;

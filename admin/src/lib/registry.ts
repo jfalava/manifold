@@ -22,6 +22,8 @@ import type {
   ResponseDecodeError,
   AuthConnection as ContractAuthConnection,
   AuthProvider as ContractAuthProvider,
+  MangaDexEntryStat,
+  MangaDexLibraryItem,
   MangaDexLibrarySummary as ContractMangaDexLibrarySummary,
   OpsSummary as ContractOpsSummary,
   RegistryListEntry,
@@ -42,7 +44,6 @@ import {
   tryPromise,
   workersRuntime,
 } from "./effect-host";
-import type { MangaDexLibraryItem, MangaDexStat } from "./mangadex";
 import type {
   BindProviderInput,
   DisconnectAuthInput,
@@ -303,11 +304,11 @@ export const loadMangaDexStatsProgram = (input: typeof LoadMangaDexStatsInput.Ty
   const ids = [...new Set(input.ids)].slice(0, 200);
 
   return ids.length === 0
-    ? Effect.succeed<Record<string, MangaDexStat>>({})
+    ? Effect.succeed<Record<string, MangaDexEntryStat>>({})
     : call("/v1/mangadex/stats", MangaDexStatsResponse, {
         method: "POST",
         body: { ids },
-      }).pipe(Effect.map((body): Record<string, MangaDexStat> => body.stats));
+      }).pipe(Effect.map((body): Record<string, MangaDexEntryStat> => body.stats));
 };
 
 /** Pass "unset" to clear the reading status (null on the MangaDex API). */

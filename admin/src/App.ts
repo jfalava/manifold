@@ -1,15 +1,7 @@
-import Bookmark02Icon from "@hugeicons/core-free-icons/Bookmark02Icon";
-import CheckListIcon from "@hugeicons/core-free-icons/CheckListIcon";
-import CloudUploadIcon from "@hugeicons/core-free-icons/CloudUploadIcon";
 import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import DashboardSpeed01Icon from "@hugeicons/core-free-icons/DashboardSpeed01Icon";
-import Database01Icon from "@hugeicons/core-free-icons/Database01Icon";
 import GithubIcon from "@hugeicons/core-free-icons/GithubIcon";
-import Key01Icon from "@hugeicons/core-free-icons/Key01Icon";
-import LibraryIcon from "@hugeicons/core-free-icons/LibraryIcon";
-import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon";
 import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon";
-import Queue01Icon from "@hugeicons/core-free-icons/Queue01Icon";
 import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import * as Hotkeys from "@jfalava/ui-effect-ui/hotkeys";
 import { Sidebar, SidebarLabel } from "@jfalava/ui-effect-ui/sidebar";
@@ -27,8 +19,10 @@ import {
   saveThemeMode,
   systemThemeChanges,
 } from "./chrome";
-import { icon } from "./icon";
+import { frame } from "./frame";
 import type { IconData } from "./icon";
+import { navGroups, pageTitles } from "./navigation";
+import { MangaDexLibraryPage } from "./pages/MangaDexLibraryPage";
 import { AdminRoute } from "./routes";
 
 /**
@@ -39,58 +33,11 @@ import { AdminRoute } from "./routes";
 const SOURCE_HREF = "https://github.com/jfalava/manifold";
 const SIDEBAR_SHORTCUT = "Mod+B";
 
-type PageTag = keyof typeof AdminRoute.routes;
-
-const pageTitles: Record<PageTag, string> = {
-  Overview: "Overview",
-  Registry: "Registry",
-  MangaDexLibrary: "MangaDex Library",
-  Operations: "Sync operations",
-  Credentials: "Credentials",
-  DurableObjects: "Durable Objects",
-  Cache: "Cache",
-  Requests: "Requests",
-  AniListCallback: "AniList sign-in",
-  NotFound: "Page not found",
-};
-
 const titleOf = (route: AdminRoute) =>
   AdminRoute.match(
     route,
     Records.map(pageTitles, (title) => () => title),
   );
-
-type NavItem = Readonly<{ tag: PageTag; icon: IconData; href: () => string }>;
-
-// `href` prints under the Router's base, so it is called in the view.
-const navGroups: ReadonlyArray<Readonly<{ label: string; items: ReadonlyArray<NavItem> }>> = [
-  {
-    label: "Library",
-    items: [
-      { tag: "Registry", icon: LibraryIcon, href: () => AdminRoute.Registry.href() },
-      {
-        tag: "MangaDexLibrary",
-        icon: Bookmark02Icon,
-        href: () => AdminRoute.MangaDexLibrary.href(),
-      },
-    ],
-  },
-  {
-    label: "Operations",
-    items: [
-      { tag: "Operations", icon: Queue01Icon, href: () => AdminRoute.Operations.href() },
-      { tag: "Credentials", icon: Key01Icon, href: () => AdminRoute.Credentials.href() },
-    ],
-  },
-  {
-    label: "Infrastructure",
-    items: [
-      { tag: "DurableObjects", icon: Database01Icon, href: () => AdminRoute.DurableObjects.href() },
-      { tag: "Cache", icon: CloudUploadIcon, href: () => AdminRoute.Cache.href() },
-      { tag: "Requests", icon: CheckListIcon, href: () => AdminRoute.Requests.href() },
-    ],
-  },
-];
 
 const themeLabels: Record<ThemeMode, string> = { light: "Light", dark: "Dark", system: "System" };
 const themeIcons: Record<ThemeMode, IconData> = {
@@ -276,34 +223,17 @@ export const App = Html.component({
       closeLabel: "Close",
       children: h.div.class("min-h-dvh md:grid md:grid-cols-[auto_minmax(0,1fr)]").children(
         sidebarView(h, model),
-        h.div.class("min-w-0").children(
-          h.header.class("sticky top-0 z-20 border-b bg-background").children(
-            h.div
-              .class(
-                "mx-auto flex min-h-14 w-full max-w-screen-2xl items-center gap-control-gap px-4 sm:px-6 lg:px-8",
-              )
-              .children(
-                h.button
-                  .attrs({
-                    type: "button",
-                    "aria-label": "Open navigation",
-                    "aria-haspopup": "dialog",
-                  })
-                  .on("click", AppMessage.RequestedOpenDrawer())
-                  .class(
-                    "-ml-2 grid size-control-lg place-items-center rounded-md text-muted-foreground hover:bg-raised hover:text-foreground md:hidden",
-                  )
-                  .children(icon(h, Menu01Icon, "size-5")),
-                h.h1
-                  .class("truncate text-sm font-semibold tracking-tight")
-                  .children(titleOf(model.route)),
-              ),
-          ),
-          h.main
-            .attr("id", "content")
-            .class("mx-auto w-full max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8")
-            .children(pageView(h, model.route)),
-        ),
+        AdminRoute.guards.MangaDexLibrary(model.route)
+          ? MangaDexLibraryPage(h, {
+              key: "mangadex-library",
+              props: {},
+              onEmit: { RequestedNavigation: () => AppMessage.RequestedOpenDrawer() },
+            })
+          : frame(h, {
+              title: titleOf(model.route),
+              onOpenNavigation: AppMessage.RequestedOpenDrawer(),
+              content: pageView(h, model.route),
+            }),
       ),
     }),
 });
