@@ -146,6 +146,19 @@ export const RegistryBackupResponse = Schema.Struct({
 
 export type RegistryBackupResponse = Schema.Schema.Type<typeof RegistryBackupResponse>;
 
+/** One export of the registry to its Artifacts history repo; `commit` is null when nothing changed. */
+export const RegistryHistoryResponse = Schema.Struct({
+  history: Schema.Struct({
+    commit: Schema.NullOr(Schema.NonEmptyString),
+    files: Schema.Finite,
+    added: Schema.Finite,
+    changed: Schema.Finite,
+    removed: Schema.Finite,
+  }),
+});
+
+export type RegistryHistoryResponse = Schema.Schema.Type<typeof RegistryHistoryResponse>;
+
 export const RegistryBackupsResponse = Schema.Struct({
   backups: Schema.Array(RegistryBackupMetadata),
 });

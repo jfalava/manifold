@@ -17,7 +17,24 @@ export const ManifoldSync = Cloudflare.DurableObject<ManifoldSyncClass>("Manifol
 // R2 recovery path along with the Worker.
 export const RegistryBackups = Cloudflare.R2.Bucket("RegistryBackups", {
   name: "manifold-registry-backups",
+  // Nightly backups are for disasters; the live registry keeps every read,
+  // so a year of them is enough.
+  lifecycleRules: [
+    {
+      id: "expire-registry-backups",
+      prefix: "registry/",
+      deleteObjectsTransition: { condition: { type: "Age", maxAge: 365 * 24 * 60 * 60 } },
+    },
+  ],
 }).pipe(RemovalPolicy.retain());
+
+// Token-free history of the registry, one file per entry, which the 03:00 cron
+// commits after the R2 backup. A binding marker only: the first repo the
+// Worker creates makes the namespace. `alchemy dev` binds it remotely, so a
+// dev export writes to the same repo.
+export const RegistryHistory = Cloudflare.Artifacts.Namespace("RegistryHistory", {
+  namespace: "manifold",
+});
 
 // The Store provider discovers and adopts the account store by name; it never
 // creates or rotates secret records and never deletes the shared store. Pinned
@@ -111,6 +128,7 @@ export const ManifoldApi = Cloudflare.Worker("ManifoldApi", {
     MANGADEX_INDEX: MangaDexIndex,
     MANIFOLD_SYNC: ManifoldSync,
     REGISTRY_BACKUPS: RegistryBackups,
+    REGISTRY_HISTORY: RegistryHistory,
     ENVIRONMENT: "production",
   },
 }).pipe(RemovalPolicy.retain());

@@ -30,6 +30,7 @@ import type { AiModels, SecretsStoreSecret, VectorizeIndex } from "@cloudflare/w
 import type { MANGADEX_EMBEDDING_MODEL } from "./mangadex-match";
 import type { MangaDexEntryStat } from "./mangadex-stats";
 import type { OAuthStart } from "./oauth";
+import type { RegistryHistoryFile } from "./registry-history";
 import type {
   ManifoldOAuthAuthorizationInput,
   ManifoldOAuthRedirect,
@@ -117,6 +118,7 @@ export interface ManifoldSyncStub {
   getRegistryEntry(entryId: string): Promise<RegistryListEntry | undefined>;
   registrySummary(): Promise<RegistrySummary>;
   readingTelemetry(): Promise<ReadingTelemetry>;
+  compactReadBursts(): Promise<{ readonly bursts: number; readonly reads: number }>;
   unlinkProvider(entryId: string, provider: string): Promise<RegistryEntry>;
   setListState(entryId: string, input: SetListStateInput): Promise<ListState>;
   getListState(entryId: string): Promise<ListState | undefined>;
@@ -135,6 +137,7 @@ export interface ManifoldSyncStub {
   ): Promise<{ readonly ops: readonly SyncOp[]; readonly total: number }>;
   opsSummary(): Promise<OpsSummary>;
   backupRegistry(): Promise<RegistryBackupMetadata>;
+  registryHistoryFiles(): Promise<readonly RegistryHistoryFile[]>;
   listBackups(): Promise<readonly RegistryBackupMetadata[]>;
   restoreBackup(key: string): Promise<RegistryBackupMetadata>;
   resumeRegistrySync(): Promise<void>;
@@ -160,6 +163,8 @@ export interface Env {
   AI: EmbeddingAi;
   MANGADEX_INDEX: MangaDexVectorIndex;
   REGISTRY_BACKUPS?: R2Bucket;
+  /** Artifacts namespace holding the `registry` history repo. */
+  REGISTRY_HISTORY?: Artifacts;
   MANIFOLD_SYNC: {
     getByName(name: string): ManifoldSyncStub;
   };

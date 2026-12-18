@@ -24,6 +24,7 @@ export const REGISTRY_BACKUP_TABLE_COLUMNS = {
   ],
   provider_links: ["entry_id", "provider", "external_id", "title", "source_name", "updated_at"],
   read_events: ["event_id", "entry_id", "chapter_key", "read_at"],
+  read_bursts: ["entry_id", "started_at", "chapters"],
   progress_state: [
     "entry_id",
     "chapter_key",
@@ -76,6 +77,7 @@ export const REGISTRY_BACKUP_TABLE_NAMES = [
   "canonical_entries",
   "provider_links",
   "read_events",
+  "read_bursts",
   "progress_state",
   "md_status_queue",
   "md_feed_stats",
@@ -248,6 +250,8 @@ export const parseRegistryBackup = (input: JsonValue): RegistryBackup => {
       canonical_entries: parseRows(input.tables.canonical_entries, "canonical_entries"),
       provider_links: parseRows(input.tables.provider_links, "provider_links"),
       read_events: parseRows(input.tables.read_events, "read_events"),
+      // Backups before December 2026 predate compacted bulk marks.
+      read_bursts: parseRows(input.tables.read_bursts ?? [], "read_bursts"),
       progress_state: parseRows(input.tables.progress_state, "progress_state"),
       md_status_queue: parseShelfQueueRows(input.tables.md_status_queue),
       md_feed_stats: parseRows(input.tables.md_feed_stats, "md_feed_stats"),

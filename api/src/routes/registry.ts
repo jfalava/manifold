@@ -13,6 +13,7 @@ import {
   RecordReadInput,
   RegistryEntriesResponse,
   RegistryEntry,
+  RegistryHistoryResponse,
   RegistryListEntry,
   RegistryListResponse,
   RegistryProvider,
@@ -25,6 +26,8 @@ import {
 import { jsonEncoded, boundedInteger, parseJson, routeId, tryPromise } from "../http";
 import type { RouteContext, RouteEffect } from "../http";
 import { getRegistryCanonical } from "../canonical";
+import { epochMillisNow } from "../effect-host";
+import { exportRegistryHistory } from "../registry-history";
 
 export const handleRegistry = (ctx: RouteContext): RouteEffect =>
   Effect.gen(function* () {
@@ -42,6 +45,18 @@ export const handleRegistry = (ctx: RouteContext): RouteEffect =>
 
       return jsonEncoded(RegistryListResponse, {
         entries: yield* tryPromise(() => sync.listRegistry(limit, offset)),
+      });
+    }
+
+    if (
+      path[0] === "v1" &&
+      path[1] === "registry" &&
+      path[2] === "history" &&
+      path.length === 3 &&
+      request.method === "POST"
+    ) {
+      return jsonEncoded(RegistryHistoryResponse, {
+        history: yield* tryPromise(() => exportRegistryHistory(env, epochMillisNow())),
       });
     }
 
