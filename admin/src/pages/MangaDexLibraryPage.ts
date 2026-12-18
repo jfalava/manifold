@@ -6,7 +6,6 @@ import { Ledger, sortRows } from "@jfalava/ui-effect-ui/ledger";
 import type { LedgerColumn, SortKey } from "@jfalava/ui-effect-ui/ledger";
 import { Omnibar, matchesQuery } from "@jfalava/ui-effect-ui/omnibar";
 import type { Condition, Filter } from "@jfalava/ui-effect-ui/omnibar";
-import { Toast } from "@jfalava/ui-effect-ui/toast";
 import { ListStatus, MangaDexEntryStat, MangaDexLibraryItem } from "@manifold/contract";
 import { Clock, Effect, Layer, Option, Schema, Stream } from "effect";
 import { Command, Component, Subscription, UiSchema } from "effect/ui";
@@ -31,6 +30,8 @@ import {
 } from "../lib/mangadex-idb";
 import { navigate, pageIndex, pageTitles } from "../navigation";
 import { AdminRoute } from "../routes";
+
+import { buttonClass, statusTones, toast } from "./parts";
 
 /**
  * The MangaDex library: every followed title in one Ledger, filtered from the header's Omnibar
@@ -422,9 +423,6 @@ const loadStats = (ids: ReadonlyArray<string>) =>
     ),
   );
 
-const toast = (id: string, type: "success" | "error", heading: string, description?: string) =>
-  Toast.RequestedAdd({ toast: { id, type, title: heading, description } });
-
 // VIEW
 
 type H = Html.H<MangaDexLibraryMessage>;
@@ -521,9 +519,6 @@ const errorView = (h: H, error: string) => {
           .children("Open Credentials"),
     );
 };
-
-const buttonClass =
-  "inline-flex h-control shrink-0 items-center gap-control-gap rounded-lg bg-surface px-control-inset text-[0.8125rem] font-medium whitespace-nowrap text-foreground hover:bg-raised disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-surface";
 
 const syncButton = (
   h: H,
@@ -634,14 +629,6 @@ const bandOf = (percent: number) => {
   ];
   return bands.find(([floor]) => percent >= floor)?.[1] ?? "low";
 };
-
-const statusTones = new Map([
-  ["reading", "blue"],
-  ["re_reading", "blue"],
-  ["completed", "green"],
-  ["dropped", "red"],
-  ["on_hold", "orange"],
-]);
 
 const titleCell = (h: H, model: MangaDexLibraryModel, item: Item) => {
   const src = proxiedCoverUrl(item.coverUrl);

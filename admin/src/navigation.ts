@@ -19,6 +19,7 @@ export type PageTag = keyof typeof AdminRoute.routes;
 export const pageTitles: Record<PageTag, string> = {
   Overview: "Overview",
   Registry: "Registry",
+  RegistryEntry: "Registry entry",
   MangaDexLibrary: "MangaDex Library",
   Operations: "Sync operations",
   Credentials: "Credentials",

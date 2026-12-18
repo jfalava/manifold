@@ -113,6 +113,7 @@ export interface ManifoldSyncStub {
   ingestCandidate(input: IngestCandidateInput): Promise<RegistryEntry>;
   searchRegistry(query: string, limit?: number): Promise<readonly RegistryEntry[]>;
   listRegistry(limit?: number, offset?: number): Promise<readonly RegistryListEntry[]>;
+  getRegistryEntry(entryId: string): Promise<RegistryListEntry | undefined>;
   registrySummary(): Promise<RegistrySummary>;
   unlinkProvider(entryId: string, provider: string): Promise<RegistryEntry>;
   setListState(entryId: string, input: SetListStateInput): Promise<ListState>;

@@ -81,6 +81,7 @@ import {
   linkProvider,
   listEntries,
   listRegistry,
+  getRegistryEntry,
   registrySummary,
   searchRegistry,
   unlinkProvider,
@@ -348,6 +349,10 @@ export class ManifoldSync extends DurableObject<Env> {
 
   async listRegistry(limit = 500, offset = 0): Promise<readonly RegistryListEntry[]> {
     return listRegistry(this.host(), limit, offset);
+  }
+
+  async getRegistryEntry(entryId: string): Promise<RegistryListEntry | undefined> {
+    return getRegistryEntry(this.host(), entryId);
   }
 
   async registrySummary(): Promise<RegistrySummary> {

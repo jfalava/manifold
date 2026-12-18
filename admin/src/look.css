@@ -672,6 +672,42 @@
     @apply bg-linear-to-r from-fuchsia-500 via-amber-400 to-emerald-400 bg-clip-text font-semibold text-transparent;
   }
 
+  /* A registry entry's links: filled for a provider it is linked to, outlined for one it lacks. */
+  .link-chip {
+    @apply inline-flex h-5 min-w-7 items-center justify-center rounded-sm bg-primary/15 px-1 font-mono text-[0.625rem] font-semibold text-primary;
+  }
+  .link-chip[data-off] {
+    @apply bg-transparent font-normal text-faint inset-ring inset-ring-border;
+  }
+
+  /* A number edited in its table cell; `aria-invalid` once a value is refused. */
+  .cell-input {
+    @apply h-control-sm w-16 rounded-md border-0 bg-transparent px-2 text-right text-[0.8125rem] tabular-nums inset-ring inset-ring-transparent placeholder:text-faint hover:inset-ring-border focus:bg-background focus:inset-ring-ring focus:outline-none disabled:cursor-default disabled:text-muted-foreground disabled:hover:inset-ring-transparent;
+  }
+  .cell-input[aria-invalid="true"] {
+    @apply inset-ring-destructive;
+  }
+  .cell-input[data-saving] {
+    @apply cursor-progress opacity-60;
+  }
+
+  /* An entry page's field; `data-changed` once it differs from what is stored. */
+  .entry-field {
+    @apply grid gap-1.5 text-[0.8125rem];
+  }
+  .entry-field :is(input, select, textarea) {
+    @apply h-control w-full rounded-lg border-0 bg-background px-control-inset [font-family:inherit] text-sm inset-ring inset-ring-border focus:inset-ring-ring focus:outline-none disabled:cursor-default disabled:text-muted-foreground;
+  }
+  .entry-field textarea {
+    @apply h-auto min-h-20 py-2;
+  }
+  .entry-field[data-changed] :is(input, select, textarea) {
+    @apply inset-ring-primary;
+  }
+  .entry-field[data-invalid] :is(input, select, textarea) {
+    @apply inset-ring-destructive;
+  }
+
   /* A cover that follows the pointer (`--x`, `--y`): right of it, or left of it where the right
    * has no room (the 9999 turns the room left into a sign), and centred on it but inside the
    * viewport. */

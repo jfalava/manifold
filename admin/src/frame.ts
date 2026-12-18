@@ -5,7 +5,8 @@ import type { Html } from "effect/ui/html";
 import { icon } from "./icon";
 
 export type FrameConfig<M, R = never> = Readonly<{
-  title: string;
+  /** The page's name, or a trail of links ending in it. */
+  title: View.Input<M>;
   /** Opens the sidebar's drawer on phones. */
   onOpenNavigation: M;
   /** The page's search, beside the title; it takes its own row on phones. */

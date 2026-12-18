@@ -23,6 +23,8 @@ import { frame } from "./frame";
 import type { IconData } from "./icon";
 import { navGroups, pageTitles } from "./navigation";
 import { MangaDexLibraryPage } from "./pages/MangaDexLibraryPage";
+import { RegistryEntryPage } from "./pages/RegistryEntryPage";
+import { RegistryPage } from "./pages/RegistryPage";
 import { AdminRoute } from "./routes";
 
 /**
@@ -171,6 +173,27 @@ const pageView = (h: Html.H<AppMessage>, route: AdminRoute) =>
             .children(`${titleOf(route)} is being rebuilt and is not here yet.`),
         );
 
+const onEmit = { RequestedNavigation: () => AppMessage.RequestedOpenDrawer() };
+
+/** The ported page for the route, or the placeholder in the frame. */
+const routeView = (h: Html.H<AppMessage>, route: AdminRoute) => {
+  if (AdminRoute.guards.MangaDexLibrary(route)) {
+    return MangaDexLibraryPage(h, { key: "mangadex-library", props: {}, onEmit });
+  }
+  if (AdminRoute.guards.Registry(route)) {
+    return RegistryPage(h, { key: "registry", props: {}, onEmit });
+  }
+  if (AdminRoute.guards.RegistryEntry(route)) {
+    const { id } = route.params;
+    return RegistryEntryPage(h, { key: `registry-entry-${id}`, props: { id }, onEmit });
+  }
+  return frame(h, {
+    title: titleOf(route),
+    onOpenNavigation: AppMessage.RequestedOpenDrawer(),
+    content: pageView(h, route),
+  });
+};
+
 export const App = Html.component({
   name: "AdminApp",
   props: Schema.Struct({ route: AdminRoute, theme: ThemeMode, isRailCollapsed: Schema.Boolean }),
@@ -221,19 +244,8 @@ export const App = Html.component({
     Toasts(h, {
       label: "Notifications",
       closeLabel: "Close",
-      children: h.div.class("min-h-dvh md:grid md:grid-cols-[auto_minmax(0,1fr)]").children(
-        sidebarView(h, model),
-        AdminRoute.guards.MangaDexLibrary(model.route)
-          ? MangaDexLibraryPage(h, {
-              key: "mangadex-library",
-              props: {},
-              onEmit: { RequestedNavigation: () => AppMessage.RequestedOpenDrawer() },
-            })
-          : frame(h, {
-              title: titleOf(model.route),
-              onOpenNavigation: AppMessage.RequestedOpenDrawer(),
-              content: pageView(h, model.route),
-            }),
-      ),
+      children: h.div
+        .class("min-h-dvh md:grid md:grid-cols-[auto_minmax(0,1fr)]")
+        .children(sidebarView(h, model), routeView(h, model.route)),
     }),
 });

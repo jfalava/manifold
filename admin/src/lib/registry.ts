@@ -2,11 +2,13 @@ import {
   AuthConnection as AuthConnectionSchema,
   AuthConnectionsResponse,
   AuthDisconnectedResponse,
+  CanonicalSearchResponse,
   decodeResponseEffect,
   EventsListResponse,
   ListState,
   MangaDexLibraryResponse,
   MangaDexLibrarySummaryResponse,
+  MangaDexMatchResult,
   MangaDexStatsResponse,
   MangaDexTitleRefresh,
   OAuthStart,
@@ -15,6 +17,7 @@ import {
   OpsListResponse,
   OpsSummaryResponse,
   RegistryEntry as ContractRegistryEntry,
+  RegistryListEntry as RegistryListEntrySchema,
   RegistryListResponse,
   RegistrySummaryResponse,
   SyncOp,
@@ -35,7 +38,12 @@ import { isJsonObject, isJsonValue, isString, manifoldUserAgent } from "@manifol
 import { DateTime, Effect, Option, Schema } from "effect";
 
 import { LibraryOverview as LibraryOverviewSchema } from "../api";
-import type { LibraryOverview, OperationsResult, RegistryResult } from "../api";
+import type {
+  LibraryOverview,
+  OperationsResult,
+  RegistryEntryDetail,
+  RegistryResult,
+} from "../api";
 
 import {
   AdminError,
@@ -51,10 +59,13 @@ import type {
   ImportAniListTokenInput,
   LoadMangaDexLibraryInput,
   LoadMangaDexStatsInput,
+  LoadRegistryEntryInput,
+  MatchMangaDexInput,
   RefreshMangaDexTitleInput,
   NukeEntryInput,
   RetryOpInput,
   SaveListStateInput,
+  SearchMalInput,
   SetMangaDexStatusInput,
   UnlinkProviderInput,
 } from "./registry-inputs";
@@ -253,10 +264,86 @@ export const saveListStateProgram = ({ entryId, ...patch }: typeof SaveListState
     body: { ...patch, origin: "admin" },
   }).pipe(Effect.tap(() => invalidateLibraryOverview));
 
+/** Entry events the entry page lists, newest first. */
+export const ENTRY_EVENTS_LIMIT = 100;
+
+export const loadRegistryEntryProgram = ({ id }: typeof LoadRegistryEntryInput.Type) => {
+  const entryId = encodeURIComponent(id);
+
+  return Effect.all(
+    [
+      call(`/v1/entries/${entryId}/detail`, RegistryListEntrySchema),
+      call(`/v1/events?entryId=${entryId}&limit=${ENTRY_EVENTS_LIMIT}`, EventsListResponse),
+    ],
+    { concurrency: "unbounded" },
+  ).pipe(Effect.map(([entry, { events }]): RegistryEntryDetail => ({ entry, events })));
+};
+
+/** MAL's search, which fails with MAL's own message when it found nothing because it failed. */
+export const searchMalProgram = ({ q }: typeof SearchMalInput.Type) =>
+  call(
+    `/v1/canonical/search?q=${encodeURIComponent(q)}&provider=mal&limit=10`,
+    CanonicalSearchResponse,
+  ).pipe(
+    Effect.flatMap((body) => {
+      const failure = body.providers.find((provider) => provider.error !== undefined)?.error;
+
+      return body.results.length === 0 && failure !== undefined
+        ? Effect.fail(new AdminError({ message: `MAL search failed: ${failure.message}` }))
+        : Effect.succeed(body.results);
+    }),
+  );
+
+/**
+ * The MangaDex matcher starts from the entry's AniList or MAL identity: the one it was created
+ * from, or else a link.
+ */
+export const matchMangaDexProgram = ({ entryId }: typeof MatchMangaDexInput.Type) =>
+  call(`/v1/entries/${encodeURIComponent(entryId)}`, ContractRegistryEntry).pipe(
+    Effect.flatMap((entry) => {
+      const linked = (provider: string) =>
+        entry.providers.find((link) => link.provider === provider)?.externalId;
+      const anilist = linked("anilist");
+      const mal = linked("mal");
+      const [identity] = [
+        ...(entry.provider === "local" ? [] : [{ provider: entry.provider, id: entry.providerId }]),
+        ...(anilist === undefined ? [] : [{ provider: "anilist" as const, id: anilist }]),
+        ...(mal === undefined ? [] : [{ provider: "mal" as const, id: mal }]),
+      ];
+
+      if (identity === undefined) {
+        return Effect.fail(
+          new AdminError({
+            message: "Link AniList or MAL first: the MangaDex matcher starts from one of them",
+          }),
+        );
+      }
+
+      return call("/v1/canonical/mangadex/resolve", MangaDexMatchResult, {
+        method: "POST",
+        body: {
+          id: entry.id,
+          provider: identity.provider,
+          providerId: identity.id,
+          title: entry.title,
+          aliases: [],
+          externalIds: {
+            ...(anilist !== undefined && { anilist }),
+            ...(mal !== undefined && { mal }),
+          },
+        },
+      });
+    }),
+  );
+
+/**
+ * Binds an external id, refused when another entry owns it: the API would otherwise move it off
+ * that entry without a word.
+ */
 export const bindProviderProgram = (input: typeof BindProviderInput.Type) =>
   call(`/v1/entries/${encodeURIComponent(input.entryId)}/providers`, ContractRegistryEntry, {
     method: "POST",
-    body: { provider: input.provider, externalId: input.externalId },
+    body: { provider: input.provider, externalId: input.externalId, onConflict: "reject" },
   }).pipe(Effect.tap(() => invalidateLibraryOverview));
 
 export const unlinkProviderProgram = (input: typeof UnlinkProviderInput.Type) =>

@@ -6,12 +6,14 @@
 import {
   AuthConnection,
   AuthConnectionsResponse,
+  CanonicalSearchHit,
   ListEvent,
   ListState,
   ListStatus,
   MangaDexEntryStat,
   MangaDexLibraryItem,
   MangaDexLibrarySummary,
+  MangaDexMatchResult,
   MangaDexTitleRefresh,
   OkWithListStateResponse,
   OpsSummary,
@@ -28,10 +30,13 @@ import {
   DisconnectAuthInput,
   ImportAniListTokenInput,
   LoadMangaDexStatsInput,
+  LoadRegistryEntryInput,
+  MatchMangaDexInput,
   RefreshMangaDexTitleInput,
   NukeEntryInput,
   RetryOpInput,
   SaveListStateInput,
+  SearchMalInput,
   SetMangaDexStatusInput,
   UnlinkProviderInput,
 } from "./lib/registry-inputs";
@@ -58,6 +63,13 @@ export const RegistryResult = Schema.Struct({
 });
 export type RegistryResult = typeof RegistryResult.Type;
 
+/** One entry as the registry lists it, and its newest list events. */
+export const RegistryEntryDetail = Schema.Struct({
+  entry: RegistryListEntry,
+  events: Schema.Array(ListEvent),
+});
+export type RegistryEntryDetail = typeof RegistryEntryDetail.Type;
+
 /** Failed ops and recent list events; each list fails on its own. */
 export const OperationsResult = Schema.Struct({
   ops: Schema.Array(SyncOp),
@@ -81,6 +93,21 @@ export type LibraryOverview = typeof LibraryOverview.Type;
 export class RegistryApi extends HttpApiGroup.make("registry").add(
   HttpApiEndpoint.get("list", "/admin/api/registry", { success: RegistryResult, error }),
   HttpApiEndpoint.get("overview", "/admin/api/overview", { success: LibraryOverview, error }),
+  HttpApiEndpoint.get("entry", "/admin/api/registry/entry", {
+    query: LoadRegistryEntryInput.fields,
+    success: RegistryEntryDetail,
+    error,
+  }),
+  HttpApiEndpoint.get("searchMal", "/admin/api/registry/search/mal", {
+    query: SearchMalInput.fields,
+    success: Schema.Array(CanonicalSearchHit),
+    error,
+  }),
+  HttpApiEndpoint.post("matchMangaDex", "/admin/api/registry/match/mangadex", {
+    payload: MatchMangaDexInput,
+    success: MangaDexMatchResult,
+    error,
+  }),
   HttpApiEndpoint.post("saveListState", "/admin/api/registry/list-state", {
     payload: SaveListStateInput,
     success: ListState,

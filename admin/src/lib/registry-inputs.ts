@@ -26,6 +26,15 @@ export const BindProviderInput = Schema.Struct({
   externalId: Schema.NonEmptyString,
 });
 
+/** The entry page: an entry's row and its history. */
+export const LoadRegistryEntryInput = Schema.Struct({ id: Schema.NonEmptyString });
+
+/** MAL's titles for Find; AniList refuses the Worker, so its ids come from MAL's links. */
+export const SearchMalInput = Schema.Struct({ q: Schema.NonEmptyString });
+
+/** MangaDex titles that may be the entry, matched from its AniList or MAL identity. */
+export const MatchMangaDexInput = Schema.Struct({ entryId: Schema.NonEmptyString });
+
 export const UnlinkProviderInput = Schema.Struct({
   entryId: Schema.NonEmptyString,
   provider: RegistryProvider,
