@@ -3,7 +3,7 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
 import { Ledger, sortRows } from "@jfalava/ui-effect-ui/ledger";
 import type { LedgerColumn, SortKey } from "@jfalava/ui-effect-ui/ledger";
-import { SyncOp } from "@manifold/contract";
+import { OpsSummary, SyncOp } from "@manifold/contract";
 import { Effect, Layer, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -29,7 +29,9 @@ import { buttonClass, smallButtonClass, toast, when } from "./parts";
  * Sync operations: the ops that failed at least once, retrying, failed or blocked, newest first.
  * Each row says what the op was sent to do, links its entry, and has Retry, which queues it
  * again from its first attempt and takes it off the list. State and target filters show once
- * there is more than one error. Events are not listed here: an entry's page has its history.
+ * there is more than one error. Above them, the outbox: how many ops wait to sync and since
+ * when, and the MangaDex shelf queue, whose rows are not ops. Events are not listed here: an
+ * entry's page has its history.
  */
 
 const title = pageTitles.Operations;
@@ -48,6 +50,7 @@ export const OperationsModel = Schema.Struct({
   ops: Schema.Array(SyncOp),
   /** Every failed op, of which `ops` may hold only the newest. */
   total: Schema.Finite,
+  summary: Schema.NullOr(OpsSummary),
   isLoaded: Schema.Boolean,
   isLoading: Schema.Boolean,
   error: Schema.NullOr(Schema.String),
@@ -59,7 +62,7 @@ export const OperationsModel = Schema.Struct({
 export type OperationsModel = typeof OperationsModel.Type;
 
 export const OperationsMessage = UiSchema.TaggedEnum({
-  GotOps: { ops: Schema.Array(SyncOp), total: Schema.Finite },
+  GotOps: { ops: Schema.Array(SyncOp), total: Schema.Finite, summary: OpsSummary },
   FailedLoad: { error: Schema.String },
   ClickedReload: {},
   ToggledState: { state: ErrorState },
@@ -111,7 +114,7 @@ class LoadOps extends Command.Service<LoadOps>()("admin/operations/LoadOps", {
       const client = yield* AdminClient;
       return () =>
         client.operations.list().pipe(
-          Effect.map(({ ops, total }) => Message.GotOps({ ops, total })),
+          Effect.map(({ ops, total, summary }) => Message.GotOps({ ops, total, summary })),
           Effect.catch((error) => Effect.succeed(Message.FailedLoad({ error: errorText(error) }))),
         );
     }),
@@ -327,6 +330,42 @@ const summaryView = (h: H, model: Model) => {
   );
 };
 
+const outboxItem = (h: H, label: string, value: string) =>
+  h.span.children(h.span.class("text-muted-foreground").children(`${label} `), value);
+
+/** What waits to sync: ops by their oldest, and the MangaDex shelf queue, which has no op rows. */
+const outboxView = (h: H, summary: OpsSummary) => {
+  const pending = summary.states.pending ?? 0;
+  return h.div
+    .attrs({ role: "group", "aria-label": "Outbox" })
+    .class("grid gap-1 rounded-xl bg-surface p-card text-[0.8125rem] inset-shadow-lit")
+    .children(
+      h.div
+        .class("flex flex-wrap gap-x-6 gap-y-1 tabular-nums")
+        .children(
+          outboxItem(
+            h,
+            "Waiting to sync",
+            summary.oldestPendingAt === null
+              ? `${pending} ${pending === 1 ? "op" : "ops"}`
+              : `${pending} ${pending === 1 ? "op" : "ops"}, the oldest since ${when(summary.oldestPendingAt)}`,
+          ),
+          outboxItem(
+            h,
+            "MangaDex shelf",
+            `${summary.shelfPending} waiting, ${summary.shelfBlocked} blocked`,
+          ),
+        ),
+      summary.shelfLastBlockedError !== null &&
+        h.p
+          .class("m-0 break-words text-destructive")
+          .children(
+            h.strong.class("font-semibold").children("Shelf blocked: "),
+            summary.shelfLastBlockedError,
+          ),
+    );
+};
+
 const emptyView = (h: H) =>
   h.div
     .class(
@@ -354,10 +393,12 @@ const errorView = (h: H, error: string) =>
 
 const contentView = (h: H, model: Model) => {
   const hasOps = model.ops.length > 0;
+  const isShelfBlocked = (model.summary?.shelfBlocked ?? 0) > 0;
   return h.div.class("grid gap-card").children(
     model.error !== null && errorView(h, model.error),
     summaryView(h, model),
-    model.isLoaded && !hasOps && model.error === null && emptyView(h),
+    model.summary !== null && outboxView(h, model.summary),
+    model.isLoaded && !hasOps && !isShelfBlocked && model.error === null && emptyView(h),
     model.ops.length > 1 && filtersView(h, model),
     hasOps &&
       Ledger(h, {
@@ -388,6 +429,7 @@ export const OperationsPage = Html.component({
       $.set({
         ops: [],
         total: 0,
+        summary: null,
         isLoaded: false,
         isLoading: true,
         error: null,
@@ -397,8 +439,8 @@ export const OperationsPage = Html.component({
         retrying: [],
       }).run(LoadOps.make({})),
     update: {
-      GotOps: ($, { ops, total }) =>
-        $.evolve({ ops, total, isLoaded: true, isLoading: false, error: null }),
+      GotOps: ($, { ops, total, summary }) =>
+        $.evolve({ ops, total, summary, isLoaded: true, isLoading: false, error: null }),
       FailedLoad: ($, { error }) => $.evolve({ isLoaded: true, isLoading: false, error }),
       ClickedReload: ($) =>
         $.model.isLoading ? $.model : $.evolve({ isLoading: true }).run(LoadOps.make({})),
@@ -410,22 +452,25 @@ export const OperationsPage = Html.component({
         $.model.retrying.includes(opId)
           ? $.model
           : $.evolve({ retrying: [...$.model.retrying, opId] }).run(RetryOp.make({ opId })),
-      // A retried op is pending without an error, so it is no longer one of these.
+      // A retried op is pending without an error, so it is no longer one of these. The outbox is
+      // read again, since the op now waits to sync.
       Retried: ($, { opId }) => {
         const op = $.model.ops.find((item) => item.opId === opId);
         return $.evolve({
           ops: $.model.ops.filter((item) => item.opId !== opId),
           total: Math.max(0, $.model.total - 1),
           retrying: $.model.retrying.filter((item) => item !== opId),
-        }).send(
-          ToastProvider,
-          toast(
-            `operations-retry-${opId}`,
-            "success",
-            "Queued again",
-            op === undefined ? undefined : describeOp(op),
-          ),
-        );
+        })
+          .run(LoadOps.make({}))
+          .send(
+            ToastProvider,
+            toast(
+              `operations-retry-${opId}`,
+              "success",
+              "Queued again",
+              op === undefined ? undefined : describeOp(op),
+            ),
+          );
       },
       FailedRetry: ($, { opId, error }) =>
         $.evolve({ retrying: $.model.retrying.filter((item) => item !== opId) }).send(

@@ -12,9 +12,6 @@ export const AdminRoute = Route.union({
   MangaDexLibrary: Route.make("/mangadex-library"),
   Operations: Route.make("/operations"),
   Credentials: Route.make("/credentials"),
-  DurableObjects: Route.make("/durable-objects"),
-  Cache: Route.make("/cache"),
-  Requests: Route.make("/requests"),
   // AniList's registered redirect for the admin app (lib/registry.ts); it imports the token.
   AniListCallback: Route.make("/api/anilist/callback"),
   NotFound: Route.make("/*"),

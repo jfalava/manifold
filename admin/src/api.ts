@@ -74,6 +74,8 @@ export type RegistryEntryDetail = typeof RegistryEntryDetail.Type;
 export const OperationsResult = Schema.Struct({
   ops: Schema.Array(SyncOp),
   total: Schema.Finite,
+  /** The outbox: every op by state, and the MangaDex shelf queue, which has no op rows. */
+  summary: OpsSummary,
 });
 export type OperationsResult = typeof OperationsResult.Type;
 
@@ -192,84 +194,9 @@ export class AuthApi extends HttpApiGroup.make("auth").add(
   }),
 ) {}
 
-// ------------------------------------------------------------------
-// Cloudflare analytics
-// ------------------------------------------------------------------
-
-export const LogicalWorker = Schema.Literals([
-  "ManifoldRouter",
-  "ManifoldApi",
-  "ManifoldDocs",
-  "manifold-admin",
-]);
-export type LogicalWorker = typeof LogicalWorker.Type;
-
-export const WorkerTraffic = Schema.Struct({ requests: Schema.Finite, errors: Schema.Finite });
-export type WorkerTraffic = typeof WorkerTraffic.Type;
-
-export const HourlyPoint = Schema.Struct({
-  hour: Schema.String,
-  requests: Schema.Finite,
-  errors: Schema.Finite,
-});
-export type HourlyPoint = typeof HourlyPoint.Type;
-
-export const AnalyticsSnapshot = Schema.Struct({
-  ok: Schema.Boolean,
-  reason: Schema.NullOr(Schema.String),
-  fetchedAt: Schema.String,
-  workerTraffic: Schema.Record(LogicalWorker, Schema.optionalKey(WorkerTraffic)),
-  totalRequests: Schema.Finite,
-  totalErrors: Schema.Finite,
-  doRequests: Schema.Finite,
-  doStoredBytes: Schema.NullOr(Schema.Finite),
-  hourly: Schema.Record(LogicalWorker, Schema.Array(HourlyPoint)),
-});
-export type AnalyticsSnapshot = typeof AnalyticsSnapshot.Type;
-
-export const CacheStatusSlice = Schema.Struct({
-  status: Schema.String,
-  requests: Schema.Finite,
-  bytes: Schema.Finite,
-});
-export type CacheStatusSlice = typeof CacheStatusSlice.Type;
-
-export const SurfaceCacheStat = Schema.Struct({
-  surface: Schema.String,
-  pathPrefix: Schema.String,
-  requests: Schema.Finite,
-  hits: Schema.Finite,
-  misses: Schema.Finite,
-  uncacheable: Schema.Finite,
-  bytes: Schema.Finite,
-});
-export type SurfaceCacheStat = typeof SurfaceCacheStat.Type;
-
-export const CacheSnapshot = Schema.Struct({
-  ok: Schema.Boolean,
-  reason: Schema.NullOr(Schema.String),
-  fetchedAt: Schema.String,
-  windowHours: Schema.Finite,
-  statuses: Schema.Array(CacheStatusSlice),
-  surfaces: Schema.Array(SurfaceCacheStat),
-  totalRequests: Schema.Finite,
-  totalBytes: Schema.Finite,
-  /** Requests the edge could cache (everything but none/dynamic/bypass). */
-  cacheableRequests: Schema.Finite,
-  cacheHits: Schema.Finite,
-  cachedBytes: Schema.Finite,
-});
-export type CacheSnapshot = typeof CacheSnapshot.Type;
-
-export class AnalyticsApi extends HttpApiGroup.make("analytics").add(
-  HttpApiEndpoint.get("workers", "/admin/api/analytics", { success: AnalyticsSnapshot, error }),
-  HttpApiEndpoint.get("cache", "/admin/api/cache", { success: CacheSnapshot, error }),
-) {}
-
 export class AdminApi extends HttpApi.make("admin").add(
   RegistryApi,
   OperationsApi,
   MangaDexApi,
   AuthApi,
-  AnalyticsApi,
 ) {}

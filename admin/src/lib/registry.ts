@@ -222,10 +222,19 @@ export const loadRegistryProgram = capture("registry", loadAllEntries()).pipe(
 /** Failed ops the page lists; the API returns the newest up to this, and counts them all. */
 export const OPS_LIST_LIMIT = 500;
 
-export const loadOperationsProgram = call(
-  `/v1/ops?state=error&limit=${OPS_LIST_LIMIT}`,
-  OpsListResponse,
-).pipe(Effect.map(({ ops, total }): OperationsResult => ({ ops, total: total ?? ops.length })));
+export const loadOperationsProgram = Effect.all(
+  [
+    call(`/v1/ops?state=error&limit=${OPS_LIST_LIMIT}`, OpsListResponse),
+    call("/v1/ops/summary", OpsSummaryResponse),
+  ],
+  { concurrency: "unbounded" },
+).pipe(
+  Effect.map(([{ ops, total }, { summary }]): OperationsResult => ({
+    ops,
+    total: total ?? ops.length,
+    summary,
+  })),
+);
 
 export const saveListStateProgram = ({ entryId, ...patch }: typeof SaveListStateInput.Type) =>
   call(`/v1/entries/${encodeURIComponent(entryId)}/list-state`, ListState, {

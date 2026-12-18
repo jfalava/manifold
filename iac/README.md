@@ -18,7 +18,6 @@ secrets with the Workers scope:
 | `MANIFOLD_MANGADEX_CLIENT_SECRET`        | `MANIFOLD_MANGADEX_CLIENT_SECRET`        | api        |
 | `MANIFOLD_MANGADEX_USERNAME`             | `MANIFOLD_MANGADEX_USERNAME`             | api        |
 | `MANIFOLD_MANGADEX_PASSWORD`             | `MANIFOLD_MANGADEX_PASSWORD`             | api        |
-| `MANIFOLD_ADMIN_PANEL_ANALYTICS_API`     | `MANIFOLD_ADMIN_PANEL_ANALYTICS_API`     | admin      |
 
 Public identifiers are store-bound too — OAuth client IDs, the redirect base
 URL, and the GitHub access gate are the same kind of deployment-wide config and
@@ -98,7 +97,6 @@ With explicit operator approval, pause concurrent deployments and, from
 4. List state again to verify the rows are absent and the Cloudflare secrets
    still exist. Run `bun run plan`; it must bind existing secrets without
    creating, updating, or deleting store secrets. Deploy only this migrated
-   code, then verify OAuth callbacks, MangaDex auth, and the admin analytics
-   panel.
+   code, then verify OAuth callbacks, MangaDex auth, and the admin.
 5. Strip the `MANIFOLD_*` secret values from `iac/.env` afterwards; the
    binding-only code no longer reads them.

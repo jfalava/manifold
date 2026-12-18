@@ -11,7 +11,6 @@ import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 
 import { AdminApi, ApiFailure } from "./api";
-import { analyticsSnapshotProgram, cacheSnapshotProgram } from "./lib/analytics";
 import {
   ANILIST_IMPLICIT_CALLBACK_PATH,
   bindProviderProgram,
@@ -89,22 +88,9 @@ const AuthHandlers = HttpApiBuilder.group(AdminApi, "auth", (handlers) =>
   }),
 );
 
-const AnalyticsHandlers = HttpApiBuilder.group(AdminApi, "analytics", (handlers) =>
-  handlers.handleAll({
-    workers: () => relay(analyticsSnapshotProgram),
-    cache: () => relay(cacheSnapshotProgram),
-  }),
-);
-
 const { handler } = HttpRouter.toWebHandler(
   HttpApiBuilder.layer(AdminApi).pipe(
-    Layer.provide([
-      RegistryHandlers,
-      OperationsHandlers,
-      MangaDexHandlers,
-      AuthHandlers,
-      AnalyticsHandlers,
-    ]),
+    Layer.provide([RegistryHandlers, OperationsHandlers, MangaDexHandlers, AuthHandlers]),
     Layer.provide(HttpServer.layerServices),
   ),
   { disableLogger: true },

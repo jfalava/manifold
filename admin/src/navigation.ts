@@ -1,7 +1,4 @@
 import Bookmark02Icon from "@hugeicons/core-free-icons/Bookmark02Icon";
-import CheckListIcon from "@hugeicons/core-free-icons/CheckListIcon";
-import CloudUploadIcon from "@hugeicons/core-free-icons/CloudUploadIcon";
-import Database01Icon from "@hugeicons/core-free-icons/Database01Icon";
 import Key01Icon from "@hugeicons/core-free-icons/Key01Icon";
 import LibraryIcon from "@hugeicons/core-free-icons/LibraryIcon";
 import Queue01Icon from "@hugeicons/core-free-icons/Queue01Icon";
@@ -23,9 +20,6 @@ export const pageTitles: Record<PageTag, string> = {
   MangaDexLibrary: "MangaDex Library",
   Operations: "Sync operations",
   Credentials: "Credentials",
-  DurableObjects: "Durable Objects",
-  Cache: "Cache",
-  Requests: "Requests",
   AniListCallback: "AniList sign-in",
   NotFound: "Page not found",
 };
@@ -51,18 +45,6 @@ export const navGroups: ReadonlyArray<Readonly<{ label: string; items: ReadonlyA
       items: [
         { tag: "Operations", icon: Queue01Icon, href: () => AdminRoute.Operations.href() },
         { tag: "Credentials", icon: Key01Icon, href: () => AdminRoute.Credentials.href() },
-      ],
-    },
-    {
-      label: "Infrastructure",
-      items: [
-        {
-          tag: "DurableObjects",
-          icon: Database01Icon,
-          href: () => AdminRoute.DurableObjects.href(),
-        },
-        { tag: "Cache", icon: CloudUploadIcon, href: () => AdminRoute.Cache.href() },
-        { tag: "Requests", icon: CheckListIcon, href: () => AdminRoute.Requests.href() },
       ],
     },
   ];
