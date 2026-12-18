@@ -76,6 +76,8 @@ import {
   loginMangaDex,
 } from "./auth";
 import { backupRegistry, listBackups, restoreBackup, resumeRegistrySync } from "./backup";
+import { registryHistoryFiles } from "./registry-history";
+import type { RegistryHistoryFile } from "../registry-history";
 import {
   getEntry,
   getProgress,
@@ -260,6 +262,10 @@ export class ManifoldSync extends DurableObject<Env> {
 
   async backupRegistry(): Promise<RegistryBackupMetadata> {
     return backupRegistry(this.host());
+  }
+
+  async registryHistoryFiles(): Promise<readonly RegistryHistoryFile[]> {
+    return registryHistoryFiles(this.host());
   }
 
   async listBackups(): Promise<readonly RegistryBackupMetadata[]> {

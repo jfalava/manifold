@@ -24,7 +24,8 @@
     "@manifold/paperback-runtime": "workspace:*",
     "@manifold/tracker": "workspace:*",
     "effect": "catalog:effect",
-    "hono": "catalog:cloudflare"
+    "hono": "catalog:cloudflare",
+    "isomorphic-git": "1.45.14"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:cloudflare",

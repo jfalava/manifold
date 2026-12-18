@@ -69,6 +69,7 @@ export const unusedSyncStub = (): ManifoldSyncStub => ({
   listOps: unusedBinding("ManifoldSyncStub.listOps"),
   opsSummary: unusedBinding("ManifoldSyncStub.opsSummary"),
   backupRegistry: unusedBinding("ManifoldSyncStub.backupRegistry"),
+  registryHistoryFiles: unusedBinding("ManifoldSyncStub.registryHistoryFiles"),
   listBackups: unusedBinding("ManifoldSyncStub.listBackups"),
   restoreBackup: unusedBinding("ManifoldSyncStub.restoreBackup"),
   resumeRegistrySync: unusedBinding("ManifoldSyncStub.resumeRegistrySync"),

@@ -19,6 +19,14 @@ export const RegistryBackups = Cloudflare.R2.Bucket("RegistryBackups", {
   name: "manifold-registry-backups",
 }).pipe(RemovalPolicy.retain());
 
+// Token-free history of the registry, one file per entry, which the 03:00 cron
+// commits after the R2 backup. A binding marker only: the first repo the
+// Worker creates makes the namespace. `alchemy dev` binds it remotely, so a
+// dev export writes to the same repo.
+export const RegistryHistory = Cloudflare.Artifacts.Namespace("RegistryHistory", {
+  namespace: "manifold",
+});
+
 // The Store provider discovers and adopts the account store by name; it never
 // creates or rotates secret records and never deletes the shared store. Pinned
 // remote so `alchemy dev` binds the real account secrets instead of an empty
@@ -111,6 +119,7 @@ export const ManifoldApi = Cloudflare.Worker("ManifoldApi", {
     MANGADEX_INDEX: MangaDexIndex,
     MANIFOLD_SYNC: ManifoldSync,
     REGISTRY_BACKUPS: RegistryBackups,
+    REGISTRY_HISTORY: RegistryHistory,
     ENVIRONMENT: "production",
   },
 }).pipe(RemovalPolicy.retain());

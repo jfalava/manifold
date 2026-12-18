@@ -1,6 +1,7 @@
 /** Hono / Worker entry — platform async callbacks. */
 /** @effect-diagnostics asyncFunction:off */
-import { hostLogError, hostLogInfo } from "./effect-host";
+import { epochMillisNow, hostLogError, hostLogInfo } from "./effect-host";
+import { exportRegistryHistory } from "./registry-history";
 import { Hono } from "hono";
 import { Effect, Schema } from "effect";
 import { catalogApp } from "./catalog";
@@ -148,8 +149,22 @@ const worker = {
   fetch: (request: Request, env: Env, executionContext: ExecutionContext) =>
     app.fetch(request, env, executionContext),
   scheduled: async (_controller: ScheduledController, env: Env): Promise<void> => {
-    const backup = await env.MANIFOLD_SYNC.getByName("default").backupRegistry();
-    hostLogInfo(`[manifold/api] scheduled registry backup:${backup.key}`);
+    try {
+      const backup = await env.MANIFOLD_SYNC.getByName("default").backupRegistry();
+      hostLogInfo(`[manifold/api] scheduled registry backup:${backup.key}`);
+    } finally {
+      // The history export never fails the backup, and still runs when the backup failed.
+      try {
+        const history = await exportRegistryHistory(env, epochMillisNow());
+        hostLogInfo(
+          `[manifold/api] registry history:${history.commit ?? "unchanged"} +${history.added} ~${history.changed} -${history.removed}`,
+        );
+      } catch (error) {
+        hostLogError(
+          `[manifold/api] registry history failed:${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
   },
 };
 
