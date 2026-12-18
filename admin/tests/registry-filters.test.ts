@@ -33,6 +33,7 @@ const entries = [
   entry("al-mal", ["anilist", "mal"]),
   entry("al-mal-md", ["anilist", "mal", "mangadex"]),
   entry("none", []),
+  entry("source-only", ["kagane"]),
   entry("hold", ["anilist"], {
     state: { entryId: "hold", status: "on_hold", updatedAt: 0 },
   }),
@@ -55,7 +56,7 @@ test("has matches any provider picked, missing all of them, and they combine wit
       { key: "missing", value: "mal" },
       { key: "missing", value: "mangadex" },
     ]),
-  ).toEqual(["al-only", "none", "hold", "no-status"]);
+  ).toEqual(["al-only", "none", "source-only", "hold", "no-status"]);
   expect(
     shown([
       { key: "has", value: "anilist" },
@@ -63,7 +64,8 @@ test("has matches any provider picked, missing all of them, and they combine wit
       { key: "status", value: "reading" },
     ]),
   ).toEqual(["al-only", "al-mal"]);
-  expect(shown([{ key: "missing", value: "all" }])).toEqual(["none"]);
+  // A reader source isn't a tracker: an entry seen only on Kagane is on no tracker.
+  expect(shown([{ key: "missing", value: "all" }])).toEqual(["none", "source-only"]);
 });
 
 test("a contradiction matches nothing instead of being refused", () => {
@@ -113,8 +115,10 @@ test("a space picks a typed condition once its prefix names one option", () => {
     text: "frieren ",
   });
   expect(typedCondition("status:no ")).toMatchObject({ value: "unset" });
-  // MAL, MangaDex and MangaNato; Reading and Re-reading.
+  // MAL and MangaDex; Reading and Re-reading. Reader sources aren't options.
   expect(typedCondition("has:ma ")).toBeUndefined();
+  expect(typedCondition("has:mang ")).toMatchObject({ value: "mangadex" });
+  expect(typedCondition("has:kag ")).toBeUndefined();
   expect(typedCondition("status:re ")).toBeUndefined();
   expect(typedCondition("status:rea ")).toMatchObject({ value: "reading" });
   // Still being typed, or not a condition.

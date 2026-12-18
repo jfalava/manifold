@@ -1,6 +1,7 @@
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
 import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
 import { ListState, RegistryEntry } from "@manifold/contract";
+import type { ProviderLink } from "@manifold/contract";
 import { Effect, Layer, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import type { View } from "effect/ui";
@@ -24,13 +25,15 @@ import {
 } from "../lib/registry-entry";
 import type { Draft, DraftField } from "../lib/registry-entry";
 import {
-  REGISTRY_PROVIDERS,
   REGISTRY_STATUSES,
+  TRACKER_PROVIDERS,
   filterValueName,
-  providerNames,
+  isTracker,
+  providerName,
   statusNames,
+  trackerNames,
 } from "../lib/registry-filters";
-import type { RegistryProviderName } from "../lib/registry-filters";
+import type { TrackerName } from "../lib/registry-filters";
 import { SaveListStateInput } from "../lib/registry-inputs";
 import { pageTitles } from "../navigation";
 import { AdminRoute } from "../routes";
@@ -47,15 +50,16 @@ import {
 
 /**
  * One registry entry, in place of the old edit dialog. List state saves the fields that changed
- * (an emptied one clears its value); Links binds a provider found by Find or pasted, and unlinks
- * one after an inline confirmation; Progress and History are read-only; Nuke deletes the AniList
- * entry and tombstones this one. Each write puts the API's answer on the page, then reads this
+ * (an emptied one clears its value); Trackers binds one found by Find or pasted, and unlinks one
+ * after an inline confirmation; Seen on lists the reader sources the readers linked, which only
+ * unlink; Progress and History are read-only; Nuke deletes the AniList entry and tombstones this
+ * one. Each write puts the API's answer on the page, then reads this
  * entry again for its history.
  */
 
 // SCHEMAS
 
-const Provider = Schema.Literals(REGISTRY_PROVIDERS);
+const Tracker = Schema.Literals(TRACKER_PROVIDERS);
 
 const Field = Schema.Literals(DRAFT_FIELDS);
 
@@ -98,21 +102,21 @@ export const RegistryEntryMessage = UiSchema.TaggedEnum({
   ClickedSave: {},
   SavedState: { state: ListState },
   FailedSave: { error: Schema.String },
-  ClickedFind: { provider: Provider },
-  GotCandidates: { provider: Provider, candidates: Schema.Array(Candidate) },
-  FailedFind: { provider: Provider, error: Schema.String },
-  ClickedPaste: { provider: Provider },
-  TypedPaste: { provider: Provider, value: Schema.String },
-  ClosedProvider: { provider: Provider },
-  ClickedBind: { provider: Provider, externalId: Schema.String },
-  ClickedBindPasted: { provider: Provider },
-  Bound: { provider: Provider, entry: RegistryEntry },
-  FailedBind: { provider: Provider, error: Schema.String },
-  AskedUnlink: { provider: Provider },
+  ClickedFind: { provider: Tracker },
+  GotCandidates: { provider: Tracker, candidates: Schema.Array(Candidate) },
+  FailedFind: { provider: Tracker, error: Schema.String },
+  ClickedPaste: { provider: Tracker },
+  TypedPaste: { provider: Tracker, value: Schema.String },
+  ClosedProvider: { provider: Tracker },
+  ClickedBind: { provider: Tracker, externalId: Schema.String },
+  ClickedBindPasted: { provider: Tracker },
+  Bound: { provider: Tracker, entry: RegistryEntry },
+  FailedBind: { provider: Tracker, error: Schema.String },
+  AskedUnlink: { provider: Schema.String },
   KeptLink: {},
-  ClickedUnlink: { provider: Provider },
-  Unlinked: { provider: Provider, entry: RegistryEntry },
-  FailedUnlink: { provider: Provider, error: Schema.String },
+  ClickedUnlink: { provider: Schema.String },
+  Unlinked: { provider: Schema.String, entry: RegistryEntry },
+  FailedUnlink: { provider: Schema.String, error: Schema.String },
   AskedNuke: {},
   CancelledNuke: {},
   ClickedNuke: {},
@@ -135,19 +139,18 @@ const linkOf = (model: Model, provider: string) =>
 
 const isTombstoned = (model: Model) => model.detail?.entry.tombstoned === true;
 
-/** Providers Find can search: MAL by title, AniList by MAL's links, MangaDex by its matcher. */
-const searchable: ReadonlySet<string> = new Set(["anilist", "mal", "mangadex"]);
+/**
+ * Find searches MAL by title, AniList by MAL's links and MangaDex by its matcher, which starts
+ * from an AniList or MAL identity, so an entry without one can't.
+ */
+const canFind = (model: Model, provider: TrackerName) =>
+  provider !== "mangadex" ||
+  model.detail?.entry.provider !== "local" ||
+  linkOf(model, "anilist") !== undefined ||
+  linkOf(model, "mal") !== undefined;
 
-/** The MangaDex matcher starts from an AniList or MAL identity, so an entry without one can't. */
-const canFind = (model: Model, provider: RegistryProviderName) =>
-  searchable.has(provider) &&
-  (provider !== "mangadex" ||
-    model.detail?.entry.provider !== "local" ||
-    linkOf(model, "anilist") !== undefined ||
-    linkOf(model, "mal") !== undefined);
-
-/** Where a linked id opens; the readers' ids are not page addresses. */
-const providerUrls: Partial<Record<RegistryProviderName, (id: string) => string>> = {
+/** Where a tracker id opens; the readers' ids are not page addresses. */
+const trackerUrls: Record<TrackerName, (id: string) => string> = {
   anilist: (id) => `https://anilist.co/manga/${encodeURIComponent(id)}`,
   mal: (id) => `https://myanimelist.net/manga/${encodeURIComponent(id)}`,
   mangadex: (id) => `https://mangadex.org/title/${encodeURIComponent(id)}`,
@@ -198,13 +201,13 @@ class SaveEntryState extends Command.Service<SaveEntryState>()("admin/registry/S
  * are the links of MAL's results.
  */
 class FindCandidates extends Command.Service<FindCandidates>()("admin/registry/FindCandidates", {
-  args: { entryId: Schema.String, provider: Provider, title: Schema.String },
+  args: { entryId: Schema.String, provider: Tracker, title: Schema.String },
   success: RegistryEntryMessage,
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
       const client = yield* AdminClient;
-      const fromMal = (provider: RegistryProviderName, title: string) =>
+      const fromMal = (provider: TrackerName, title: string) =>
         client.registry.searchMal({ query: { q: title } }).pipe(
           Effect.map((hits) =>
             hits.flatMap((hit): ReadonlyArray<Candidate> => {
@@ -271,7 +274,7 @@ class FindCandidates extends Command.Service<FindCandidates>()("admin/registry/F
 }
 
 class BindLink extends Command.Service<BindLink>()("admin/registry/BindLink", {
-  args: { entryId: Schema.String, provider: Provider, externalId: Schema.String },
+  args: { entryId: Schema.String, provider: Tracker, externalId: Schema.String },
   success: RegistryEntryMessage,
 }) {
   static readonly layer = this.toLayer(
@@ -289,7 +292,7 @@ class BindLink extends Command.Service<BindLink>()("admin/registry/BindLink", {
 }
 
 class UnlinkLink extends Command.Service<UnlinkLink>()("admin/registry/UnlinkLink", {
-  args: { entryId: Schema.String, provider: Provider },
+  args: { entryId: Schema.String, provider: Schema.String },
   success: RegistryEntryMessage,
 }) {
   static readonly layer = this.toLayer(
@@ -490,12 +493,12 @@ const confirmView = (
         .children(cancelLabel),
     );
 
-const candidatesView = (h: H, model: Model, provider: RegistryProviderName) => {
+const candidatesView = (h: H, model: Model, provider: TrackerName) => {
   const finding = model.findings[provider];
   if (finding === undefined) {
     return undefined;
   }
-  const name = providerNames[provider];
+  const name = trackerNames[provider];
   if (finding.isSearching) {
     return h.p
       .class("col-span-full m-0 flex items-center gap-2 text-[0.8125rem] text-muted-foreground")
@@ -548,12 +551,12 @@ const candidatesView = (h: H, model: Model, provider: RegistryProviderName) => {
   );
 };
 
-const pasteView = (h: H, model: Model, provider: RegistryProviderName) => {
+const pasteView = (h: H, model: Model, provider: TrackerName) => {
   const typed = model.pasting[provider];
   if (typed === undefined) {
     return undefined;
   }
-  const name = providerNames[provider];
+  const name = trackerNames[provider];
   const isBinding = model.binding.includes(provider);
   return h.div.class("col-span-full grid gap-1.5").children(
     h.div.class("flex flex-wrap items-center gap-2").children(
@@ -585,66 +588,71 @@ const pasteView = (h: H, model: Model, provider: RegistryProviderName) => {
         .children("Cancel"),
     ),
     !canFind(model, provider) &&
-      note(
+      note(h, "The MangaDex matcher needs an AniList or MAL link first, so its id is pasted."),
+  );
+};
+
+const rowClass =
+  "grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-border py-2.5 last:border-b-0";
+
+/** A linked tracker or reader source, with Unlink behind an inline confirmation. */
+const linkedView = (h: H, model: Model, link: ProviderLink) => {
+  const { provider, externalId } = link;
+  const name = providerName(provider);
+  const url = isTracker(provider) ? trackerUrls[provider](externalId) : undefined;
+  return h.div.class(rowClass).children(
+    h.b
+      .class(isTracker(provider) ? "text-[0.8125rem] font-medium" : "font-mono text-[0.8125rem]")
+      .children(name),
+    h.span
+      .class("flex min-w-0 flex-col")
+      .children(
+        url === undefined
+          ? h.span.class("truncate font-mono text-[0.8125rem]").children(externalId)
+          : h.a
+              .attrs({ href: url, target: "_blank", rel: "noreferrer" })
+              .class("truncate font-mono text-[0.8125rem]")
+              .children(externalId),
+        link.sourceName !== undefined &&
+          h.small.class("text-xs text-muted-foreground").children(`Source: ${link.sourceName}`),
+      ),
+    h.span.children(
+      !isTombstoned(model) &&
+        model.confirmUnlink !== provider &&
+        h.button
+          .attr("type", "button")
+          .on("click", Message.AskedUnlink({ provider }))
+          .class(smallButtonClass)
+          .children("Unlink"),
+    ),
+    model.confirmUnlink === provider &&
+      confirmView(
         h,
-        provider === "mangadex"
-          ? "The MangaDex matcher needs an AniList or MAL link first, so its id is pasted."
-          : `${name} has no search the API can call, so its id is pasted.`,
+        isTracker(provider)
+          ? `Unlink ${name} ${externalId}? Manifold stops syncing this entry to it.`
+          : `Unlink ${name} ${externalId}? Its next read links it again, so unlink only a wrong id.`,
+        {
+          label: "Unlink",
+          busy: "Unlinking…",
+          isBusy: model.unlinking.includes(provider),
+          onClick: Message.ClickedUnlink({ provider }),
+        },
+        Message.KeptLink(),
+        "Keep",
       ),
   );
 };
 
-const providerView = (h: H, model: Model, provider: RegistryProviderName) => {
+const trackerView = (h: H, model: Model, provider: TrackerName) => {
   const link = linkOf(model, provider);
-  const name = providerNames[provider];
-  const rowClass =
-    "grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-border py-2.5 last:border-b-0";
   if (link !== undefined) {
-    const url = providerUrls[provider]?.(link.externalId);
-    const isUnlinking = model.unlinking.includes(provider);
-    return h.div.class(rowClass).children(
-      h.b.class("text-[0.8125rem] font-medium").children(name),
-      h.span
-        .class("flex min-w-0 flex-col")
-        .children(
-          url === undefined
-            ? h.span.class("truncate font-mono text-[0.8125rem]").children(link.externalId)
-            : h.a
-                .attrs({ href: url, target: "_blank", rel: "noreferrer" })
-                .class("truncate font-mono text-[0.8125rem]")
-                .children(link.externalId),
-          link.sourceName !== undefined &&
-            h.small.class("text-xs text-muted-foreground").children(`Source: ${link.sourceName}`),
-        ),
-      h.span.children(
-        !isTombstoned(model) &&
-          model.confirmUnlink !== provider &&
-          h.button
-            .attr("type", "button")
-            .on("click", Message.AskedUnlink({ provider }))
-            .class(smallButtonClass)
-            .children("Unlink"),
-      ),
-      model.confirmUnlink === provider &&
-        confirmView(
-          h,
-          `Unlink ${name} ${link.externalId}? Manifold stops syncing this entry to it.`,
-          {
-            label: "Unlink",
-            busy: "Unlinking…",
-            isBusy: isUnlinking,
-            onClick: Message.ClickedUnlink({ provider }),
-          },
-          Message.KeptLink(),
-          "Keep",
-        ),
-    );
+    return linkedView(h, model, link);
   }
   const finding = model.findings[provider];
   const isPasting = model.pasting[provider] !== undefined;
   const isFindable = canFind(model, provider) && finding?.isSearching !== true && !isPasting;
   return h.div.class(rowClass).children(
-    h.b.class("text-[0.8125rem] font-medium").children(name),
+    h.b.class("text-[0.8125rem] font-medium").children(trackerNames[provider]),
     h.span.class("text-[0.8125rem] text-faint").children("Not linked"),
     h.span.class("flex gap-1.5").children(
       !isTombstoned(model) && [
@@ -666,13 +674,29 @@ const providerView = (h: H, model: Model, provider: RegistryProviderName) => {
   );
 };
 
-const linksView = (h: H, model: Model) =>
-  card(
+const trackersView = (h: H, model: Model) => {
+  const linked = TRACKER_PROVIDERS.filter((provider) => linkOf(model, provider) !== undefined);
+  return card(
     h,
-    "Links",
-    `${model.detail?.entry.providers.length ?? 0} of ${REGISTRY_PROVIDERS.length}`,
-    h.div.children(REGISTRY_PROVIDERS.map((provider) => providerView(h, model, provider))),
+    "Trackers",
+    `${linked.length} of ${TRACKER_PROVIDERS.length}`,
+    h.div.children(TRACKER_PROVIDERS.map((provider) => trackerView(h, model, provider))),
   );
+};
+
+/** The reader sources this entry was read on; a read links its source, so none is added here. */
+const sourcesView = (h: H, model: Model) => {
+  const sources = (model.detail?.entry.providers ?? []).filter((link) => !isTracker(link.provider));
+  return (
+    sources.length > 0 &&
+    card(
+      h,
+      "Seen on",
+      "Linked by the readers",
+      h.div.children(sources.map((link) => linkedView(h, model, link))),
+    )
+  );
+};
 
 const progressView = (h: H, model: Model) => {
   const progress = model.detail?.entry.progress;
@@ -805,7 +829,8 @@ const contentView = (h: H, model: Model) => {
           h.span.class("font-mono text-xs text-faint").children(entry.id),
         ),
       listStateView(h, model, entry.state),
-      linksView(h, model),
+      trackersView(h, model),
+      sourcesView(h, model),
       progressView(h, model),
       historyView(h, model),
       nukeView(h, model),
@@ -965,7 +990,7 @@ export const RegistryEntryPage = Html.component({
             toast(
               `registry-entry-link-${provider}`,
               "success",
-              `Linked ${providerNames[provider]} ${externalId}`,
+              `Linked ${trackerNames[provider]} ${externalId}`,
             ),
           );
       },
@@ -975,7 +1000,7 @@ export const RegistryEntryPage = Html.component({
           toast(
             `registry-entry-link-${provider}`,
             "error",
-            `Could not link ${providerNames[provider]}`,
+            `Could not link ${trackerNames[provider]}`,
             error,
           ),
         ),
@@ -1001,7 +1026,7 @@ export const RegistryEntryPage = Html.component({
             toast(
               `registry-entry-link-${provider}`,
               "success",
-              `Unlinked ${providerNames[provider]}`,
+              `Unlinked ${providerName(provider)}`,
             ),
           ),
       FailedUnlink: ($, { provider, error }) =>
@@ -1010,7 +1035,7 @@ export const RegistryEntryPage = Html.component({
           toast(
             `registry-entry-link-${provider}`,
             "error",
-            `Could not unlink ${providerNames[provider]}`,
+            `Could not unlink ${providerName(provider)}`,
             error,
           ),
         ),

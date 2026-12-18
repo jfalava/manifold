@@ -223,6 +223,7 @@ export function registrySummary(host: SyncHost): RegistrySummary {
         `SELECT COUNT(*) AS count
              FROM canonical_entries ce
              LEFT JOIN provider_links pl ON pl.entry_id = ce.id
+               AND pl.provider IN ('anilist', 'mal', 'mangadex')
              WHERE ce.tombstoned_at IS NULL AND pl.entry_id IS NULL`,
       )
       .toArray()[0]?.count ?? 0;

@@ -196,6 +196,22 @@ describe("entry-targeted provider links over SQLite HTTP", () => {
     });
   });
 
+  it("counts an entry linked only to a reader source as on no tracker", async () => {
+    const unlinked = async () =>
+      Schema.decodeUnknownSync(
+        Schema.Struct({ summary: Schema.Struct({ unlinked: Schema.Finite }) }),
+      )(await request("/v1/registry/summary")).summary.unlinked;
+    const before = await unlinked();
+    const target = await create();
+    await link(target.id, "book/source-only");
+
+    expect(await unlinked()).toBe(before + 1);
+
+    await request(`/v1/entries/${target.id}/providers`, { provider: "mal", externalId: "9001" });
+
+    expect(await unlinked()).toBe(before);
+  });
+
   it.each([
     ["manganato", "pseudo-harem"],
     ["xcomic", "5ovmw"],

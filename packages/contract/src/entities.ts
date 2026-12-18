@@ -138,7 +138,9 @@ export const RegistrySummary = Schema.Struct({
   tombstoned: Schema.Finite,
   statuses: Schema.Record(Schema.String, Schema.Finite),
   providerCounts: Schema.Record(Schema.String, Schema.Finite),
+  /** Active entries linked to AniList, MAL and MangaDex. */
   fullyLinked: Schema.Finite,
+  /** Active entries linked to none of them; reader sources don't count. */
   unlinked: Schema.Finite,
 });
 
