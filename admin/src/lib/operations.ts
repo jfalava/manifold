@@ -16,6 +16,19 @@ export type ErrorState = (typeof ERROR_STATES)[number];
 export const errorStateOf = (op: SyncOp): ErrorState =>
   op.state === "failed" || op.state === "blocked" ? op.state : "retrying";
 
+/** An error state's pill: its `data-tone` and its name. */
+export const stateTones: Record<ErrorState, string> = {
+  retrying: "orange",
+  failed: "red",
+  blocked: "red",
+};
+
+export const stateNames: Record<ErrorState, string> = {
+  retrying: "Retrying",
+  failed: "Failed",
+  blocked: "Blocked",
+};
+
 export const OP_TARGETS = ["anilist", "mal", "mangadex"] as const;
 
 export const targetNames: Record<(typeof OP_TARGETS)[number], string> = {

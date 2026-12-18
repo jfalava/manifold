@@ -24,6 +24,7 @@ import type { IconData } from "./icon";
 import { navGroups, pageTitles } from "./navigation";
 import { MangaDexLibraryPage } from "./pages/MangaDexLibraryPage";
 import { OperationsPage } from "./pages/OperationsPage";
+import { OverviewPage } from "./pages/OverviewPage";
 import { RegistryEntryPage } from "./pages/RegistryEntryPage";
 import { RegistryPage } from "./pages/RegistryPage";
 import { AdminRoute } from "./routes";
@@ -178,6 +179,9 @@ const onEmit = { RequestedNavigation: () => AppMessage.RequestedOpenDrawer() };
 
 /** The ported page for the route, or the placeholder in the frame. */
 const routeView = (h: Html.H<AppMessage>, route: AdminRoute) => {
+  if (AdminRoute.guards.Overview(route)) {
+    return OverviewPage(h, { key: "overview", props: {}, onEmit });
+  }
   if (AdminRoute.guards.MangaDexLibrary(route)) {
     return MangaDexLibraryPage(h, { key: "mangadex-library", props: {}, onEmit });
   }

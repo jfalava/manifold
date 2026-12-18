@@ -16,7 +16,6 @@ import {
   bindProviderProgram,
   disconnectAuthProgram,
   importAniListTokenProgram,
-  libraryOverviewProgram,
   loadAuthConnectionsProgram,
   loadMangaDexLibraryProgram,
   loadMangaDexStatsProgram,
@@ -26,6 +25,7 @@ import {
   loginMangaDexProgram,
   matchMangaDexProgram,
   nukeEntryProgram,
+  overviewProgram,
   refreshMangaDexTitleProgram,
   retryOpProgram,
   saveListStateProgram,
@@ -50,7 +50,7 @@ const relay = <A, E extends { readonly message: string }>(
 const RegistryHandlers = HttpApiBuilder.group(AdminApi, "registry", (handlers) =>
   handlers.handleAll({
     list: () => loadRegistryProgram,
-    overview: () => relay(libraryOverviewProgram),
+    overview: () => relay(overviewProgram),
     entry: ({ query }) => relay(loadRegistryEntryProgram(query)),
     searchMal: ({ query }) => relay(searchMalProgram(query)),
     matchMangaDex: ({ payload }) => relay(matchMangaDexProgram(payload)),

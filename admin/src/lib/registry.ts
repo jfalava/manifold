@@ -7,7 +7,6 @@ import {
   EventsListResponse,
   ListState,
   MangaDexLibraryResponse,
-  MangaDexLibrarySummaryResponse,
   MangaDexMatchResult,
   MangaDexStatsResponse,
   MangaDexTitleRefresh,
@@ -28,21 +27,12 @@ import type {
   AuthProvider as ContractAuthProvider,
   MangaDexEntryStat,
   MangaDexLibraryItem,
-  MangaDexLibrarySummary as ContractMangaDexLibrarySummary,
-  OpsSummary as ContractOpsSummary,
   RegistryListEntry,
-  RegistrySummary as ContractRegistrySummary,
 } from "@manifold/contract";
 import { isJsonObject, isJsonValue, isString, manifoldUserAgent } from "@manifold/json";
-import { DateTime, Effect, Option, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 
-import { LibraryOverview as LibraryOverviewSchema } from "../api";
-import type {
-  LibraryOverview,
-  OperationsResult,
-  RegistryEntryDetail,
-  RegistryResult,
-} from "../api";
+import type { OperationsResult, Overview, RegistryEntryDetail, RegistryResult } from "../api";
 
 import {
   AdminError,
@@ -68,8 +58,6 @@ import type {
   SetMangaDexStatusInput,
   UnlinkProviderInput,
 } from "./registry-inputs";
-import { cachedJsonProgram, invalidateCachedJsonProgram } from "./server-cache";
-import type { CacheDecoder, ComputedSnapshot } from "./server-cache";
 
 const MANIFOLD_API_ORIGIN = "https://manifold.jfa.dev/api";
 const JsonString = Schema.fromJsonString(Schema.Unknown);
@@ -80,10 +68,6 @@ const JsonString = Schema.fromJsonString(Schema.Unknown);
  * takes longer, and without a limit a stalled call holds the page forever.
  */
 const API_TIMEOUT_MS = 30_000;
-
-/** The Overview page's cached summary; every mutation below makes it stale. */
-const LIBRARY_OVERVIEW_CACHE_KEY = "library-overview:v2";
-const invalidateLibraryOverview = invalidateCachedJsonProgram(LIBRARY_OVERVIEW_CACHE_KEY);
 
 export type RegistryLink = RegistryListEntry["providers"][number];
 
@@ -240,7 +224,7 @@ export const saveListStateProgram = ({ entryId, ...patch }: typeof SaveListState
   call(`/v1/entries/${encodeURIComponent(entryId)}/list-state`, ListState, {
     method: "POST",
     body: { ...patch, origin: "admin" },
-  }).pipe(Effect.tap(() => invalidateLibraryOverview));
+  });
 
 /** Entry events the entry page lists, newest first. */
 export const ENTRY_EVENTS_LIMIT = 100;
@@ -327,25 +311,23 @@ export const bindProviderProgram = (input: typeof BindProviderInput.Type) =>
       onConflict: "reject",
       origin: "admin",
     },
-  }).pipe(Effect.tap(() => invalidateLibraryOverview));
+  });
 
 export const unlinkProviderProgram = (input: typeof UnlinkProviderInput.Type) =>
   call(
     `/v1/entries/${encodeURIComponent(input.entryId)}/unlink/${encodeURIComponent(input.provider)}`,
     ContractRegistryEntry,
     { method: "POST" },
-  ).pipe(Effect.tap(() => invalidateLibraryOverview));
+  );
 
 export const nukeEntryProgram = (input: typeof NukeEntryInput.Type) =>
   call(`/v1/entries/${encodeURIComponent(input.entryId)}/delete`, OkWithListStateResponse, {
     method: "POST",
     body: { origin: "admin" },
-  }).pipe(Effect.tap(() => invalidateLibraryOverview));
+  });
 
 export const retryOpProgram = (input: typeof RetryOpInput.Type) =>
-  call(`/v1/ops/${encodeURIComponent(input.opId)}/retry`, SyncOp, { method: "POST" }).pipe(
-    Effect.tap(() => invalidateLibraryOverview),
-  );
+  call(`/v1/ops/${encodeURIComponent(input.opId)}/retry`, SyncOp, { method: "POST" });
 
 export const loadMangaDexLibraryProgram = ({
   status,
@@ -402,88 +384,36 @@ export const setMangaDexStatusProgram = (input: typeof SetMangaDexStatusInput.Ty
   call(`/v1/mangadex/status/${encodeURIComponent(input.mangaDexId)}`, OkResponse, {
     method: "POST",
     body: { status: input.status === "unset" ? null : input.status },
-  }).pipe(
-    Effect.tap(() => invalidateLibraryOverview),
-    Effect.asVoid,
-  );
+  }).pipe(Effect.asVoid);
 
 // ------------------------------------------------------------------
-// Dashboard overview
+// Overview
 // ------------------------------------------------------------------
 
 /** Providers a canonical entry can be bound to; "full coverage" = all three trackers. */
 export const TRACKER_PROVIDERS = ["anilist", "mal", "mangadex"] as const;
 
-export type RegistrySummary = ContractRegistrySummary;
-
-export type OpsSummary = ContractOpsSummary;
-
-export type MangaDexSummary = ContractMangaDexLibrarySummary;
-
-export type { LibraryOverview };
-
-const decodeLibraryOverview: CacheDecoder<LibraryOverview> = (value) => {
-  const decoded = Schema.decodeUnknownOption(LibraryOverviewSchema)(value);
-
-  return Option.isSome(decoded) ? decoded.value : undefined;
-};
+/** Failed ops the Overview lists; Sync operations has the rest. */
+export const OVERVIEW_OPS_LIMIT = 5;
 
 /**
- * Compact registry / ops / MangaDex-shelf metrics for the Overview page.
- * Hits dedicated summary endpoints so a cold dashboard never pays for full
- * MangaDex title/cover hydration or paging the entire registry over the wire.
- * Result is cached (KV + in-isolate) with stale-while-revalidate — see server-cache.ts.
+ * The Overview's numbers, read fresh on every visit: the registry's coverage, the outbox, and
+ * the newest failed ops. All three are aggregates the sync Durable Object answers from SQLite.
  */
-export const libraryOverviewProgram = cachedJsonProgram(
-  LIBRARY_OVERVIEW_CACHE_KEY,
-  decodeLibraryOverview,
-  Effect.fnUntraced(function* (): Effect.fn.Return<ComputedSnapshot<LibraryOverview>, AdminError> {
-    const [registry, ops, mangadex] = yield* Effect.all(
-      [
-        capture(
-          "registry",
-          call("/v1/registry/summary", RegistrySummaryResponse).pipe(
-            Effect.map((body) => body.summary),
-          ),
-        ),
-        capture(
-          "ops",
-          call("/v1/ops/summary", OpsSummaryResponse).pipe(Effect.map((body) => body.summary)),
-        ),
-        capture(
-          "mangadex library",
-          call("/v1/mangadex/library/summary", MangaDexLibrarySummaryResponse).pipe(
-            Effect.map((body) => body.summary),
-          ),
-        ),
-      ],
-      { concurrency: "unbounded" },
-    );
-
-    const errors: string[] = [];
-
-    if (!registry.ok) {
-      errors.push(`registry: ${registry.error}`);
-    }
-
-    if (!ops.ok) {
-      errors.push(`ops: ${ops.error}`);
-    }
-
-    if (!mangadex.ok) {
-      errors.push(`mangadex library: ${mangadex.error}`);
-    }
-
-    const overview: LibraryOverview = {
-      fetchedAt: DateTime.formatIso(DateTime.nowUnsafe()),
-      registry: registry.ok ? registry.value : null,
-      ops: ops.ok ? ops.value : null,
-      mangadex: mangadex.ok ? mangadex.value : null,
-      errors,
-    };
-
-    return { value: overview, cacheable: errors.length === 0 };
-  }),
+export const overviewProgram = Effect.all(
+  [
+    call("/v1/registry/summary", RegistrySummaryResponse),
+    call("/v1/ops/summary", OpsSummaryResponse),
+    call(`/v1/ops?state=error&limit=${OVERVIEW_OPS_LIMIT}`, OpsListResponse),
+  ],
+  { concurrency: "unbounded" },
+).pipe(
+  Effect.map(([registry, ops, { ops: failed, total }]): Overview => ({
+    registry: registry.summary,
+    ops: ops.summary,
+    failed,
+    failedTotal: total ?? failed.length,
+  })),
 );
 
 // ------------------------------------------------------------------
@@ -516,7 +446,7 @@ export const loadAuthConnectionsProgram = call("/v1/auth", AuthConnectionsRespon
  */
 export const loginMangaDexProgram = call("/v1/auth/mangadex/login", AuthConnectionSchema, {
   method: "POST",
-}).pipe(Effect.tap(() => invalidateLibraryOverview));
+});
 
 /**
  * MAL only — authorization-code flow works from Worker egress.
@@ -553,7 +483,7 @@ export const importAniListTokenProgram = (input: typeof ImportAniListTokenInput.
     input.expiresIn !== undefined && input.expiresIn > 0
       ? { method: "POST", body: { accessToken, expiresIn: input.expiresIn } }
       : { method: "POST", body: { accessToken } },
-  ).pipe(Effect.tap(() => invalidateLibraryOverview));
+  );
 };
 
 /**
@@ -583,8 +513,5 @@ export const disconnectAuthProgram = ({ provider }: typeof DisconnectAuthInput.T
 
   return call(`/v1/auth/${encodeURIComponent(provider)}`, AuthDisconnectedResponse, {
     method: "DELETE",
-  }).pipe(
-    Effect.tap(() => invalidateLibraryOverview),
-    Effect.map((): AuthConnection => ({ provider, connected: false })),
-  );
+  }).pipe(Effect.map((): AuthConnection => ({ provider, connected: false })));
 };

@@ -4,7 +4,7 @@ import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
 import { Ledger, sortRows } from "@jfalava/ui-effect-ui/ledger";
 import type { LedgerColumn, SortKey } from "@jfalava/ui-effect-ui/ledger";
 import { OpsSummary, SyncOp } from "@manifold/contract";
-import { Effect, Layer, Schema } from "effect";
+import { Clock, Effect, Layer, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { ToastProvider } from "effect/ui/kit";
@@ -18,12 +18,14 @@ import {
   describeOp,
   entryIdOf,
   errorStateOf,
+  stateNames,
+  stateTones,
   targetNames,
 } from "../lib/operations";
 import { pageTitles } from "../navigation";
 import { AdminRoute } from "../routes";
 
-import { buttonClass, smallButtonClass, toast, when } from "./parts";
+import { buttonClass, outboxView, smallButtonClass, toast, when } from "./parts";
 
 /**
  * Sync operations: the ops that failed at least once, retrying, failed or blocked, newest first.
@@ -51,6 +53,8 @@ export const OperationsModel = Schema.Struct({
   /** Every failed op, of which `ops` may hold only the newest. */
   total: Schema.Finite,
   summary: Schema.NullOr(OpsSummary),
+  /** When the page was read, to tell a stale outbox. */
+  now: Schema.Finite,
   isLoaded: Schema.Boolean,
   isLoading: Schema.Boolean,
   error: Schema.NullOr(Schema.String),
@@ -62,7 +66,12 @@ export const OperationsModel = Schema.Struct({
 export type OperationsModel = typeof OperationsModel.Type;
 
 export const OperationsMessage = UiSchema.TaggedEnum({
-  GotOps: { ops: Schema.Array(SyncOp), total: Schema.Finite, summary: OpsSummary },
+  GotOps: {
+    ops: Schema.Array(SyncOp),
+    total: Schema.Finite,
+    summary: OpsSummary,
+    now: Schema.Finite,
+  },
   FailedLoad: { error: Schema.String },
   ClickedReload: {},
   ToggledState: { state: ErrorState },
@@ -114,7 +123,10 @@ class LoadOps extends Command.Service<LoadOps>()("admin/operations/LoadOps", {
       const client = yield* AdminClient;
       return () =>
         client.operations.list().pipe(
-          Effect.map(({ ops, total, summary }) => Message.GotOps({ ops, total, summary })),
+          Effect.zip(Clock.currentTimeMillis),
+          Effect.map(([{ ops, total, summary }, now]) =>
+            Message.GotOps({ ops, total, summary, now }),
+          ),
           Effect.catch((error) => Effect.succeed(Message.FailedLoad({ error: errorText(error) }))),
         );
     }),
@@ -142,18 +154,6 @@ class RetryOp extends Command.Service<RetryOp>()("admin/operations/RetryOp", {
 // VIEW
 
 type H = Html.H<OperationsMessage>;
-
-const stateTones: Record<(typeof ERROR_STATES)[number], string> = {
-  retrying: "orange",
-  failed: "red",
-  blocked: "red",
-};
-
-const stateNames: Record<(typeof ERROR_STATES)[number], string> = {
-  retrying: "Retrying",
-  failed: "Failed",
-  blocked: "Blocked",
-};
 
 const entryCell = (h: H, op: SyncOp) => {
   const id = entryIdOf(op);
@@ -330,42 +330,6 @@ const summaryView = (h: H, model: Model) => {
   );
 };
 
-const outboxItem = (h: H, label: string, value: string) =>
-  h.span.children(h.span.class("text-muted-foreground").children(`${label} `), value);
-
-/** What waits to sync: ops by their oldest, and the MangaDex shelf queue, which has no op rows. */
-const outboxView = (h: H, summary: OpsSummary) => {
-  const pending = summary.states.pending ?? 0;
-  return h.div
-    .attrs({ role: "group", "aria-label": "Outbox" })
-    .class("grid gap-1 rounded-xl bg-surface p-card text-[0.8125rem] inset-shadow-lit")
-    .children(
-      h.div
-        .class("flex flex-wrap gap-x-6 gap-y-1 tabular-nums")
-        .children(
-          outboxItem(
-            h,
-            "Waiting to sync",
-            summary.oldestPendingAt === null
-              ? `${pending} ${pending === 1 ? "op" : "ops"}`
-              : `${pending} ${pending === 1 ? "op" : "ops"}, the oldest since ${when(summary.oldestPendingAt)}`,
-          ),
-          outboxItem(
-            h,
-            "MangaDex shelf",
-            `${summary.shelfPending} waiting, ${summary.shelfBlocked} blocked`,
-          ),
-        ),
-      summary.shelfLastBlockedError !== null &&
-        h.p
-          .class("m-0 break-words text-destructive")
-          .children(
-            h.strong.class("font-semibold").children("Shelf blocked: "),
-            summary.shelfLastBlockedError,
-          ),
-    );
-};
-
 const emptyView = (h: H) =>
   h.div
     .class(
@@ -397,7 +361,7 @@ const contentView = (h: H, model: Model) => {
   return h.div.class("grid gap-card").children(
     model.error !== null && errorView(h, model.error),
     summaryView(h, model),
-    model.summary !== null && outboxView(h, model.summary),
+    model.summary !== null && outboxView(h, model.summary, model.now),
     model.isLoaded && !hasOps && !isShelfBlocked && model.error === null && emptyView(h),
     model.ops.length > 1 && filtersView(h, model),
     hasOps &&
@@ -430,6 +394,7 @@ export const OperationsPage = Html.component({
         ops: [],
         total: 0,
         summary: null,
+        now: 0,
         isLoaded: false,
         isLoading: true,
         error: null,
@@ -439,8 +404,8 @@ export const OperationsPage = Html.component({
         retrying: [],
       }).run(LoadOps.make({})),
     update: {
-      GotOps: ($, { ops, total, summary }) =>
-        $.evolve({ ops, total, summary, isLoaded: true, isLoading: false, error: null }),
+      GotOps: ($, { ops, total, summary, now }) =>
+        $.evolve({ ops, total, summary, now, isLoaded: true, isLoading: false, error: null }),
       FailedLoad: ($, { error }) => $.evolve({ isLoaded: true, isLoading: false, error }),
       ClickedReload: ($) =>
         $.model.isLoading ? $.model : $.evolve({ isLoading: true }).run(LoadOps.make({})),

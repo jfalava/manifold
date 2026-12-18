@@ -1,5 +1,8 @@
 import { Toast } from "@jfalava/ui-effect-ui/toast";
+import type { OpsSummary } from "@manifold/contract";
 import { DateTime } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 /** What the admin's pages share: their buttons' look and their toasts. */
 
@@ -46,3 +49,57 @@ export const statusTones: ReadonlyMap<string, string> = new Map([
 /** A moment in the browser's time zone and locale. */
 export const when = (millis: number) =>
   DateTime.formatLocal(DateTime.makeUnsafe(millis), { dateStyle: "medium", timeStyle: "short" });
+
+/**
+ * How long an op may wait before it reads as stale: AniList's drain runs hourly, and MAL and
+ * MangaDex ops go out within minutes, so an older one means a drain stopped or keeps failing.
+ */
+export const STALE_AFTER_MS = 2 * 3_600_000;
+
+export const isOutboxStale = (summary: OpsSummary, now: number) =>
+  summary.oldestPendingAt !== null && now - summary.oldestPendingAt > STALE_AFTER_MS;
+
+const outboxItem = <M>(
+  h: Html.H<M>,
+  label: string,
+  value: string,
+  ...after: Array<View.Input<M>>
+) => h.span.children(h.span.class("text-muted-foreground").children(`${label} `), value, ...after);
+
+/** What waits to sync: ops by their oldest, and the MangaDex shelf queue, which has no op rows. */
+export const outboxView = <M>(h: Html.H<M>, summary: OpsSummary, now: number) => {
+  const pending = summary.states.pending ?? 0;
+  const isStale = isOutboxStale(summary, now);
+  return h.div
+    .attrs({ role: "group", "aria-label": "Outbox" })
+    .class("grid gap-1 rounded-xl bg-surface p-card text-[0.8125rem] inset-shadow-lit")
+    .children(
+      h.div.class("flex flex-wrap gap-x-6 gap-y-1 tabular-nums").children(
+        outboxItem(
+          h,
+          "Waiting to sync",
+          summary.oldestPendingAt === null
+            ? `${pending} ${pending === 1 ? "op" : "ops"}`
+            : `${pending} ${pending === 1 ? "op" : "ops"}, the oldest since ${when(summary.oldestPendingAt)}`,
+          isStale &&
+            h.span
+              .attrs({ "data-tone": "orange", title: "An op has waited longer than 2 hours" })
+              .class("ui-pill ml-2")
+              .children("Stale"),
+        ),
+
+        outboxItem(
+          h,
+          "MangaDex shelf",
+          `${summary.shelfPending} waiting, ${summary.shelfBlocked} blocked`,
+        ),
+      ),
+      summary.shelfLastBlockedError !== null &&
+        h.p
+          .class("m-0 break-words text-destructive")
+          .children(
+            h.strong.class("font-semibold").children("Shelf blocked: "),
+            summary.shelfLastBlockedError,
+          ),
+    );
+};

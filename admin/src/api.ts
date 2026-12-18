@@ -12,7 +12,6 @@ import {
   ListStatus,
   MangaDexEntryStat,
   MangaDexLibraryItem,
-  MangaDexLibrarySummary,
   MangaDexMatchResult,
   MangaDexTitleRefresh,
   OkWithListStateResponse,
@@ -79,18 +78,19 @@ export const OperationsResult = Schema.Struct({
 });
 export type OperationsResult = typeof OperationsResult.Type;
 
-export const LibraryOverview = Schema.Struct({
-  fetchedAt: Schema.String,
-  registry: Schema.NullOr(RegistrySummary),
-  ops: Schema.NullOr(OpsSummary),
-  mangadex: Schema.NullOr(MangaDexLibrarySummary),
-  errors: Schema.Array(Schema.String),
+export const Overview = Schema.Struct({
+  registry: RegistrySummary,
+  /** The outbox. */
+  ops: OpsSummary,
+  /** The newest failed ops, of `failedTotal`. */
+  failed: Schema.Array(SyncOp),
+  failedTotal: Schema.Finite,
 });
-export type LibraryOverview = typeof LibraryOverview.Type;
+export type Overview = typeof Overview.Type;
 
 export class RegistryApi extends HttpApiGroup.make("registry").add(
   HttpApiEndpoint.get("list", "/admin/api/registry", { success: RegistryResult, error }),
-  HttpApiEndpoint.get("overview", "/admin/api/overview", { success: LibraryOverview, error }),
+  HttpApiEndpoint.get("overview", "/admin/api/overview", { success: Overview, error }),
   HttpApiEndpoint.get("entry", "/admin/api/registry/entry", {
     query: LoadRegistryEntryInput.fields,
     success: RegistryEntryDetail,
