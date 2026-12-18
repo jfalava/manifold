@@ -15,6 +15,7 @@
         "allowedUnstableApis": [
           "effect/cli",
           "effect/http",
+          "effect/http-api",
           "effect/Terminal",
           "@effect/platform-bun/BunRuntime",
           "@effect/platform-bun/BunServices"

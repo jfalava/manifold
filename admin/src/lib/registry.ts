@@ -6,18 +6,15 @@ import {
   EventsListResponse,
   ListState,
   MangaDexLibraryResponse,
-  MangaDexLibrarySummary as MangaDexLibrarySummarySchema,
   MangaDexLibrarySummaryResponse,
   MangaDexStatsResponse,
   OAuthStart,
   OkResponse,
   OkWithListStateResponse,
   OpsListResponse,
-  OpsSummary as OpsSummarySchema,
   OpsSummaryResponse,
   RegistryEntry as ContractRegistryEntry,
   RegistryListResponse,
-  RegistrySummary as RegistrySummarySchema,
   RegistrySummaryResponse,
   SyncOp,
 } from "@manifold/contract";
@@ -34,6 +31,9 @@ import type {
 import { isJsonObject, isJsonValue, isString, manifoldUserAgent } from "@manifold/json";
 import { createServerFn } from "@tanstack/react-start";
 import { DateTime, Effect, Option, Schema } from "effect";
+
+import { LibraryOverview as LibraryOverviewSchema } from "../api";
+import type { LibraryOverview, OperationsResult, RegistryResult } from "../api";
 
 import {
   AdminError,
@@ -166,19 +166,9 @@ const call = Effect.fnUntraced(function* <A>(
   return yield* decodeResponseEffect(schema, body, path);
 });
 
-export interface LoadRegistryResult {
-  readonly entries: readonly RegistryEntry[];
-  readonly error?: string;
-}
+export type LoadRegistryResult = RegistryResult;
 
-export interface LoadOperationsResult {
-  readonly ops: readonly SyncOpItem[];
-  readonly events: readonly ListEventItem[];
-  readonly errors: {
-    readonly ops?: string;
-    readonly events?: string;
-  };
-}
+export type LoadOperationsResult = OperationsResult;
 
 const capture = Effect.fnUntraced(function* <A>(
   label: string,
@@ -220,7 +210,7 @@ const loadAllEntries = Effect.fnUntraced(function* (): Effect.fn.Return<
   return all;
 });
 
-const loadRegistryProgram = capture("registry", loadAllEntries()).pipe(
+export const loadRegistryProgram = capture("registry", loadAllEntries()).pipe(
   Effect.map((registry): LoadRegistryResult =>
     registry.ok ? { entries: registry.value } : { entries: [], error: registry.error },
   ),
@@ -239,7 +229,7 @@ export const OPS_LIST_LIMIT = 500;
 
 export const EVENTS_LIST_LIMIT = 100;
 
-const loadOperationsProgram = Effect.fnUntraced(
+export const loadOperationsProgram = Effect.fnUntraced(
   function* (): Effect.fn.Return<LoadOperationsResult> {
     const [ops, events] = yield* Effect.all(
       [
@@ -276,18 +266,15 @@ export interface ListStatePatch {
   readonly volumeProgress?: number | null;
 }
 
+export const saveListStateProgram = ({ entryId, ...patch }: typeof SaveListStateInput.Type) =>
+  call(`/v1/entries/${encodeURIComponent(entryId)}/list-state`, ListState, {
+    method: "POST",
+    body: { ...patch, origin: "admin" },
+  }).pipe(Effect.tap(() => invalidateLibraryOverview));
+
 export const saveListState = createServerFn({ method: "POST" })
   .validator((data: ListStatePatch) => decodeInput(SaveListStateInput, "saveListState", data))
-  .handler(({ data }) => {
-    const { entryId, ...patch } = data;
-
-    return runHost(
-      call(`/v1/entries/${encodeURIComponent(entryId)}/list-state`, ListState, {
-        method: "POST",
-        body: { ...patch, origin: "admin" },
-      }).pipe(Effect.tap(() => invalidateLibraryOverview)),
-    );
-  });
+  .handler(({ data }) => runHost(saveListStateProgram(data)));
 
 interface BindInput {
   readonly entryId: string;
@@ -295,52 +282,69 @@ interface BindInput {
   readonly externalId: string;
 }
 
+export const bindProviderProgram = (input: typeof BindProviderInput.Type) =>
+  call(`/v1/entries/${encodeURIComponent(input.entryId)}/providers`, ContractRegistryEntry, {
+    method: "POST",
+    body: { provider: input.provider, externalId: input.externalId },
+  }).pipe(Effect.tap(() => invalidateLibraryOverview));
+
 export const bindProvider = createServerFn({ method: "POST" })
   .validator((data: BindInput) => decodeInput(BindProviderInput, "bindProvider", data))
-  .handler(({ data }) =>
-    runHost(
-      call(`/v1/entries/${encodeURIComponent(data.entryId)}/providers`, ContractRegistryEntry, {
-        method: "POST",
-        body: { provider: data.provider, externalId: data.externalId },
-      }).pipe(Effect.tap(() => invalidateLibraryOverview)),
-    ),
-  );
+  .handler(({ data }) => runHost(bindProviderProgram(data)));
 
 interface UnlinkInput {
   readonly entryId: string;
   readonly provider: string;
 }
 
+export const unlinkProviderProgram = (input: typeof UnlinkProviderInput.Type) =>
+  call(
+    `/v1/entries/${encodeURIComponent(input.entryId)}/unlink/${encodeURIComponent(input.provider)}`,
+    ContractRegistryEntry,
+    { method: "POST" },
+  ).pipe(Effect.tap(() => invalidateLibraryOverview));
+
 export const unlinkProvider = createServerFn({ method: "POST" })
   .validator((data: UnlinkInput) => decodeInput(UnlinkProviderInput, "unlinkProvider", data))
-  .handler(({ data }) =>
-    runHost(
-      call(
-        `/v1/entries/${encodeURIComponent(data.entryId)}/unlink/${encodeURIComponent(data.provider)}`,
-        ContractRegistryEntry,
-        { method: "POST" },
-      ).pipe(Effect.tap(() => invalidateLibraryOverview)),
-    ),
-  );
+  .handler(({ data }) => runHost(unlinkProviderProgram(data)));
+
+export const nukeEntryProgram = (input: typeof NukeEntryInput.Type) =>
+  call(`/v1/entries/${encodeURIComponent(input.entryId)}/delete`, OkWithListStateResponse, {
+    method: "POST",
+    body: { origin: "admin" },
+  }).pipe(Effect.tap(() => invalidateLibraryOverview));
 
 export const nukeEntry = createServerFn({ method: "POST" })
   .validator((data: { entryId: string }) => decodeInput(NukeEntryInput, "nukeEntry", data))
-  .handler(({ data }) =>
-    runHost(
-      call(`/v1/entries/${encodeURIComponent(data.entryId)}/delete`, OkWithListStateResponse, {
-        method: "POST",
-        body: { origin: "admin" },
-      }).pipe(Effect.tap(() => invalidateLibraryOverview)),
-    ),
+  .handler(({ data }) => runHost(nukeEntryProgram(data)));
+
+export const retryOpProgram = (input: typeof RetryOpInput.Type) =>
+  call(`/v1/ops/${encodeURIComponent(input.opId)}/retry`, SyncOp, { method: "POST" }).pipe(
+    Effect.tap(() => invalidateLibraryOverview),
   );
 
 export const retryOp = createServerFn({ method: "POST" })
   .validator((data: { opId: string }) => decodeInput(RetryOpInput, "retryOp", data))
-  .handler(({ data }) =>
-    runHost(
-      call(`/v1/ops/${encodeURIComponent(data.opId)}/retry`, SyncOp, { method: "POST" }).pipe(
-        Effect.tap(() => invalidateLibraryOverview),
-      ),
+  .handler(({ data }) => runHost(retryOpProgram(data)));
+
+export const loadMangaDexLibraryProgram = ({ status }: typeof LoadMangaDexLibraryInput.Type) =>
+  call(
+    status === undefined
+      ? "/v1/mangadex/library"
+      : `/v1/mangadex/library?status=${encodeURIComponent(status)}`,
+    MangaDexLibraryResponse,
+  ).pipe(
+    Effect.map((body): readonly MangaDexLibraryItem[] =>
+      body.library.map((item) => ({
+        mangaDexId: item.mangaDexId,
+        status: item.status,
+        entryId: item.entryId,
+        ...(item.title !== undefined && { title: item.title }),
+        ...(item.coverUrl !== undefined && { coverUrl: item.coverUrl }),
+        ...(item.hasRating !== undefined && { hasRating: item.hasRating }),
+        ...(item.rating !== undefined && { rating: item.rating }),
+        ...(item.ratingCreatedAt !== undefined && { ratingCreatedAt: item.ratingCreatedAt }),
+      })),
     ),
   );
 
@@ -348,71 +352,44 @@ export const loadMangaDexLibrary = createServerFn({ method: "POST" })
   .validator((data: { status?: MangaDexReadingStatus } | undefined) =>
     decodeInput(LoadMangaDexLibraryInput, "loadMangaDexLibrary", data ?? {}),
   )
-  .handler(({ data }) => {
-    const status = data.status;
-
-    const path =
-      status === undefined
-        ? "/v1/mangadex/library"
-        : `/v1/mangadex/library?status=${encodeURIComponent(status)}`;
-
-    return runHost(
-      call(path, MangaDexLibraryResponse).pipe(
-        Effect.map((body): readonly MangaDexLibraryItem[] =>
-          body.library.map((item) => ({
-            mangaDexId: item.mangaDexId,
-            status: item.status,
-            entryId: item.entryId,
-            ...(item.title !== undefined && { title: item.title }),
-            ...(item.coverUrl !== undefined && { coverUrl: item.coverUrl }),
-            ...(item.hasRating !== undefined && { hasRating: item.hasRating }),
-            ...(item.rating !== undefined && { rating: item.rating }),
-            ...(item.ratingCreatedAt !== undefined && { ratingCreatedAt: item.ratingCreatedAt }),
-          })),
-        ),
-      ),
-    );
-  });
+  .handler(({ data }) => runHost(loadMangaDexLibraryProgram(data)));
 
 /**
  * Reading stats for a page slice of the MangaDex library. Entries whose stats
  * are not (yet) computable are simply absent from the response.
  */
+export const loadMangaDexStatsProgram = (input: typeof LoadMangaDexStatsInput.Type) => {
+  const ids = [...new Set(input.ids)].slice(0, 200);
+
+  return ids.length === 0
+    ? Effect.succeed<Record<string, MangaDexStat>>({})
+    : call("/v1/mangadex/stats", MangaDexStatsResponse, {
+        method: "POST",
+        body: { ids },
+      }).pipe(Effect.map((body): Record<string, MangaDexStat> => body.stats));
+};
+
 export const loadMangaDexStats = createServerFn({ method: "POST" })
   .validator((data: { ids: readonly string[] }) =>
     decodeInput(LoadMangaDexStatsInput, "loadMangaDexStats", data),
   )
-  .handler(({ data }): Promise<Record<string, MangaDexStat>> => {
-    const ids = [...new Set(data.ids)].slice(0, 200);
-
-    if (ids.length === 0) {
-      return runHost(Effect.succeed({}));
-    }
-
-    return runHost(
-      call("/v1/mangadex/stats", MangaDexStatsResponse, {
-        method: "POST",
-        body: { ids },
-      }).pipe(Effect.map((body): Record<string, MangaDexStat> => body.stats)),
-    );
-  });
+  .handler(({ data }) => runHost(loadMangaDexStatsProgram(data)));
 
 /** Pass "unset" to clear the reading status (null on the MangaDex API). */
+export const setMangaDexStatusProgram = (input: typeof SetMangaDexStatusInput.Type) =>
+  call(`/v1/mangadex/status/${encodeURIComponent(input.mangaDexId)}`, OkResponse, {
+    method: "POST",
+    body: { status: input.status === "unset" ? null : input.status },
+  }).pipe(
+    Effect.tap(() => invalidateLibraryOverview),
+    Effect.asVoid,
+  );
+
 export const setMangaDexStatus = createServerFn({ method: "POST" })
   .validator((data: { mangaDexId: string; status: MangaDexReadingStatus | "unset" }) =>
     decodeInput(SetMangaDexStatusInput, "setMangaDexStatus", data),
   )
-  .handler(({ data }) =>
-    runHost(
-      call(`/v1/mangadex/status/${encodeURIComponent(data.mangaDexId)}`, OkResponse, {
-        method: "POST",
-        body: { status: data.status === "unset" ? null : data.status },
-      }).pipe(
-        Effect.tap(() => invalidateLibraryOverview),
-        Effect.asVoid,
-      ),
-    ),
-  );
+  .handler(({ data }) => runHost(setMangaDexStatusProgram(data)));
 
 // ------------------------------------------------------------------
 // Dashboard overview
@@ -427,21 +404,7 @@ export type OpsSummary = ContractOpsSummary;
 
 export type MangaDexSummary = ContractMangaDexLibrarySummary;
 
-export interface LibraryOverview {
-  readonly fetchedAt: string;
-  readonly registry: RegistrySummary | null;
-  readonly ops: OpsSummary | null;
-  readonly mangadex: MangaDexSummary | null;
-  readonly errors: readonly string[];
-}
-
-const LibraryOverviewSchema = Schema.Struct({
-  fetchedAt: Schema.String,
-  registry: Schema.NullOr(RegistrySummarySchema),
-  ops: Schema.NullOr(OpsSummarySchema),
-  mangadex: Schema.NullOr(MangaDexLibrarySummarySchema),
-  errors: Schema.Array(Schema.String),
-});
+export type { LibraryOverview };
 
 const decodeLibraryOverview: CacheDecoder<LibraryOverview> = (value) => {
   const decoded = Schema.decodeUnknownOption(LibraryOverviewSchema)(value);
@@ -455,7 +418,7 @@ const decodeLibraryOverview: CacheDecoder<LibraryOverview> = (value) => {
  * MangaDex title/cover hydration or paging the entire registry over the wire.
  * Result is cached (KV + in-isolate) with stale-while-revalidate — see server-cache.ts.
  */
-const libraryOverviewProgram = cachedJsonProgram(
+export const libraryOverviewProgram = cachedJsonProgram(
   LIBRARY_OVERVIEW_CACHE_KEY,
   decodeLibraryOverview,
   Effect.fnUntraced(function* (): Effect.fn.Return<ComputedSnapshot<LibraryOverview>, AdminError> {
@@ -532,8 +495,10 @@ const isAuthProvider = (value: string): value is AuthProvider => {
 };
 
 // A failed load must reach the page; an empty list would render every provider as disconnected.
+export const loadAuthConnectionsProgram = call("/v1/auth", AuthConnectionsResponse);
+
 export const loadAuthConnections = createServerFn({ method: "GET" }).handler(() =>
-  runHost(call("/v1/auth", AuthConnectionsResponse)),
+  runHost(loadAuthConnectionsProgram),
 );
 
 /**
@@ -541,30 +506,33 @@ export const loadAuthConnections = createServerFn({ method: "GET" }).handler(() 
  * already bound to the sync Worker — never asks the browser for a password.
  * Mints encrypted access/refresh tokens into the personal Durable Object.
  */
+export const loginMangaDexProgram = call("/v1/auth/mangadex/login", AuthConnectionSchema, {
+  method: "POST",
+}).pipe(Effect.tap(() => invalidateLibraryOverview));
+
 export const loginMangaDex = createServerFn({ method: "POST" }).handler(() =>
-  runHost(
-    call("/v1/auth/mangadex/login", AuthConnectionSchema, { method: "POST" }).pipe(
-      Effect.tap(() => invalidateLibraryOverview),
-    ),
-  ),
+  runHost(loginMangaDexProgram),
 );
 
 /**
  * MAL only — authorization-code flow works from Worker egress.
  * AniList code exchange returns 403 on CF IPs; use importAniListToken instead.
  */
-export const startMalOAuth = createServerFn({ method: "POST" }).handler(() =>
-  runHost(
-    call(`/v1/auth/mal/start?return=${encodeURIComponent("/admin/credentials")}`, OAuthStart).pipe(
-      Effect.flatMap((start) =>
-        isString(start.authorizationUrl) && start.authorizationUrl.length > 0
-          ? Effect.succeed({ authorizationUrl: start.authorizationUrl })
-          : Effect.fail(
-              new AdminError({ message: "OAuth start for mal returned no authorization URL" }),
-            ),
-      ),
-    ),
+export const startMalOAuthProgram = call(
+  `/v1/auth/mal/start?return=${encodeURIComponent("/admin/credentials")}`,
+  OAuthStart,
+).pipe(
+  Effect.flatMap((start) =>
+    isString(start.authorizationUrl) && start.authorizationUrl.length > 0
+      ? Effect.succeed({ authorizationUrl: start.authorizationUrl })
+      : Effect.fail(
+          new AdminError({ message: "OAuth start for mal returned no authorization URL" }),
+        ),
   ),
+);
+
+export const startMalOAuth = createServerFn({ method: "POST" }).handler(() =>
+  runHost(startMalOAuthProgram),
 );
 
 /**
@@ -572,27 +540,27 @@ export const startMalOAuth = createServerFn({ method: "POST" }).handler(() =>
  * Token is obtained via AniList implicit OAuth (the dedicated admin app
  * 50915) or paste; the Worker never calls AniList's token endpoint.
  */
+export const importAniListTokenProgram = (input: typeof ImportAniListTokenInput.Type) => {
+  const accessToken = input.accessToken.trim();
+
+  if (!accessToken) {
+    return Effect.fail(new AdminError({ message: "AniList access token is empty" }));
+  }
+
+  return call(
+    "/v1/auth/anilist/token",
+    AuthConnectionSchema,
+    input.expiresIn !== undefined && input.expiresIn > 0
+      ? { method: "POST", body: { accessToken, expiresIn: input.expiresIn } }
+      : { method: "POST", body: { accessToken } },
+  ).pipe(Effect.tap(() => invalidateLibraryOverview));
+};
+
 export const importAniListToken = createServerFn({ method: "POST" })
   .validator((data: { accessToken: string; expiresIn?: number }) =>
     decodeInput(ImportAniListTokenInput, "importAniListToken", data),
   )
-  .handler(({ data }) => {
-    const accessToken = data.accessToken.trim();
-
-    if (!accessToken) {
-      return runHost(Effect.fail(new AdminError({ message: "AniList access token is empty" })));
-    }
-
-    return runHost(
-      call(
-        "/v1/auth/anilist/token",
-        AuthConnectionSchema,
-        data.expiresIn !== undefined && data.expiresIn > 0
-          ? { method: "POST", body: { accessToken, expiresIn: data.expiresIn } }
-          : { method: "POST", body: { accessToken } },
-      ).pipe(Effect.tap(() => invalidateLibraryOverview)),
-    );
-  });
+  .handler(({ data }) => runHost(importAniListTokenProgram(data)));
 
 /**
  * AniList client for the admin browser implicit login: the dedicated admin
@@ -614,25 +582,21 @@ export const anilistImplicitAuthorizeUrl = (): string =>
   `https://anilist.co/api/v2/oauth/authorize?client_id=${encodeURIComponent(ANILIST_IMPLICIT_CLIENT_ID)}` +
   `&response_type=token`;
 
+export const disconnectAuthProgram = ({ provider }: typeof DisconnectAuthInput.Type) => {
+  if (!isAuthProvider(provider)) {
+    return Effect.fail(new AdminError({ message: `Unknown auth provider: ${String(provider)}` }));
+  }
+
+  return call(`/v1/auth/${encodeURIComponent(provider)}`, AuthDisconnectedResponse, {
+    method: "DELETE",
+  }).pipe(
+    Effect.tap(() => invalidateLibraryOverview),
+    Effect.map((): AuthConnection => ({ provider, connected: false })),
+  );
+};
+
 export const disconnectAuth = createServerFn({ method: "POST" })
   .validator((data: { provider: AuthProvider }) =>
     decodeInput(DisconnectAuthInput, "disconnectAuth", data),
   )
-  .handler(({ data }) => {
-    const provider = data.provider;
-
-    if (!isAuthProvider(provider)) {
-      return runHost(
-        Effect.fail(new AdminError({ message: `Unknown auth provider: ${String(provider)}` })),
-      );
-    }
-
-    return runHost(
-      call(`/v1/auth/${encodeURIComponent(provider)}`, AuthDisconnectedResponse, {
-        method: "DELETE",
-      }).pipe(
-        Effect.tap(() => invalidateLibraryOverview),
-        Effect.map((): AuthConnection => ({ provider, connected: false })),
-      ),
-    );
-  });
+  .handler(({ data }) => runHost(disconnectAuthProgram(data)));

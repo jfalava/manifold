@@ -10,6 +10,17 @@ import type { JsonObject, JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 import { createServerFn } from "@tanstack/react-start";
 import { DateTime, Effect } from "effect";
+import type { Types } from "effect";
+
+import type {
+  AnalyticsSnapshot,
+  CacheSnapshot,
+  CacheStatusSlice,
+  HourlyPoint,
+  LogicalWorker,
+  SurfaceCacheStat,
+  WorkerTraffic,
+} from "../api";
 
 import {
   AdminError,
@@ -32,7 +43,8 @@ const CACHE_WINDOW_HOURS = 23;
 const ZONE_NAME = "jfa.dev";
 const PUBLIC_HOSTNAME = "manifold.jfa.dev";
 
-export type LogicalWorker = "ManifoldRouter" | "ManifoldApi" | "ManifoldDocs" | "manifold-admin";
+// The snapshot shapes are the API's wire Schemas (../api); pages read them from here.
+export type { AnalyticsSnapshot, CacheSnapshot, LogicalWorker };
 
 export type WorkerKind = "worker" | "static-site";
 
@@ -66,29 +78,6 @@ export const LOGICAL_WORKERS: readonly LogicalWorker[] = WORKER_SCRIPTS.map(
 /** Deployed workers and their kind, for the Overview status table. */
 export const WORKER_CATALOG: readonly { logical: LogicalWorker; kind: WorkerKind }[] =
   WORKER_SCRIPTS.map((worker) => ({ logical: worker.logical, kind: worker.kind }));
-
-export interface WorkerTraffic {
-  requests: number;
-  errors: number;
-}
-
-export interface HourlyPoint {
-  hour: string;
-  requests: number;
-  errors: number;
-}
-
-export interface AnalyticsSnapshot {
-  ok: boolean;
-  reason: string | null;
-  fetchedAt: string;
-  workerTraffic: Partial<Record<LogicalWorker, WorkerTraffic>>;
-  totalRequests: number;
-  totalErrors: number;
-  doRequests: number;
-  doStoredBytes: number | null;
-  hourly: Record<LogicalWorker, HourlyPoint[]>;
-}
 
 interface InvocationsRow {
   dimensions: { scriptName: string; datetimeHour?: string };
@@ -604,53 +593,25 @@ const fetchSnapshot = Effect.fnUntraced(function* (): Effect.fn.Return<Analytics
   );
 });
 
-export const getAnalyticsSnapshot = createServerFn({ method: "GET" }).handler(() =>
-  runHost(
-    cachedJsonProgram("analytics-snapshot:v1", decodeAnalyticsSnapshot, () =>
-      fetchSnapshot().pipe(
-        Effect.map((snapshot): ComputedSnapshot<AnalyticsSnapshot> => ({
-          value: snapshot,
-          cacheable: snapshot.ok,
-        })),
-      ),
+export const analyticsSnapshotProgram = cachedJsonProgram(
+  "analytics-snapshot:v1",
+  decodeAnalyticsSnapshot,
+  () =>
+    fetchSnapshot().pipe(
+      Effect.map((snapshot): ComputedSnapshot<AnalyticsSnapshot> => ({
+        value: snapshot,
+        cacheable: snapshot.ok,
+      })),
     ),
-  ),
+);
+
+export const getAnalyticsSnapshot = createServerFn({ method: "GET" }).handler(() =>
+  runHost(analyticsSnapshotProgram),
 );
 
 // ------------------------------------------------------------------
 // Edge cache analytics (zone-level HTTP requests by cacheStatus)
 // ------------------------------------------------------------------
-
-export interface CacheStatusSlice {
-  status: string;
-  requests: number;
-  bytes: number;
-}
-
-export interface SurfaceCacheStat {
-  surface: string;
-  pathPrefix: string;
-  requests: number;
-  hits: number;
-  misses: number;
-  uncacheable: number;
-  bytes: number;
-}
-
-export interface CacheSnapshot {
-  ok: boolean;
-  reason: string | null;
-  fetchedAt: string;
-  windowHours: number;
-  statuses: CacheStatusSlice[];
-  surfaces: SurfaceCacheStat[];
-  totalRequests: number;
-  totalBytes: number;
-  /** Requests the edge could cache (everything but none/dynamic/bypass). */
-  cacheableRequests: number;
-  cacheHits: number;
-  cachedBytes: number;
-}
 
 /** cacheStatus values counted as served-from-cache. */
 const HIT_STATUSES: ReadonlySet<string> = new Set(["hit", "stale", "revalidated", "updating"]);
@@ -925,7 +886,7 @@ const fetchCacheSnapshot = Effect.fnUntraced(function* (): Effect.fn.Return<Cach
       }
     }
 
-    const bySurface = new Map<string, SurfaceCacheStat>();
+    const bySurface = new Map<string, Types.Mutable<SurfaceCacheStat>>();
 
     for (const { surface, pathPrefix } of SURFACE_PREFIXES) {
       bySurface.set(surface, {
@@ -976,15 +937,18 @@ const fetchCacheSnapshot = Effect.fnUntraced(function* (): Effect.fn.Return<Cach
   }).pipe(Effect.catch((error) => Effect.succeed(emptyCacheSnapshot(error.message, fetchedAt))));
 });
 
-export const getCacheSnapshot = createServerFn({ method: "GET" }).handler(() =>
-  runHost(
-    cachedJsonProgram("cache-snapshot:v1", decodeCacheSnapshot, () =>
-      fetchCacheSnapshot().pipe(
-        Effect.map((snapshot): ComputedSnapshot<CacheSnapshot> => ({
-          value: snapshot,
-          cacheable: snapshot.ok,
-        })),
-      ),
+export const cacheSnapshotProgram = cachedJsonProgram(
+  "cache-snapshot:v1",
+  decodeCacheSnapshot,
+  () =>
+    fetchCacheSnapshot().pipe(
+      Effect.map((snapshot): ComputedSnapshot<CacheSnapshot> => ({
+        value: snapshot,
+        cacheable: snapshot.ok,
+      })),
     ),
-  ),
+);
+
+export const getCacheSnapshot = createServerFn({ method: "GET" }).handler(() =>
+  runHost(cacheSnapshotProgram),
 );

@@ -20,6 +20,7 @@
  */
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
+import { handleApi, isApiPath } from "./api-server";
 import { createAccessVerifier, fetchAccessKeySet } from "./lib/access-auth";
 import { runHost, workersRuntime } from "./lib/effect-host";
 
@@ -100,6 +101,10 @@ export default createServerEntry({
           headers: { "cache-control": "no-store" },
         });
       }
+    }
+
+    if (isApiPath(new URL(request.url).pathname)) {
+      return handleApi(request);
     }
 
     const asset = await fetchStaticAsset(request);
