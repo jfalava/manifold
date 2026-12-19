@@ -112,8 +112,15 @@ const sidebarView = (h: Html.H<AppMessage>, model: AppModel) => {
   return Sidebar(h, {
     brand: h.a
       .attr("href", AdminRoute.Overview.href())
+      .attr("aria-label", "Manifold by JFA")
+      // The byline after the name, as jfa.dev's headers draw it.
       .children(
-        h.span.class("font-bold tracking-tight text-primary").children("MANIFOLD"),
+        h.span
+          .class("font-bold tracking-tight text-primary")
+          .children(
+            h.span.class("uppercase").children("Manifold"),
+            h.span.class("pl-0.5 text-xs tracking-tight").children("by JFA"),
+          ),
         h.span.class("text-xs text-muted-foreground").children("/admin"),
       ),
     navLabel: "Administration",
