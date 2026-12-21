@@ -1,7 +1,4 @@
-import {
-  getOgImagePages,
-  getPageSection,
-} from "@cloudflare/nimbus-docs/runtime";
+import { getOgImagePages, getPageSection } from "@cloudflare/nimbus-docs/runtime";
 import type { APIRoute, GetStaticPaths } from "astro";
 import { drawCard } from "./_card";
 

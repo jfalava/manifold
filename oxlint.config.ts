@@ -1,21 +1,12 @@
 import cloudflare from "@cloudflare/oxlint-config";
-import { recommended } from "@effect/tsgo/oxlint-presets";
 import { defineConfig, type DummyRule, type DummyRuleMap, type OxlintConfig } from "oxlint";
 
 // @cloudflare/oxlint-config without its root-only options, which the default export adds.
 const { options: presetOptions, ...preset } = cloudflare;
 
-// The anti-slop rules the preset does not carry, published by @jfalava/ts-standard. Absolute
-// paths, as the preset uses, resolve the same from every workspace config.
+// The anti-slop rules the preset does not carry, published by @jfalava/ts-standard. An absolute
+// path, as the preset uses, resolves the same from every workspace config.
 const antiSlop = new URL(import.meta.resolve("@jfalava/ts-standard/oxlint")).pathname;
-const antiSlopEffect = new URL(import.meta.resolve("@jfalava/ts-standard/oxlint/effect")).pathname;
-
-// Effect plugin is opt-in: only packages with a direct `effect` dependency add it, with
-// antiSlopEffectRules (skill: install-anti-slop).
-export const antiSlopEffectJsPlugin = {
-  name: "anti-slop-effect",
-  specifier: antiSlopEffect,
-};
 
 // Agent-tool directories can appear anywhere; never lint them as source.
 // Patterns resolve relative to each consuming config's directory.
@@ -40,20 +31,6 @@ export const antiSlopRules: Record<string, DummyRule> = {
   "oxc/no-accumulating-spread": "error",
   "anti-slop/no-module-mocking": "error",
   "anti-slop/require-safety-comment-for-type-assertion": "error",
-};
-
-export const antiSlopEffectRules: Record<string, DummyRule> = {
-  "anti-slop-effect/no-manual-effect-error-tag": "error",
-  "anti-slop-effect/no-manual-tag-comparison": "error",
-  "anti-slop-effect/no-manual-tagged-construction": "error",
-  "anti-slop-effect/prefer-effect-match": "error",
-  "anti-slop-effect/no-service-constructor-imports": "error",
-};
-
-/** Generic + Effect anti-slop rules for packages that depend on `effect`. */
-export const antiSlopRulesWithEffect: Record<string, DummyRule> = {
-  ...antiSlopRules,
-  ...antiSlopEffectRules,
 };
 
 const builtinRules: DummyRuleMap = {
@@ -175,7 +152,6 @@ const isReact = (name: string) => name === "react" || name.startsWith("react/");
 const rules: DummyRuleMap = Object.fromEntries(
   Object.entries({
     ...preset.rules,
-    ...recommended.rules,
     ...builtinRules,
     ...antiSlopRules,
     ...policyRules,
@@ -195,7 +171,6 @@ const testStrictRules = [
 
 const plugins: NonNullable<OxlintConfig["plugins"]> = [
   ...(preset.plugins ?? []),
-  ...(recommended.plugins ?? []),
   "eslint",
   "typescript",
   "unicorn",
@@ -204,10 +179,10 @@ const plugins: NonNullable<OxlintConfig["plugins"]> = [
   "promise",
 ];
 
-// Strict application base: @cloudflare/oxlint-config, the @effect/tsgo recommended preset, the
-// anti-slop plugins and this repo's rules, which win where they overlap. Workspace
-// configs spread this and add their own ignorePatterns, and antiSlopEffectJsPlugin where they
-// use Effect.
+// Strict application base: @cloudflare/oxlint-config, the anti-slop plugin and this repo's
+// rules, which win where they overlap. Workspace configs spread this and add their own
+// ignorePatterns. Effect's own diagnostics run in typecheck and `--type-check` through the
+// base tsconfig's `@effect/language-service` entry.
 //
 // Oxlint accepts `options` only in the root config, so `base` carries no `options`: every
 // workspace `lint` script passes `--type-aware --type-check` on the command line instead. The

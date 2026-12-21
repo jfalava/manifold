@@ -16,10 +16,7 @@ import { Pagination } from "@jfalava/ui-astro/ui/pagination";
 import { PageActions } from "@jfalava/ui-astro/ui/page-actions";
 import { Badge } from "@jfalava/ui-astro/ui/badge";
 import type { DocsPageProps } from "@cloudflare/nimbus-docs/types";
-import {
-  getVersionStatus,
-  getVersionAlternates,
-} from "@cloudflare/nimbus-docs";
+import { getVersionStatus, getVersionAlternates } from "@cloudflare/nimbus-docs";
 
 type Props = DocsPageProps;
 
@@ -59,9 +56,7 @@ const showSidebar = sidebar !== false;
 // banner, and the data-pagefind-ignore exclusion for hidden versions.
 const versionStatus = collection ? await getVersionStatus(collection) : null;
 const versionAlternates =
-  collection && entryId
-    ? await getVersionAlternates(collection, entryId)
-    : null;
+  collection && entryId ? await getVersionAlternates(collection, entryId) : null;
 const currentSiblingUrl = versionAlternates?.canonical?.url ?? null;
 
 // Page-body attribute resolution:
@@ -112,11 +107,7 @@ const hasPagination = Astro.slots.has("pagination");
     {hasHeader ? (
       <slot name="header" />
     ) : (
-      <Header
-        collection={collection}
-        entryId={entryId}
-        showSidebar={showSidebar}
-      />
+      <Header collection={collection} entryId={entryId} showSidebar={showSidebar} />
     )}
 
     {isCustom ? (
@@ -148,9 +139,9 @@ const hasPagination = Astro.slots.has("pagination");
               disclosure module loads so collapsed/scrolled state survives nav.
               Only emit when the sidebar is rendered; otherwise the script is
               dead code (the `desktop-sidebar` element doesn't exist). */}
-          {showSidebar && <script is:inline aria-hidden="true">
-            (function () {
-              try {
+          {showSidebar && (
+            <script is:inline aria-hidden="true">
+              (function () {
                 if (!matchMedia("(min-width: 64rem)").matches) {
                   return;
                 }
@@ -164,16 +155,9 @@ const hasPagination = Astro.slots.has("pagination");
                 }
 
                 function setGroupOpen(group, isOpen) {
-                  group.setAttribute(
-                    "data-nb-default-open",
-                    isOpen ? "true" : "false",
-                  );
-                  const trigger = group.querySelector(
-                    "[data-nb-collapsible-trigger]",
-                  );
-                  const panel = group.querySelector(
-                    "[data-nb-collapsible-content]",
-                  );
+                  group.setAttribute("data-nb-default-open", isOpen ? "true" : "false");
+                  const trigger = group.querySelector("[data-nb-collapsible-trigger]");
+                  const panel = group.querySelector("[data-nb-collapsible-content]");
                   const state = isOpen ? "open" : "closed";
                   if (trigger) {
                     trigger.setAttribute("data-nb-state", state);
@@ -184,21 +168,21 @@ const hasPagination = Astro.slots.has("pagination");
                   }
                 }
 
-                const raw = sessionStorage.getItem("sidebar-state");
                 let state;
-                if (raw) {
-                  state = JSON.parse(raw);
-                  if (state && content.dataset.nbSidebarHash === state.hash) {
-                    const groups = content.querySelectorAll(
-                      "[data-nb-sidebar-group]",
-                    );
-                    for (let i = 0; i < groups.length; i++) {
-                      if (
-                        Array.isArray(state.open) &&
-                        (state.open[i] === true || state.open[i] === false)
-                      ) {
-                        setGroupOpen(groups[i], state.open[i]);
-                      }
+                try {
+                  const raw = sessionStorage.getItem("sidebar-state");
+                  state = raw ? JSON.parse(raw) : undefined;
+                } catch {
+                  // Storage is blocked or the saved state is corrupt: keep the rendered sidebar.
+                }
+                if (state && content.dataset.nbSidebarHash === state.hash) {
+                  const groups = content.querySelectorAll("[data-nb-sidebar-group]");
+                  for (let i = 0; i < groups.length; i++) {
+                    if (
+                      Array.isArray(state.open) &&
+                      (state.open[i] === true || state.open[i] === false)
+                    ) {
+                      setGroupOpen(groups[i], state.open[i]);
                     }
                   }
                 }
@@ -209,24 +193,21 @@ const hasPagination = Astro.slots.has("pagination");
                   let d = active.closest("[data-nb-sidebar-group]");
                   while (d) {
                     setGroupOpen(d, true);
-                    d =
-                      d.parentElement &&
-                      d.parentElement.closest("[data-nb-sidebar-group]");
+                    d = d.parentElement && d.parentElement.closest("[data-nb-sidebar-group]");
                   }
                 }
 
                 // Restore scroll or center active item
-                if (raw && state && state.scroll) {
+                if (state && state.scroll) {
                   sidebar.scrollTop = state.scroll;
                 } else if (active) {
                   const sr = sidebar.getBoundingClientRect();
                   const ar = active.getBoundingClientRect();
-                  sidebar.scrollTop +=
-                    ar.top - sr.top - sr.height / 2 + ar.height / 2;
+                  sidebar.scrollTop += ar.top - sr.top - sr.height / 2 + ar.height / 2;
                 }
-              } catch (_) {}
-            })();
-          </script>}
+              })();
+            </script>
+          )}
 
           <main id="main-content" class="flex-1 min-w-0">
             <div class="mx-auto max-w-(--nb-content-max) px-4 lg:px-6 pt-6 pb-12">
@@ -253,19 +234,14 @@ const hasPagination = Astro.slots.has("pagination");
                   <slot name="page-title" />
                 ) : (
                   <Fragment>
-                    <div
-                      data-slot="page-header"
-                      class="flex items-center gap-3 flex-wrap mt-6"
-                    >
+                    <div data-slot="page-header" class="flex items-center gap-3 flex-wrap mt-6">
                       <h1
                         class="text-foreground mb-0 text-balance"
                         style={`font-size:var(--nb-h1-size);font-weight:var(--nb-h1-weight);letter-spacing:var(--nb-h1-tracking);line-height:var(--nb-h1-leading)`}
                       >
                         {title}
                       </h1>
-                      {draft && (
-                        <Badge text="Draft" variant="warning" size="medium" />
-                      )}
+                      {draft && <Badge text="Draft" variant="warning" size="medium" />}
                     </div>
                     {description && (
                       <p class="text-[0.9375rem] sm:text-[1.0625rem] text-muted-foreground leading-relaxed mt-2 mb-2 text-pretty">
@@ -282,12 +258,7 @@ const hasPagination = Astro.slots.has("pagination");
                         <MobileTOC headings={headings} />
                       </div>
                     )}
-                    {markdownUrl && (
-                      <div
-                        class="mt-3 mb-6 h-px w-full bg-border"
-                        role="none"
-                      />
-                    )}
+                    {markdownUrl && <div class="mt-3 mb-6 h-px w-full bg-border" role="none" />}
                     {!description && !markdownUrl && <div class="mb-4" />}
                   </Fragment>
                 )}
@@ -312,11 +283,7 @@ const hasPagination = Astro.slots.has("pagination");
                   )
                 )}
               </div>
-              {hasPagination ? (
-                <slot name="pagination" />
-              ) : (
-                <Pagination prevNext={prevNext} />
-              )}
+              {hasPagination ? <slot name="pagination" /> : <Pagination prevNext={prevNext} />}
             </div>
           </main>
 
@@ -372,11 +339,7 @@ const hasPagination = Astro.slots.has("pagination");
   )}
 
   <script>
-    import {
-      mount,
-      lockScroll,
-      unlockScroll,
-    } from "@cloudflare/nimbus-docs/client";
+    import { mount, lockScroll, unlockScroll } from "@cloudflare/nimbus-docs/client";
 
     const CLOSE_DURATION_MS = 250;
 

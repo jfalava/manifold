@@ -15,15 +15,12 @@ import { packages } from "@/lib/licenses";
   aria-label="Open-source packages and their licenses"
 >
   <p class="m-0 pb-6 text-center font-serif text-muted-foreground">
-    Manifold is built with the help of these amazing open-source projects. I am
-    incredibly grateful to the OSS community for their contributions!
+    Manifold is built with the help of these amazing open-source projects. I am incredibly grateful
+    to the OSS community for their contributions!
   </p>
   <div class="pt-4">
     {packages.map((pkg) => (
-      <details
-        name="package-licenses"
-        class="group border-b border-border last:border-b-0"
-      >
+      <details name="package-licenses" class="group border-b border-border last:border-b-0">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-3 py-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
           <span class="flex min-w-0 flex-wrap items-center gap-2">
             <span class="font-medium [overflow-wrap:anywhere]">{pkg.name}</span>

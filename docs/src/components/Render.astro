@@ -47,16 +47,9 @@ if (!partial) {
 
 const declaredParams = partial.data.params;
 if (declaredParams) {
-  const required = declaredParams.filter(
-    (param: string) => !param.endsWith("?"),
-  );
-  const optional = declaredParams.filter((param: string) =>
-    param.endsWith("?"),
-  );
-  const allNames = [
-    ...required,
-    ...optional.map((param: string) => param.slice(0, -1)),
-  ];
+  const required = declaredParams.filter((param: string) => !param.endsWith("?"));
+  const optional = declaredParams.filter((param: string) => param.endsWith("?"));
+  const allNames = [...required, ...optional.map((param: string) => param.slice(0, -1))];
   const received = Object.keys(params ?? {});
 
   const missing = required.filter((param: string) => !received.includes(param));
@@ -113,11 +106,7 @@ function distance(a: string, b: string): number {
   return v1[b.length];
 }
 
-function closest(
-  target: string,
-  candidates: string[],
-  maxDist = 3,
-): string | null {
+function closest(target: string, candidates: string[], maxDist = 3): string | null {
   const t = target.toLowerCase();
   let best: { name: string; dist: number } | null = null;
   for (const c of candidates) {
