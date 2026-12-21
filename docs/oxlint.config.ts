@@ -7,16 +7,7 @@ import { agentIgnores, base } from "../oxlint.config.ts";
 // No direct `effect` dependency — generic anti-slop only.
 export default defineConfig({
   ...base,
-  ignorePatterns: [
-    ...agentIgnores,
-    "*.d.ts",
-    "**/*.d.ts",
-    "dist/**",
-    ".astro/**",
-    "**/*.astro",
-    "*.mdx",
-    "*.md",
-  ],
+  ignorePatterns: [...agentIgnores, "*.d.ts", "**/*.d.ts", "dist/**", ".astro/**", "*.mdx", "*.md"],
   env: { node: true, browser: true, es2022: true },
   globals: {
     ...base.globals,

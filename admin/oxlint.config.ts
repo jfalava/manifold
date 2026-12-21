@@ -1,11 +1,6 @@
 import type { DummyRuleMap, OxlintConfig } from "oxlint";
 
-import {
-  agentIgnores,
-  antiSlopEffectJsPlugin,
-  antiSlopEffectRules,
-  base,
-} from "../oxlint.config.ts";
+import { agentIgnores, base } from "../oxlint.config.ts";
 
 // Rules where the admin panel is stricter than, or differs from, the shared base.
 const adminRules: DummyRuleMap = {
@@ -29,7 +24,6 @@ const adminRules: DummyRuleMap = {
 const config: OxlintConfig = {
   ...base,
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
-  jsPlugins: [...(base.jsPlugins ?? []), antiSlopEffectJsPlugin],
   categories: {
     correctness: "error",
     suspicious: "warn",
@@ -41,7 +35,6 @@ const config: OxlintConfig = {
   ignorePatterns: [...agentIgnores, "*.d.ts", "**/*.d.ts", "public/**", "dist/**"],
   rules: {
     ...base.rules,
-    ...antiSlopEffectRules,
     ...adminRules,
   },
   overrides: [

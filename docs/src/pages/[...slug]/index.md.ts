@@ -9,10 +9,7 @@
  * generate conflicting `[...slug]` paths at root.
  */
 
-import {
-  getIndexedEntries,
-  renderEntryAsMarkdown,
-} from "@cloudflare/nimbus-docs";
+import { getIndexedEntries, renderEntryAsMarkdown } from "@cloudflare/nimbus-docs";
 import type { IndexedEntry } from "@cloudflare/nimbus-docs";
 import { config } from "virtual:nimbus/config";
 import { entrySocialImage, isEntryData } from "../../lib/entry-data";
@@ -48,8 +45,7 @@ export async function GET({ props }: { props: SlugProps }) {
   const { entry, title, description, markdownUrl, sourceUrl, version } = item;
 
   const socialImage =
-    (isEntryData(entry.data) ? entrySocialImage(entry.data) : undefined) ??
-    config.socialImage;
+    (isEntryData(entry.data) ? entrySocialImage(entry.data) : undefined) ?? config.socialImage;
 
   const markdown = renderEntryAsMarkdown(entry);
 
@@ -57,9 +53,7 @@ export async function GET({ props }: { props: SlugProps }) {
     "---",
     `title: ${JSON.stringify(title)}`,
     ...(description ? [`description: ${JSON.stringify(description)}`] : []),
-    ...(socialImage
-      ? [`image: ${JSON.stringify(new URL(socialImage, config.site).href)}`]
-      : []),
+    ...(socialImage ? [`image: ${JSON.stringify(new URL(socialImage, config.site).href)}`] : []),
     ...(version ? [`version: ${JSON.stringify(version)}`] : []),
     "---",
     "",

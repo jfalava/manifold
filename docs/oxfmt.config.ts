@@ -4,10 +4,13 @@ import { fmtBase, skippedPaths } from "../oxfmt.config.ts";
 
 export default defineConfig({
   ...fmtBase,
-  // Prettier formats src/ (`format` runs it first); .nimbus/ and .astro/ are generated.
+  // `.astro` files format through the optional @astrojs/compiler-rs peer.
+  astro: true,
+  // .nimbus/ and .astro/ are generated. `licenses:check` compares src/lib/licenses.ts byte for
+  // byte with what `licenses` writes.
   ignorePatterns: [
     ...skippedPaths,
-    "src/**",
+    "src/lib/licenses.ts",
     "*.md",
     ".nimbus/**",
     ".astro/**",

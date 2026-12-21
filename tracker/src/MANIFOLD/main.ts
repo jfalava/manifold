@@ -417,6 +417,7 @@ export class ManifoldTrackerSource
     });
   }
 
+  // oxlint-disable-next-line eslint/no-unused-private-class-members -- read through `this` in Effect.gen({ self: this }, function* ...), which the rule does not follow
   private trackerMangaFromCandidate(
     entryId: string,
     candidate: ProviderCandidate,
@@ -590,9 +591,11 @@ interface ListFieldDiff {
 class TrackerStatusForm extends Form {
   override readonly requiresExplicitSubmission = true;
 
+  // oxlint-disable-next-line eslint/no-unused-private-class-members -- read through `this` in Effect.gen({ self: this }, function* ...), which the rule does not follow
   private readonly entryId: string;
   private statusText = "Loading…";
   private statusStyle: "success" | "warning" | undefined = undefined;
+  // oxlint-disable-next-line eslint/no-unused-private-class-members -- read through `this` in Effect.gen({ self: this }, function* ...), which the rule does not follow
   private anilistId?: string;
   private lastError?: string;
   private selectedStatus = "";
@@ -1061,7 +1064,9 @@ class TrackerStatusForm extends Form {
 class TrackerSettingsForm extends Form {
   override readonly requiresExplicitSubmission = true;
 
+  // oxlint-disable-next-line eslint/no-unused-private-class-members -- read through `this` in Effect.gen({ self: this }, function* ...), which the rule does not follow
   private pendingManifoldToken?: string;
+  // oxlint-disable-next-line eslint/no-unused-private-class-members -- read through `this` in Effect.gen({ self: this }, function* ...), which the rule does not follow
   private pendingAniListToken?: string;
 
   getSections() {

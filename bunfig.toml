@@ -8,6 +8,8 @@ minimumReleaseAgeExcludes = [
   "@jfalava/ui-effect-cli",
   "@jfalava/ui-effect-ui",
   "@types/node",
+  # Tracks packageManager, which can move on the day Bun releases.
+  "bun-types",
   "@effect/tsgo",
   "@effect/tsgo-darwin-arm64",
   "@effect/tsgo-darwin-x64",

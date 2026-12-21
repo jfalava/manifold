@@ -7,8 +7,7 @@ import { Tabs, TabItem } from "@jfalava/ui-astro/ui/tabs";
 import { config } from "virtual:nimbus/config";
 import { withBase } from "../lib/urls";
 
-const stableRepoUrl =
-  "https://manifold.jfa.dev/paperback/extensions/0.9/stable";
+const stableRepoUrl = "https://manifold.jfa.dev/paperback/extensions/0.9/stable";
 const betaRepoUrl = "https://manifold.jfa.dev/paperback/extensions/0.9/beta";
 const stableAddRepo = `paperback://addRepo?displayName=${encodeURIComponent("Manifold (Stable)")}&url=${encodeURIComponent(stableRepoUrl)}`;
 const betaAddRepo = `paperback://addRepo?displayName=${encodeURIComponent("Manifold (Beta)")}&url=${encodeURIComponent(betaRepoUrl)}`;
@@ -107,16 +106,10 @@ const references = [
   collection="docs"
 >
   <div data-pagefind-body>
-    <section
-      aria-labelledby="paperback-install-title"
-      class="border-b border-border"
-    >
+    <section aria-labelledby="paperback-install-title" class="border-b border-border">
       <div class="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2
-            id="paperback-install-title"
-            class="text-base font-semibold text-foreground"
-          >
+          <h2 id="paperback-install-title" class="text-base font-semibold text-foreground">
             Install in Paperback
           </h2>
           <p class="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -140,23 +133,14 @@ const references = [
           Your library. One registry.
         </h1>
         <p class="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-          Read from any Paperback source. Manifold records progress against one
-          canonical entry and keeps AniList, MyAnimeList and MangaDex in sync.
+          Read from any Paperback source. Manifold records progress against one canonical entry and
+          keeps AniList, MyAnimeList and MangaDex in sync.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <LinkButton
-            href={withBase("/cli/#installation")}
-            variant="primary"
-            size="lg"
-            icon
-          >
+          <LinkButton href={withBase("/cli/#installation")} variant="primary" size="lg" icon>
             Get started
           </LinkButton>
-          <LinkButton
-            href={withBase("/cli/#command-reference")}
-            variant="secondary"
-            size="lg"
-          >
+          <LinkButton href={withBase("/cli/#command-reference")} variant="secondary" size="lg">
             CLI reference
           </LinkButton>
         </div>
@@ -170,14 +154,14 @@ const references = [
             Any source
           </h2>
           <p class="mt-4 text-pretty leading-relaxed text-muted-foreground">
-            Manifold is not tied to a content provider. Every title is anchored
-            to an AniList or MyAnimeList entry, so a chapter counts the same
-            whether you read it on MangaDex, Kagane, MangaNato or a source added
-            to Paperback yesterday. New sources need no update to Manifold.
+            Manifold is not tied to a content provider. Every title is anchored to an AniList or
+            MyAnimeList entry, so a chapter counts the same whether you read it on MangaDex, Kagane,
+            MangaNato or a source added to Paperback yesterday. New sources need no update to
+            Manifold.
           </p>
           <p class="mt-4 text-pretty leading-relaxed text-muted-foreground">
-            Switch sources mid-series and progress carries over: the registry
-            keeps the furthest chapter and never goes backwards.
+            Switch sources mid-series and progress carries over: the registry keeps the furthest
+            chapter and never goes backwards.
           </p>
         </div>
         <div>
@@ -188,9 +172,7 @@ const references = [
                 <h3 class="m-0 text-base font-semibold leading-snug text-foreground">
                   {tracker.name}
                 </h3>
-                <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  {tracker.body}
-                </p>
+                <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{tracker.body}</p>
               </li>
             ))}
           </ul>
@@ -201,16 +183,15 @@ const references = [
     <section class="mx-auto max-w-5xl px-6 py-16">
       <h2 class="section-title text-foreground">Preview a backup</h2>
       <p class="mt-4 max-w-2xl text-pretty leading-relaxed text-muted-foreground">
-        Sign in, choose your source, and review a limited Paperback archive.
-        Repeat with <code>--apply</code> to write the file.
+        Sign in, choose your source, and review a limited Paperback archive. Repeat with{" "}
+        <code>--apply</code> to write the file.
       </p>
       <Tabs syncKey="pas5-source" class="backup-tabs mt-6 max-w-2xl">
         <TabItem label="Registry">
           <Code code={registryCommand} lang="sh" />
           <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
-            <code>--tabs none</code> includes eligible titles without list
-            status. Skipped entries among the first ten active rows can leave
-            fewer than ten titles.
+            <code>--tabs none</code> includes eligible titles without list status. Skipped entries
+            among the first ten active rows can leave fewer than ten titles.
           </p>
         </TabItem>
         <TabItem label="AniList" hidden>
@@ -222,8 +203,8 @@ const references = [
             >
               Set up AniList login
             </a>{" "}
-            first. This example keeps the default status tabs and limits newly
-            generated eligible titles to ten.
+            first. This example keeps the default status tabs and limits newly generated eligible
+            titles to ten.
           </p>
         </TabItem>
       </Tabs>
@@ -234,16 +215,11 @@ const references = [
       <div class="mt-6 grid gap-4 sm:grid-cols-2">
         {features.map((feature) => (
           <article class="rounded-lg bg-card p-5 shadow-sm ring ring-border">
-            <Icon
-              name={feature.icon}
-              class="mb-2.5 block h-6 w-6 text-primary"
-            />
+            <Icon name={feature.icon} class="mb-2.5 block h-6 w-6 text-primary" />
             <h3 class="m-0 text-base font-semibold leading-snug text-foreground">
               {feature.title}
             </h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              {feature.body}
-            </p>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
           </article>
         ))}
       </div>
@@ -260,9 +236,7 @@ const references = [
             >
               {reference.title}
             </a>
-            <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {reference.body}
-            </p>
+            <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{reference.body}</p>
           </li>
         ))}
       </ul>
