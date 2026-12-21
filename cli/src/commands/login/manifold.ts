@@ -8,12 +8,13 @@ import {
   pollManifoldDeviceSession,
   saveManifoldSession,
   startManifoldDeviceLogin,
+  withManifoldSessionLock,
 } from "@/login/manifold";
 import { waitForDeviceApproval } from "@/login/device-wait";
 import { warnIfEnvOverridesLogin } from "@/login/status";
 import { resolveValue } from "@/env-resolve";
 import { abortFrame, closeFrame, openFrame } from "@/ui";
-import { cliError } from "@/effect-kit";
+import { cliError, fromPromise, runHost } from "@/effect-kit";
 
 export const manifoldLoginCommand = Command.make("manifold", {
   apiOrigin: Flag.String("api-origin").pipe(
@@ -38,7 +39,7 @@ export const manifoldLoginCommand = Command.make("manifold", {
           poll: (signal) => pollManifoldDeviceSession(origin, grant, signal),
         });
 
-        await saveManifoldSession(session);
+        await runHost(withManifoldSessionLock(fromPromise(() => saveManifoldSession(session))));
         closeFrame("Signed in with GitHub. Manifold session saved in the OS keychain.");
         warnIfEnvOverridesLogin("manifold");
       },

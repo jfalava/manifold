@@ -25,6 +25,7 @@ import {
   loadManifoldSession,
   normalizeOrigin,
   refreshManifoldSession,
+  withManifoldSessionLock,
 } from "@/login/manifold";
 import type { ManifoldSession } from "@/login/manifold";
 import { resolveValue } from "@/env-resolve";
@@ -206,28 +207,8 @@ const apiCallEffect = <A>(
           return session;
         }
 
-        return yield* fromPromise(() => refreshManifoldSession(session)).pipe(
-          Effect.catch((error) =>
-            Effect.gen(function* () {
-              // Cover rotation between the storage read and refresh, without retrying a used token.
-              const latest = yield* fromPromise(() => loadManifoldSession()).pipe(
-                Effect.orElseSucceed(() => undefined),
-              );
-
-              if (
-                latest &&
-                latest.origin === session.origin &&
-                latest.refreshToken !== session.refreshToken &&
-                latest.expiresAt > epochMillisNow() + 30_000
-              ) {
-                return latest;
-              }
-
-              return yield* error;
-            }),
-          ),
-        );
-      });
+        return yield* fromPromise(() => refreshManifoldSession(session));
+      }).pipe(withManifoldSessionLock);
 
     const renewToken = (refreshToken: string) =>
       fromPromise(() => {

@@ -1,5 +1,11 @@
+/** @effect-diagnostics nodeBuiltinImport:off */
+import { mkdir } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
 import { Effect, Option, Schema } from "effect";
-import { manifoldUserAgent } from "@manifold/json";
+import { errorMessage, manifoldUserAgent } from "@manifold/json";
 import type { JsonValue } from "@manifold/json";
 import { toJsonText } from "@manifold/json/text";
 
@@ -251,6 +257,70 @@ export const pollManifoldDeviceSession = (
   signal?: AbortSignal,
 ): Promise<ManifoldSession> =>
   Effect.runPromise(pollManifoldDeviceSessionEffect(origin, grant), signal ? { signal } : {});
+
+/** A holder makes one token request of at most 30 s, so a longer wait means something is stuck. */
+const SESSION_LOCK_WAIT_MS = 60_000;
+const SESSION_LOCK_POLL_MS = 50;
+const SQLITE_BUSY = 5;
+
+const acquireSessionLock = Effect.gen(function* () {
+  const directory = join(homedir(), ".manifold");
+  const path = join(directory, "session.lock");
+  yield* fromPromise(() => mkdir(directory, { recursive: true, mode: 0o700 }));
+
+  const lock = yield* Effect.try({
+    try: () => new DatabaseSync(path, { timeout: 0 }),
+    catch: (cause) => cliError(`Cannot open ${path}: ${errorMessage(cause)}`),
+  });
+
+  const deadline = epochMillisNow() + SESSION_LOCK_WAIT_MS;
+
+  const tryLock = Effect.try({
+    try: () => {
+      try {
+        lock.exec("BEGIN EXCLUSIVE");
+
+        return true;
+      } catch (error) {
+        if (error instanceof Error && "errcode" in error && error.errcode === SQLITE_BUSY) {
+          return false;
+        }
+
+        throw error;
+      }
+    },
+    catch: (cause) => cliError(`Cannot lock ${path}: ${errorMessage(cause)}`),
+  });
+
+  return yield* Effect.gen(function* () {
+    while (!(yield* tryLock)) {
+      if (epochMillisNow() > deadline) {
+        return yield* cliError(
+          `Another manifold process has held the Manifold session lock (${path}) for over a minute.`,
+        );
+      }
+
+      yield* sleep(SESSION_LOCK_POLL_MS);
+    }
+
+    return lock;
+  }).pipe(Effect.onError(() => Effect.sync(() => lock.close())));
+});
+
+/**
+ * Runs `effect` as the only one changing the stored session, across processes. A refresh token
+ * works once, so a process that read it just before another one stored its replacement would be
+ * refused. An empty SQLite file is the lock: the OS releases it even when the holder is killed.
+ * Modeled in cli/models/token-refresh.tla.ts.
+ */
+export const withManifoldSessionLock = <A>(
+  effect: Effect.Effect<A, CliEffectError>,
+): Effect.Effect<A, CliEffectError> =>
+  Effect.acquireUseRelease(
+    acquireSessionLock,
+    () => effect,
+    (lock) => Effect.sync(() => lock.close()),
+  );
 
 export const saveManifoldSession = (session: ManifoldSession): Promise<void> =>
   Bun.secrets.set({ ...MANIFOLD_SESSION_SECRET, value: toJsonText(session) });

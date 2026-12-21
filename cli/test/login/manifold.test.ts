@@ -1,7 +1,12 @@
 /** @effect-diagnostics asyncFunction:off */
 /** @effect-diagnostics globalDate:off */
 /** @effect-diagnostics globalJson:off */
-import { afterEach, describe, expect, it, vi } from "vitest";
+/** @effect-diagnostics nodeBuiltinImport:off */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requestHref, requestInitText } from "@manifold/json";
 import { Option, Schema } from "effect";
 
@@ -12,6 +17,7 @@ import {
   pollManifoldDeviceSession,
   startManifoldDeviceLogin,
 } from "../../src/login/manifold";
+import { sleepPromise } from "../../src/effect-kit";
 import type { FetchFn } from "../../src/effect-kit";
 import { numberAt, parseJsonObject, stringAt } from "../support/report";
 
@@ -151,6 +157,19 @@ describe("Manifold CLI device login", () => {
 });
 
 describe("Manifold API session recovery", () => {
+  let home: string;
+
+  // The session lock is a file in the home directory.
+  beforeEach(() => {
+    home = mkdtempSync(join(tmpdir(), "manifold-home-"));
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("USERPROFILE", home);
+  });
+
+  afterEach(() => {
+    rmSync(home, { recursive: true, force: true });
+  });
+
   const origin = "https://manifold.example/api";
 
   const session = (generation: number, expiresAt = Date.now() + 900_000) => ({
@@ -357,26 +376,53 @@ describe("Manifold API session recovery", () => {
     expect(requests).toBe(2);
   });
 
-  it("recovers a rotation between reading storage and attempting refresh", async () => {
+  it("refreshes one at a time when two processes find the session expired", async () => {
     vi.stubEnv("MANIFOLD_TOKEN", "");
     let stored = session(0, 0);
-    vi.stubGlobal("Bun", { secrets: { get: async () => JSON.stringify(stored) } });
+    let generation = 0;
     let refreshes = 0;
+    vi.stubGlobal("Bun", {
+      secrets: {
+        get: async () => JSON.stringify(stored),
+        // Slower than a refused refresh, which is when the second process used to give up.
+        set: async ({ value }: { value: string }) => {
+          await sleepPromise(30);
+          stored = storedSession(value);
+        },
+      },
+    });
     vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
       if (requestHref(input).endsWith("/oauth/token")) {
         refreshes++;
-        stored = session(1);
 
-        return Response.json({ error: "invalid_grant" }, { status: 400 });
+        if (
+          !(init?.body instanceof URLSearchParams) ||
+          init.body.get("refresh_token") !== `refresh-${generation}`
+        ) {
+          return Response.json({ error: "invalid_grant" }, { status: 400 });
+        }
+
+        generation++;
+
+        return Response.json({
+          access_token: `access-${generation}`,
+          refresh_token: `refresh-${generation}`,
+          expires_in: 900,
+        });
       }
 
-      return new Headers(init?.headers).get("authorization") === "Bearer access-1"
-        ? Response.json({ recovered: true })
+      return new Headers(init?.headers).get("authorization") === `Bearer access-${generation}`
+        ? Response.json({ ok: true })
         : new Response(null, { status: 401 });
     });
+    // Two configs hold separate lock connections, as two processes do.
+    const processes = [await config(), await config()];
+
     await expect(
-      apiCall(await config(), "/v1/registry", "GET", undefined, Schema.Unknown),
-    ).resolves.toEqual({ recovered: true });
+      Promise.all(
+        processes.map((each) => apiCall(each, "/v1/registry", "GET", undefined, Schema.Unknown)),
+      ),
+    ).resolves.toEqual([{ ok: true }, { ok: true }]);
     expect(refreshes).toBe(1);
   });
 
