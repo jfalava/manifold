@@ -243,6 +243,63 @@ describe("Manifold API session recovery", () => {
     },
   );
 
+  it.each(["expiry", "401"] as const)(
+    "refreshes once for calls in flight together: %s",
+    async (trigger) => {
+      vi.stubEnv("MANIFOLD_TOKEN", "");
+      let stored = session(0, trigger === "expiry" ? 0 : Date.now() + 900_000);
+      let refreshes = 0;
+      let rejected = 0;
+      const lateRejection = Promise.withResolvers<void>();
+      vi.stubGlobal("Bun", {
+        secrets: {
+          get: async () => JSON.stringify(stored),
+          set: async ({ value }: { value: string }) => {
+            stored = storedSession(value);
+          },
+        },
+      });
+      vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (requestHref(input).endsWith("/oauth/token")) {
+          refreshes++;
+
+          return Response.json({
+            access_token: `access-${refreshes}`,
+            refresh_token: `refresh-${refreshes}`,
+            expires_in: 900,
+          });
+        }
+
+        if (new Headers(init?.headers).get("authorization") === "Bearer access-1") {
+          lateRejection.resolve();
+
+          return Response.json({ ok: true });
+        }
+
+        rejected++;
+
+        // The third call hears its 401 only after the others renewed the token.
+        if (rejected === 3) {
+          await lateRejection.promise;
+        }
+
+        return new Response(null, { status: 401 });
+      });
+      const shared = await config();
+
+      await expect(
+        Promise.all(
+          ["/v1/a", "/v1/b", "/v1/c"].map((path) =>
+            apiCall(shared, path, "GET", undefined, Schema.Unknown),
+          ),
+        ),
+      ).resolves.toEqual([{ ok: true }, { ok: true }, { ok: true }]);
+      expect(refreshes).toBe(1);
+      expect(rejected).toBe(trigger === "expiry" ? 0 : 3);
+      expect(stored.refreshToken).toBe("refresh-1");
+    },
+  );
+
   it("refreshes a changed stored session when its access token is also expired", async () => {
     vi.stubEnv("MANIFOLD_TOKEN", "");
     let stored = session(0, 0);

@@ -703,8 +703,12 @@ export const pas5CreateCommand = Command.make("create", {
                     {
                       title: "Fetch AniList manga list",
                       task: async (_, task) => {
-                        const entries = await fetchAniListRichEntries(token);
-                        registry = await registryByAnilistId(config);
+                        const [entries, rows] = await Promise.all([
+                          fetchAniListRichEntries(token),
+                          registryByAnilistId(config),
+                        ]);
+
+                        registry = rows;
                         fetchedEntries = entries.map((entry) =>
                           pas5EntryFromAniList(entry, registry.get(String(entry.mediaId))),
                         );

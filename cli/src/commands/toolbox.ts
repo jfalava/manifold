@@ -78,6 +78,8 @@ export interface ApiConfig {
   token: string;
   refreshToken?: string;
   accessExpiresAt?: number;
+  /** The token refresh in progress. Calls in flight share it: a refresh token works once. */
+  refreshing?: Promise<void> | undefined;
 }
 
 const apiConfigEffect = (
@@ -227,24 +229,40 @@ const apiCallEffect = <A>(
         );
       });
 
+    const renewToken = (refreshToken: string) =>
+      fromPromise(() => {
+        config.refreshing ??= runHost(
+          refresh(refreshToken).pipe(
+            Effect.map((refreshed) => {
+              config.token = refreshed.accessToken;
+              config.refreshToken = refreshed.refreshToken;
+              config.accessExpiresAt = refreshed.expiresAt;
+            }),
+          ),
+        ).finally(() => {
+          config.refreshing = undefined;
+        });
+
+        return config.refreshing;
+      });
+
     if (
       config.refreshToken &&
       config.accessExpiresAt !== undefined &&
       config.accessExpiresAt <= epochMillisNow() + 30_000
     ) {
-      const refreshed = yield* refresh(config.refreshToken);
-      config.token = refreshed.accessToken;
-      config.refreshToken = refreshed.refreshToken;
-      config.accessExpiresAt = refreshed.expiresAt;
+      yield* renewToken(config.refreshToken);
     }
 
-    let result = yield* request(config.token);
+    const sentToken = config.token;
+    let result = yield* request(sentToken);
 
     if (result.response.status === 401 && config.refreshToken) {
-      const refreshed = yield* refresh(config.refreshToken);
-      config.token = refreshed.accessToken;
-      config.refreshToken = refreshed.refreshToken;
-      config.accessExpiresAt = refreshed.expiresAt;
+      // Another call may have renewed the token while this one was in flight.
+      if (config.token === sentToken) {
+        yield* renewToken(config.refreshToken);
+      }
+
       result = yield* request(config.token);
     }
 
@@ -413,15 +431,28 @@ export const opsCommand = Command.make("ops").pipe(
           const config = yield* fromPromise(() => apiConfig(apiOrigin, apiToken));
           let total = 0;
 
-          for (const state of ["pending", "failed", "blocked"] as const) {
-            const body = yield* apiCallEffect(
-              config,
-              `/v1/ops?state=${state}&limit=200`,
-              "GET",
-              undefined,
-              OpsListResponse,
-            );
+          // The shelf mirror queue has no op rows; its DLQ state rides on
+          // the summary endpoint.
+          const [lists, { summary }] = yield* Effect.all(
+            [
+              Effect.forEach(
+                ["pending", "failed", "blocked"] as const,
+                (state) =>
+                  apiCallEffect(
+                    config,
+                    `/v1/ops?state=${state}&limit=200`,
+                    "GET",
+                    undefined,
+                    OpsListResponse,
+                  ).pipe(Effect.map((body) => ({ state, body }))),
+                { concurrency: "unbounded" },
+              ),
+              apiCallEffect(config, "/v1/ops/summary", "GET", undefined, OpsSummaryResponse),
+            ],
+            { concurrency: "unbounded" },
+          );
 
+          for (const { state, body } of lists) {
             frameDetail(`${state}: ${body.ops.length}`);
 
             for (const op of body.ops) {
@@ -436,16 +467,6 @@ export const opsCommand = Command.make("ops").pipe(
 
             total += body.ops.length;
           }
-
-          // The shelf mirror queue has no op rows; its DLQ state rides on
-          // the summary endpoint.
-          const { summary } = yield* apiCallEffect(
-            config,
-            "/v1/ops/summary",
-            "GET",
-            undefined,
-            OpsSummaryResponse,
-          );
 
           if (summary.shelfPending > 0 || summary.shelfBlocked > 0) {
             frameDetail(`shelf: pending=${summary.shelfPending} blocked=${summary.shelfBlocked}`);
@@ -641,11 +662,11 @@ export const reconcileCommand = Command.make("diff", {
 
       const config = yield* fromPromise(() => apiConfig(apiOrigin, apiToken));
 
-      const live: readonly AniListEntry[] = yield* fromPromise(() =>
-        fetchAniListMangaEntries(token),
-      );
-
-      const registry = yield* registryByAnilistIdEffect(config);
+      const [live, registry]: readonly [readonly AniListEntry[], Map<string, RegistryRow>] =
+        yield* Effect.all(
+          [fromPromise(() => fetchAniListMangaEntries(token)), registryByAnilistIdEffect(config)],
+          { concurrency: "unbounded" },
+        );
 
       let drift = 0;
       let missing = 0;
@@ -679,6 +700,9 @@ export const reconcileCommand = Command.make("diff", {
 // ------------------------------------------------------------------
 // registry import — snapshot the live AniList list into the registry.
 // ------------------------------------------------------------------
+
+/** List-state writes in flight; each is its own entry, so their order does not matter. */
+const IMPORT_CONCURRENCY = 8;
 
 export const importCommand = Command.make("import", {
   anilistToken: anilistTokenFlag,
@@ -732,28 +756,27 @@ export const importCommand = Command.make("import", {
         RegistryEntriesResponse,
       );
 
-      let imported = 0;
-
-      for (let index = 0; index < live.length; index += 1) {
-        const entry = live[index];
+      const writes = live.flatMap((entry, index) => {
         const row = resolved.entries[index];
-        const status = entry ? mappedRegistryStatus(entry.status) : undefined;
+        const status = mappedRegistryStatus(entry.status);
 
-        if (!entry || !row || !status) {
-          continue;
-        }
+        return row && status ? [{ entryId: row.id, status }] : [];
+      });
 
-        yield* apiCallEffect(
-          config,
-          `/v1/entries/${encodeURIComponent(row.id)}/list-state`,
-          "POST",
-          { status, origin: "migration", appliedRemotely: true },
-          ListState,
-        );
-        imported += 1;
-      }
+      yield* Effect.forEach(
+        writes,
+        ({ entryId, status }) =>
+          apiCallEffect(
+            config,
+            `/v1/entries/${encodeURIComponent(entryId)}/list-state`,
+            "POST",
+            { status, origin: "migration", appliedRemotely: true },
+            ListState,
+          ),
+        { concurrency: IMPORT_CONCURRENCY, discard: true },
+      );
 
-      closeFrame(`registry import complete: ${imported}/${live.length} rows updated`);
+      closeFrame(`registry import complete: ${writes.length}/${live.length} rows updated`);
     }).pipe(Effect.onError(() => Effect.sync(abortFrame))),
   ),
 );
