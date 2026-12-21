@@ -346,8 +346,42 @@ const storeStatus = (host: SyncHost, mangaDexId: string, status: string) => {
   );
 };
 
-/** For drains that shelve titles on MangaDex, so the stored library lists them without a refresh. */
-export const storeMangaDexStatus = storeStatus;
+/**
+ * A status MangaDex just accepted, so the stored library lists it without a refresh. Reads in
+ * progress may have asked MangaDex before the change, so they are told of it too.
+ */
+export const storeMangaDexStatus = (host: SyncHost, mangaDexId: string, status: string) => {
+  storeStatus(host, mangaDexId, status);
+
+  for (const changes of host.mdStatusReads) {
+    changes.set(mangaDexId, status);
+  }
+};
+
+/**
+ * Runs a read of MangaDex statuses with the statuses set since it began. A whole read takes
+ * seconds between asking for the statuses and storing them; what it asked for is older than
+ * these. Modeled in api/models/library-refresh.tla.ts.
+ */
+const withStatusChanges = <A, E, R>(
+  host: SyncHost,
+  read: (changes: ReadonlyMap<string, string>) => Effect.Effect<A, E, R>,
+) =>
+  Effect.acquireUseRelease(
+    Effect.sync(() => {
+      const changes = new Map<string, string>();
+      host.mdStatusReads.add(changes);
+
+      return changes;
+    }),
+    read,
+    (changes) => Effect.sync(() => host.mdStatusReads.delete(changes)),
+  );
+
+const withStatus = (
+  item: MangaDexLibraryItem,
+  changes: ReadonlyMap<string, string>,
+): MangaDexLibraryItem => ({ ...item, status: changes.get(item.mangaDexId) ?? item.status });
 
 /**
  * Titles and statuses read from MangaDex, with their ratings and, for titles the stored library
@@ -435,21 +469,28 @@ const hydrate = (
 
 /** Every status read from MangaDex again and stored in its order in place of the last copy. */
 const readWholeLibrary = (host: SyncHost, client: MangaDexClient) =>
-  Effect.gen(function* () {
-    const items = yield* hydrate(host, client, yield* client.readingStatuses());
+  withStatusChanges(host, (changes) =>
+    Effect.gen(function* () {
+      const items = yield* hydrate(host, client, yield* client.readingStatuses());
+      const listed = new Set(items.map((item) => item.mangaDexId));
 
-    host.ctx.storage.transactionSync(() => {
-      host.ctx.storage.sql.exec("DELETE FROM md_library");
+      host.ctx.storage.transactionSync(() => {
+        const added = storedLibrary(host, [...changes.keys()]).filter(
+          (item) => !listed.has(item.mangaDexId),
+        );
 
-      for (const [position, item] of items.entries()) {
-        storeLibraryItem(host, item, position);
-      }
+        host.ctx.storage.sql.exec("DELETE FROM md_library");
 
-      host.ctx.storage.kv.put(LIBRARY_AT_KEY, now());
-    });
+        for (const [position, item] of [...items, ...added].entries()) {
+          storeLibraryItem(host, withStatus(item, changes), position);
+        }
 
-    return storedLibrary(host);
-  });
+        host.ctx.storage.kv.put(LIBRARY_AT_KEY, now());
+      });
+
+      return storedLibrary(host);
+    }),
+  );
 
 /** The stored library while it is younger than MD_LIBRARY_TTL_MS, read from MangaDex otherwise. */
 const currentLibrary = (host: SyncHost, refresh: boolean) =>
@@ -471,22 +512,27 @@ const currentLibrary = (host: SyncHost, refresh: boolean) =>
 const readShelf = (host: SyncHost, status: MangaDexReadingStatus) =>
   Effect.gen(function* () {
     const client = yield* mangaDexClient(host);
-    const items = yield* hydrate(host, client, yield* client.readingStatuses({ status }));
-    const shelved = new Set(items.map((item) => item.mangaDexId));
 
-    host.ctx.storage.transactionSync(() => {
-      for (const item of storedLibrary(host)) {
-        if (item.status === status && !shelved.has(item.mangaDexId)) {
-          storeStatus(host, item.mangaDexId, "");
-        }
-      }
+    return yield* withStatusChanges(host, (changes) =>
+      Effect.gen(function* () {
+        const items = yield* hydrate(host, client, yield* client.readingStatuses({ status }));
+        const shelved = new Set(items.map((item) => item.mangaDexId));
 
-      for (const item of items) {
-        storeLibraryItem(host, item, nextPosition(host));
-      }
-    });
+        host.ctx.storage.transactionSync(() => {
+          for (const { mangaDexId, status: stored } of storedLibrary(host)) {
+            if (stored === status && !shelved.has(mangaDexId) && !changes.has(mangaDexId)) {
+              storeStatus(host, mangaDexId, "");
+            }
+          }
 
-    return storedLibrary(host, [...shelved]);
+          for (const item of items) {
+            storeLibraryItem(host, withStatus(item, changes), nextPosition(host));
+          }
+        });
+
+        return storedLibrary(host).filter((item) => item.status === status);
+      }),
+    );
   });
 
 const mangaDexLibraryEffect = (host: SyncHost, status?: string, refresh = false) =>
@@ -506,21 +552,32 @@ export const mangaDexLibrary = (
 const refreshMangaDexTitleEffect = (host: SyncHost, mangaDexId: string) =>
   Effect.gen(function* () {
     const client = yield* mangaDexClient(host);
-    const status = yield* client.readingStatus(mangaDexId);
-    const manga = yield* client.getManga(mangaDexId);
-    const rating = (yield* client.getRatings([mangaDexId]))[mangaDexId];
 
-    const item: MangaDexLibraryItem = {
-      mangaDexId,
-      status: status ?? "",
-      entryId: null,
-      title: manga.title,
-      ...(manga.coverUrl !== undefined && { coverUrl: manga.coverUrl }),
-      hasRating: rating !== undefined,
-      ...(rating !== undefined && { rating: rating.rating, ratingCreatedAt: rating.createdAt }),
-    };
+    const { item, manga } = yield* withStatusChanges(host, (changes) =>
+      Effect.gen(function* () {
+        const status = yield* client.readingStatus(mangaDexId);
+        const details = yield* client.getManga(mangaDexId);
+        const rating = (yield* client.getRatings([mangaDexId]))[mangaDexId];
 
-    storeLibraryItem(host, item, nextPosition(host));
+        const read: MangaDexLibraryItem = {
+          mangaDexId,
+          status: status ?? "",
+          entryId: null,
+          title: details.title,
+          ...(details.coverUrl !== undefined && { coverUrl: details.coverUrl }),
+          hasRating: rating !== undefined,
+          ...(rating !== undefined && {
+            rating: rating.rating,
+            ratingCreatedAt: rating.createdAt,
+          }),
+        };
+
+        const current = withStatus(read, changes);
+        storeLibraryItem(host, current, nextPosition(host));
+
+        return { item: current, manga: details };
+      }),
+    );
 
     const read = yield* readWholeFeed(client, mangaDexId);
     const feed = { ...read.payload, latestUploadedChapter: manga.latestUploadedChapter ?? null };
@@ -595,7 +652,7 @@ const setMangaDexStatusEffect = (
   Effect.gen(function* () {
     const client = yield* mangaDexClient(host);
     yield* client.updateReadingStatus(mangaDexId, input.status);
-    storeStatus(host, mangaDexId, input.status ?? "");
+    storeMangaDexStatus(host, mangaDexId, input.status ?? "");
   });
 
 export const setMangaDexStatus = (

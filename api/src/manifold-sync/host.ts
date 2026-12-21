@@ -7,6 +7,8 @@ export type SyncHost = {
   env: Env;
   /** Spaces every MangaDex request this object sends; see createMangaDexThrottle. */
   mdThrottle: Effect.Effect<void>;
+  /** For each MangaDex status read in progress, the statuses set since it began. */
+  mdStatusReads: Set<Map<string, string>>;
 };
 
 /** Statement runner slice of `SqlStorage`; real `ctx.storage.sql` satisfies it. */
