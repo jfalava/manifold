@@ -191,7 +191,7 @@ export const packages = [
   },
   {
     "name": "bun-types",
-    "version": "1.4.5",
+    "version": "1.5.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/oven-sh/bun/blob/main/LICENSE.md",
     "excerpt": ""
