@@ -1,12 +1,17 @@
 import { readEntry } from "./sql-helpers";
 import { getAuthAccessToken } from "./auth";
 import type { SyncHost } from "./host";
-import { now, MD_LIBRARY_TTL_MS } from "./constants";
-import { Effect, Option, Result, Schema } from "effect";
+import { MD_LIBRARY_TTL_MS, MD_REQUEST_CONCURRENCY, now } from "./constants";
+import { Effect, Fiber, Option, Result, Schema } from "effect";
 import { fromPromise } from "./from-promise";
 import { manifoldUserAgent } from "@manifold/json";
 import { createMangaDexClient, MangaDexReadingStatus } from "@manifold/mangadex";
-import type { MangaDexChapter, MangaDexClient, MangaDexPaged } from "@manifold/mangadex";
+import type {
+  MangaDexChapter,
+  MangaDexClient,
+  MangaDexPaged,
+  MangaDexRating,
+} from "@manifold/mangadex";
 import type {
   RegistryEntry,
   SetMangaDexStatusInput,
@@ -16,7 +21,6 @@ import type {
 } from "../domain";
 import {
   composeMangaDexEntryStat,
-  MD_STATS_CONCURRENCY,
   MD_STATS_FEED_MAX,
   MD_STATS_FEED_SAMPLE,
   MD_STATS_PROBE,
@@ -178,6 +182,8 @@ const mangaDexStatsEffect = (host: SyncHost, mangaDexIds: readonly string[]) =>
 
     const client = yield* mangaDexClient(host);
     const stored = storedFeeds(host, wanted);
+    // The markers depend on nothing below, so they are read while the feeds are.
+    const markers = yield* Effect.forkChild(readMarkers(client, wanted));
 
     // The latest upload of every title, 100 a request. When MangaDex cannot say, a stored feed
     // is served as it is rather than sending more requests to an API that is failing.
@@ -230,10 +236,10 @@ const mangaDexStatsEffect = (host: SyncHost, mangaDexIds: readonly string[]) =>
             yield* storeFeed(host, mangaDexId, payload);
           }
         }).pipe(Effect.ignore),
-      { concurrency: MD_STATS_CONCURRENCY, discard: true },
+      { concurrency: MD_REQUEST_CONCURRENCY, discard: true },
     );
 
-    const { marks, failed } = yield* readMarkers(client, wanted);
+    const { marks, failed } = yield* Fiber.join(markers);
     const stats: Record<string, MangaDexEntryStat> = {};
 
     for (const mangaDexId of wanted) {
@@ -365,18 +371,32 @@ const hydrate = (
 
     const meta = new Map<string, { title?: string; coverUrl?: string }>();
 
-    for (const chunk of chunks(missing, 100)) {
-      yield* client.listManga({ ids: chunk, limit: 100 }).pipe(
-        Effect.map((page) => {
-          for (const manga of page.items) {
-            meta.set(manga.id, { title: manga.title, coverUrl: manga.coverUrl });
-          }
-        }),
-        Effect.ignore,
-      );
-    }
+    yield* Effect.forEach(
+      chunks(missing, 100),
+      (chunk) =>
+        client.listManga({ ids: chunk, limit: 100 }).pipe(
+          Effect.map((page) => {
+            for (const manga of page.items) {
+              meta.set(manga.id, { title: manga.title, coverUrl: manga.coverUrl });
+            }
+          }),
+          Effect.ignore,
+        ),
+      { concurrency: MD_REQUEST_CONCURRENCY, discard: true },
+    );
 
-    const ratings = yield* client.getRatings(mangaDexIds).pipe(Effect.option);
+    // MangaDex takes about 1.5 s to answer 100 ratings, so one request at a time made a library
+    // of 2,000 titles take over 20 s. The object's gate still spaces the requests.
+    const ratings = yield* Effect.forEach(
+      chunks(mangaDexIds, 100),
+      (chunk) => client.getRatings(chunk),
+      { concurrency: MD_REQUEST_CONCURRENCY },
+    ).pipe(
+      Effect.map((pages): Readonly<Record<string, MangaDexRating>> =>
+        Object.fromEntries(pages.flatMap((page) => Object.entries(page))),
+      ),
+      Effect.option,
+    );
 
     return mangaDexIds.map((mangaDexId): MangaDexLibraryItem => {
       const previous = known.get(mangaDexId);

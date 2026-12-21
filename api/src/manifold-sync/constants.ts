@@ -28,3 +28,9 @@ export const MD_LIBRARY_TTL_MS = 24 * 60 * 60 * 1000;
  * about 5 a second per IP and bans an IP for a while when 429s are ignored.
  */
 export const MD_REQUEST_INTERVAL_MS = 250;
+
+/**
+ * MangaDex requests one call keeps in flight. MD_REQUEST_INTERVAL_MS sets the rate; this only
+ * stops slow answers from holding it below that. A Worker has six connections in all.
+ */
+export const MD_REQUEST_CONCURRENCY = 4;
