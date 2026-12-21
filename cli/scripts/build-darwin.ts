@@ -2,7 +2,8 @@
 /** @effect-diagnostics nodeBuiltinImport:off */
 /** @effect-diagnostics processEnv:off */
 /**
- * Compile the darwin-arm64 CLI binary, then codesign it.
+ * Compile the darwin-arm64 CLI binary, then codesign it. `bun compile` can't
+ * cross-compile, so this runs on an arm64 Mac only.
  *
  * Identity resolution for signing:
  *   1. $MANIFOLD_SIGNING_P12 (base64 PKCS#12) and $MANIFOLD_SIGNING_P12_PASSWORD,
@@ -11,9 +12,8 @@
  *   2. $MANIFOLD_SIGN_IDENTITY, if set
  *   3. the first valid codesigning identity in the login keychain, preferring
  *      a CN containing "Manifold"
- *   4. otherwise signing is skipped (exit 0) and the binary stays as-is
- *      (bun emits an ad-hoc signature) so cross-target `build:all` runs on
- *      non-mac hosts don't fail
+ *   4. otherwise signing is skipped (exit 0) and the binary keeps the ad-hoc
+ *      signature bun emits
  *
  * On GitHub Actions a missing P12 fails the build instead, so a release never
  * ships an ad-hoc signed binary. Provision a local identity once with
@@ -30,10 +30,6 @@ const RELEASE_IDENTITY = "Manifold Dev Signing";
 function findIdentity(): string | null {
   if (process.env.MANIFOLD_SIGN_IDENTITY) {
     return process.env.MANIFOLD_SIGN_IDENTITY;
-  }
-
-  if (process.platform !== "darwin") {
-    return null;
   }
 
   const probe = spawnSync("security", ["find-identity", "-v", "-p", "codesigning"], {
@@ -130,8 +126,8 @@ mkdirSync("dist", { recursive: true });
 
 run(
   "bun",
-  ["build", "--compile", "--target=bun-darwin-arm64", "index.ts", "--outfile", OUTFILE],
-  "bun build --compile",
+  ["compile", "--trim", "--target=bun-darwin-arm64", "index.ts", "--outfile", OUTFILE],
+  "bun compile",
 );
 
 console.info(`[build:darwin-arm64] compiled ${OUTFILE}`);
@@ -153,14 +149,9 @@ if (process.env.GITHUB_ACTIONS === "true") {
 const identity = findIdentity();
 
 if (!identity) {
-  if (process.platform !== "darwin") {
-    console.info(`[build:darwin-arm64] skipping codesign on ${process.platform}`);
-  } else {
-    console.info(
-      "[build:darwin-arm64] no codesigning identity in keychain; skipping sign. Provision one with `bun run signing:provision`.",
-    );
-  }
-
+  console.info(
+    "[build:darwin-arm64] no codesigning identity in keychain; skipping sign. Provision one with `bun run signing:provision`.",
+  );
   process.exit(0);
 }
 
