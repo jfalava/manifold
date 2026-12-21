@@ -15,6 +15,24 @@ import type {
 import { toListState, toOp, toProgress, toRegistryEntry } from "../sync-rows";
 import type { EntryRow, ListStateRow, OpRow, ProgressRow, ProviderRow } from "../sync-rows";
 
+export const byEntry = <Row extends { readonly entry_id: string }>(
+  rows: readonly Row[],
+): Map<string, Row[]> => {
+  const grouped = new Map<string, Row[]>();
+
+  for (const row of rows) {
+    const group = grouped.get(row.entry_id);
+
+    if (group) {
+      group.push(row);
+    } else {
+      grouped.set(row.entry_id, [row]);
+    }
+  }
+
+  return grouped;
+};
+
 export function requireEntry(host: SyncHost, entryId: string): void {
   if (!readEntry(host, entryId, false)) {
     throw new Error(`Canonical entry not found: ${entryId}`);

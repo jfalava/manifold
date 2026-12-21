@@ -1,10 +1,5 @@
-import {
-  appendEvent,
-  getProgressSync,
-  readEntry,
-  readListState,
-  requireEntry,
-} from "./sql-helpers";
+import { toJsonText } from "@manifold/json/text";
+import { appendEvent, byEntry, readEntry, requireEntry } from "./sql-helpers";
 import type { SyncHost } from "./host";
 import { now } from "./constants";
 import type {
@@ -17,8 +12,8 @@ import type {
   RegistrySummary,
   UpsertEntryInput,
 } from "../domain";
-import { toProgress } from "../sync-rows";
-import type { EntryRow, ProgressRow } from "../sync-rows";
+import { toListState, toProgress, toRegistryEntry } from "../sync-rows";
+import type { EntryRow, ListStateRow, ProgressRow, ProviderRow } from "../sync-rows";
 
 export function upsertEntry(host: SyncHost, input: UpsertEntryInput): RegistryEntry {
   const timestamp = now();
@@ -113,45 +108,76 @@ export function listRegistry(
   const safeLimit = Math.min(5000, Math.max(1, Math.trunc(limit)));
   const safeOffset = Math.max(0, Math.trunc(offset));
 
-  return host.ctx.storage.sql
-    .exec<EntryRow>(
-      "SELECT * FROM canonical_entries ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?",
-      safeLimit,
-      safeOffset,
-    )
-    .toArray()
-    .flatMap((row) => {
-      const entry = registryRow(host, row);
-
-      return entry ? [entry] : [];
-    });
+  return registryRows(
+    host,
+    host.ctx.storage.sql
+      .exec<EntryRow>(
+        "SELECT * FROM canonical_entries ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?",
+        safeLimit,
+        safeOffset,
+      )
+      .toArray(),
+  );
 }
 
 /** One entry as `listRegistry` lists it, tombstoned or not. */
 export function getRegistryEntry(host: SyncHost, entryId: string): RegistryListEntry | undefined {
-  const row = host.ctx.storage.sql
-    .exec<EntryRow>("SELECT * FROM canonical_entries WHERE id = ?", entryId)
-    .toArray()[0];
-
-  return row ? registryRow(host, row) : undefined;
+  return registryRows(
+    host,
+    host.ctx.storage.sql
+      .exec<EntryRow>("SELECT * FROM canonical_entries WHERE id = ?", entryId)
+      .toArray(),
+  )[0];
 }
 
-function registryRow(host: SyncHost, row: EntryRow): RegistryListEntry | undefined {
-  const entry = readEntry(host, row.id, false);
+/**
+ * Entry rows with their links, list state and progress. One query per table: a query per entry
+ * held the object, and every device read behind it, for the length of a whole registry list.
+ */
+function registryRows(host: SyncHost, rows: readonly EntryRow[]): readonly RegistryListEntry[] {
+  // One JSON parameter, since a statement takes at most 100 bound values.
+  const ids = toJsonText(rows.map((row) => row.id));
+  const sql = host.ctx.storage.sql;
 
-  if (!entry) {
-    return undefined;
-  }
+  const links = byEntry(
+    sql
+      .exec<ProviderRow & { entry_id: string }>(
+        `SELECT entry_id, provider, external_id, title, source_name, updated_at
+         FROM provider_links WHERE entry_id IN (SELECT value FROM json_each(?)) ORDER BY provider`,
+        ids,
+      )
+      .toArray(),
+  );
 
-  const state = readListState(host, row.id);
-  const progress = getProgressSync(host, row.id);
+  const states = byEntry(
+    sql
+      .exec<ListStateRow>(
+        "SELECT * FROM list_state WHERE entry_id IN (SELECT value FROM json_each(?))",
+        ids,
+      )
+      .toArray(),
+  );
 
-  return {
-    ...entry,
-    ...(state && { state }),
-    ...(progress && { progress }),
-    ...(row.tombstoned_at !== null && { tombstoned: true }),
-  };
+  const progress = byEntry(
+    sql
+      .exec<ProgressRow>(
+        "SELECT * FROM progress_state WHERE entry_id IN (SELECT value FROM json_each(?))",
+        ids,
+      )
+      .toArray(),
+  );
+
+  return rows.map((row) => {
+    const state = states.get(row.id)?.[0];
+    const read = progress.get(row.id)?.[0];
+
+    return {
+      ...toRegistryEntry(row, links.get(row.id) ?? []),
+      ...(state && { state: toListState(state) }),
+      ...(read && { progress: toProgress(read) }),
+      ...(row.tombstoned_at !== null && { tombstoned: true }),
+    };
+  });
 }
 
 export function registrySummary(host: SyncHost): RegistrySummary {
