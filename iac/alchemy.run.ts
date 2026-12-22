@@ -69,12 +69,16 @@ const SYNC_STORE_NAMES = [
   "MANIFOLD_MANGADEX_PASSWORD",
 ] as const;
 
+// Retained with its two metadata indexes, which a destroy deletes on their own.
+// Cloudflare does not index the vectors already stored when a metadata index is
+// recreated, so filters on anilistId and malId would miss them until each one
+// is upserted again.
 export const MangaDexIndex = Cloudflare.Vectorize.Index("MangaDexIndex", {
   name: "manifold-mangadex",
   dimensions: 1024,
   metric: "cosine",
   description: "MangaDex manga title embeddings for AniList canonical matching",
-});
+}).pipe(RemovalPolicy.retain());
 
 export const MangaDexAniListMetadataIndex = Effect.gen(function* () {
   const index = yield* MangaDexIndex;
@@ -83,7 +87,7 @@ export const MangaDexAniListMetadataIndex = Effect.gen(function* () {
     indexName: index.indexName,
     propertyName: "anilistId",
     indexType: "string",
-  });
+  }).pipe(RemovalPolicy.retain());
 });
 
 export const MangaDexMalMetadataIndex = Effect.gen(function* () {
@@ -93,7 +97,7 @@ export const MangaDexMalMetadataIndex = Effect.gen(function* () {
     indexName: index.indexName,
     propertyName: "malId",
     indexType: "string",
-  });
+  }).pipe(RemovalPolicy.retain());
 });
 
 const debugObservability = {
