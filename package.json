@@ -9,7 +9,6 @@
       "api",
       "cli",
       "docs",
-      "router",
       "packages/*",
       "tracker"
     ],
@@ -22,6 +21,7 @@
       "cloudflare": {
         "@cloudflare/vite-plugin": "1.72.0",
         "@cloudflare/workers-types": "5.20261203.1",
+        "@jfalava/router": "0.1.0",
         "hono": "4.13.23",
         "wrangler": "4.171.0"
       },

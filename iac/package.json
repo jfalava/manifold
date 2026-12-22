@@ -22,6 +22,7 @@
     "@alchemy.run/cloudflare": "catalog:iac",
     "@effect/platform-bun": "catalog:effect",
     "@effect/platform-node": "catalog:effect",
+    "@jfalava/router": "catalog:cloudflare",
     "alchemy": "catalog:iac",
     "effect": "catalog:effect"
   },

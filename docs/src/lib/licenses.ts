@@ -85,6 +85,13 @@ export const packages = [
     "excerpt": ""
   },
   {
+    "name": "@jfalava/router",
+    "version": "0.1.0",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/jfalava/router/blob/main/LICENSE",
+    "excerpt": "MIT License\nCopyright (c) 2026 jfalava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
+  },
+  {
     "name": "@jfalava/ts-standard",
     "version": "0.7.0",
     "license": "MIT",

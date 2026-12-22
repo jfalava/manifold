@@ -1,5 +1,7 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import { defineRouter } from "@jfalava/router";
 import * as Alchemy from "alchemy";
+import { adopt } from "alchemy/AdoptPolicy";
 import * as Output from "alchemy/Output";
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Effect from "effect/Effect";
@@ -7,6 +9,7 @@ import * as Layer from "effect/Layer";
 import type { ManifoldSync as ManifoldSyncClass } from "../api/src/manifold-sync";
 
 import { guardedCloudflareHttpClient } from "./src/cloudflare-upload-guard";
+import { routerTable } from "./src/router-table";
 
 // This is binding metadata for the ManifoldApi host, not a standalone
 // resource. ManifoldApi is retained below so the binding and its Durable
@@ -187,9 +190,22 @@ export const ManifoldAdmin = Cloudflare.Website.Vite("ManifoldAdmin", {
   },
 });
 
+// Both of the router's blocklists, edited by hand in the dashboard (see
+// iac/README.md). Every stage shares it, so no stage may delete it.
+export const RouterBlocklist = Cloudflare.KV.Namespace("RouterBlocklist", {
+  title: "manifold-router-blocklist",
+}).pipe(adopt(true), RemovalPolicy.retain());
+
+const routerServices = {
+  SYNC_API: ManifoldApi,
+  DOCS_WORKER: ManifoldDocs,
+  ADMIN: ManifoldAdmin,
+};
+
+// The whole Worker is the package: it checks the blocklists, then follows the table.
 export const ManifoldRouter = Cloudflare.Worker("ManifoldRouter", {
   name: "manifold-router",
-  main: "../router/src/index.ts",
+  main: import.meta.resolve("@jfalava/router/worker"),
   domain: "manifold.jfa.dev",
   workersDev: false,
   observability: debugObservability,
@@ -198,9 +214,9 @@ export const ManifoldRouter = Cloudflare.Worker("ManifoldRouter", {
     flags: ["nodejs_compat"],
   },
   env: {
-    SYNC_API: ManifoldApi,
-    DOCS_WORKER: ManifoldDocs,
-    ADMIN: ManifoldAdmin,
+    ...routerServices,
+    ROUTER: defineRouter(routerServices, routerTable),
+    ROUTER_BLOCKLIST: RouterBlocklist,
   },
 });
 
