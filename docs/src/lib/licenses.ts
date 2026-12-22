@@ -85,6 +85,13 @@ export const packages = [
     "excerpt": ""
   },
   {
+    "name": "@jfalava/router",
+    "version": "0.1.0",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/jfalava/router/blob/main/LICENSE",
+    "excerpt": "MIT License\nCopyright (c) 2026 jfalava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
+  },
+  {
     "name": "@jfalava/ts-standard",
     "version": "0.7.0",
     "license": "MIT",
@@ -96,13 +103,6 @@ export const packages = [
     "version": "0.5.1",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ui/blob/main/astro/LICENSE",
-    "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
-  },
-  {
-    "name": "@jfalava/ui-brand",
-    "version": "0.4.1",
-    "license": "MIT AND OFL-1.1",
-    "licenseUrl": "https://github.com/jfalava/ui/blob/main/brand/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
@@ -128,7 +128,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/ui-og",
-    "version": "0.3.2",
+    "version": "0.4.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ui/blob/main/og/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -300,6 +300,13 @@ export const packages = [
     "license": "MIT",
     "licenseUrl": "https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) Tailwind Labs, Inc.\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
+  },
+  {
+    "name": "tla",
+    "version": "0.0.22",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/aidenybai/tla-ts/blob/main/LICENSE",
+    "excerpt": "MIT License\nCopyright (c) 2026 Aiden Bai\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "tsrs",

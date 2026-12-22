@@ -3,7 +3,6 @@ import { isFiniteNumber, isJsonObject, isString, numberField, objectField } from
 import type { JsonObject } from "@manifold/json";
 import { parseJsonText } from "@manifold/json/text";
 
-export const MD_STATS_CONCURRENCY = 4;
 export const MD_STATS_FEED_SAMPLE = 500;
 
 /**

@@ -15,7 +15,7 @@ import {
 import type { JsonObject } from "@manifold/json";
 import { toPrettyJsonText } from "@manifold/json/text";
 import { ListStatus } from "@manifold/contract";
-import { MANGADEX_CONTENT_RATINGS } from "@manifold/mangadex";
+import { createMangaDexClient, MANGADEX_CONTENT_RATINGS } from "@manifold/mangadex";
 import { Effect, Option, Schema } from "effect";
 
 import type { PhaseReporter } from "@/ui";
@@ -632,6 +632,84 @@ export const phaseMatch = (
 
 // ---------- Phase C: push ----------
 
+/**
+ * The highest read chapter of up to 100 titles. One request reads every title's markers, and the
+ * chapters of all of them share batches; a title with a chapter in a failed batch is left out,
+ * since its highest chapter is then unknown.
+ */
+const readProgressEffect = (
+  getMdToken: MdTokenProvider,
+  mangaDexIds: readonly string[],
+  report?: PhaseReporter,
+): Effect.Effect<Map<string, number>, CliEffectError> =>
+  Effect.gen(function* () {
+    const markers = yield* createMangaDexClient({
+      accessToken: yield* fromPromise(getMdToken),
+      userAgent: USER_AGENT,
+      fetcher: (input, init) =>
+        platformFetch(input, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }),
+    })
+      .readMarkersBulk(mangaDexIds)
+      .pipe(Effect.mapError((cause) => cliError(errorMessage(cause))));
+
+    const titleByChapter = new Map(
+      Object.entries(markers).flatMap(([mangaDexId, chapterIds]) =>
+        chapterIds.map((chapterId) => [chapterId, mangaDexId] as const),
+      ),
+    );
+
+    const chapterIds = [...titleByChapter.keys()];
+    const highest = new Map<string, number>();
+    const failed = new Set<string>();
+
+    for (let start = 0; start < chapterIds.length; start += BATCH) {
+      yield* sleepEffect(MD_REQUEST_INTERVAL_MS);
+
+      const batch = chapterIds.slice(start, start + BATCH);
+      const params = new URLSearchParams();
+      params.set("limit", String(batch.length));
+
+      for (const id of batch) {
+        params.append("ids[]", id);
+      }
+
+      appendAllContentRatings(params);
+
+      yield* fromPromise(getMdToken).pipe(
+        Effect.flatMap((mdToken) => mdFetchEffect(mdToken, `/chapter?${params.toString()}`)),
+        Effect.map((chapters) => {
+          for (const chapter of chapters) {
+            const mangaDexId = titleByChapter.get(stringField(chapter, "id") ?? "");
+            // The number sits under `attributes`, like every MangaDex resource field.
+            const attrs = objectField(chapter, "attributes");
+            const num = Number.parseFloat((attrs && stringField(attrs, "chapter")) ?? "");
+
+            if (mangaDexId !== undefined && Number.isFinite(num)) {
+              highest.set(mangaDexId, Math.max(highest.get(mangaDexId) ?? 0, num));
+            }
+          }
+        }),
+        Effect.catch((error) =>
+          Effect.sync(() => {
+            const titles = new Set(batch.flatMap((id) => titleByChapter.get(id) ?? []));
+
+            for (const mangaDexId of titles) {
+              failed.add(mangaDexId);
+            }
+
+            report?.problem(`markers failed for ${[...titles].join(", ")}: ${errorMessage(error)}`);
+          }),
+        ),
+      );
+    }
+
+    return new Map(
+      [...highest].flatMap(([mangaDexId, chapter]) =>
+        chapter >= 1 && !failed.has(mangaDexId) ? [[mangaDexId, Math.floor(chapter)] as const] : [],
+      ),
+    );
+  });
+
 /** Fetch read markers per entry and resolve their max chapter number. */
 const collectProgressEffect = (
   getMdToken: MdTokenProvider,
@@ -645,96 +723,44 @@ const collectProgressEffect = (
     const cachedProgress =
       options?.tmpDir && options.useCache ? loadProgress(options.tmpDir) : undefined;
 
-    for (let index = 0; index < entries.length; index += 1) {
-      const entry = entries[index];
+    const pending: string[] = [];
 
-      if (!entry) {
-        continue;
-      }
+    for (const { mangaDexId } of entries) {
+      const cached = cachedProgress?.get(mangaDexId);
 
-      const cached = cachedProgress?.get(entry.mangaDexId);
-
-      if (cached !== undefined) {
-        progressByMdId.set(entry.mangaDexId, cached);
+      if (cached === undefined) {
+        pending.push(mangaDexId);
       } else {
-        yield* Effect.gen(function* () {
-          const mdToken = yield* fromPromise(getMdToken).pipe(
-            Effect.mapError((cause) => cliError(errorMessage(cause))),
-          );
+        progressByMdId.set(mangaDexId, cached);
+      }
+    }
 
-          const markerResponse = yield* fromPromise(() =>
-            platformFetch(`${MD_API}/manga/${entry.mangaDexId}/read`, {
-              headers: {
-                authorization: `Bearer ${mdToken}`,
-                accept: "application/json",
-                "user-agent": USER_AGENT,
-              },
-              signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-            }),
-          ).pipe(Effect.mapError((cause) => cliError(errorMessage(cause))));
-
-          if (!markerResponse.ok) {
-            return yield* cliError(`HTTP ${markerResponse.status}`);
-          }
-
-          const markerBody: unknown = yield* fromPromise(() => markerResponse.json()).pipe(
-            Effect.mapError((cause) => cliError(errorMessage(cause))),
-          );
-
-          const markerData = isJsonObject(markerBody) ? markerBody.data : undefined;
-          const chapterIds = isJsonArray(markerData) ? markerData.filter(isString) : [];
-
-          if (chapterIds.length > 0) {
-            let maxChapter = 0;
-
-            for (let i = 0; i < chapterIds.length; i += 100) {
-              const batch = chapterIds.slice(i, i + 100);
-              const params = new URLSearchParams();
-              params.set("limit", String(batch.length));
-
-              for (const id of batch) {
-                params.append("ids[]", id);
-              }
-
-              appendAllContentRatings(params);
-
-              const chapters = yield* mdFetchEffect(mdToken, `/chapter?${params.toString()}`);
-
-              for (const chapter of chapters) {
-                // The number sits under `attributes`, like every MangaDex resource field.
-                const attrs = objectField(chapter, "attributes");
-                const num = Number.parseFloat((attrs && stringField(attrs, "chapter")) ?? "");
-
-                if (Number.isFinite(num)) {
-                  maxChapter = Math.max(maxChapter, num);
-                }
-              }
-
-              yield* sleepEffect(MD_REQUEST_INTERVAL_MS);
-            }
-
-            if (maxChapter >= 1) {
-              progressByMdId.set(entry.mangaDexId, Math.floor(maxChapter));
-            }
-          }
-        }).pipe(
-          Effect.catch((error) =>
-            Effect.sync(() => {
-              report?.problem(`markers failed for ${entry.mangaDexId}: ${errorMessage(error)}`);
-            }),
-          ),
-        );
+    for (let start = 0; start < pending.length; start += BATCH) {
+      if (start > 0) {
+        yield* sleepEffect(MD_REQUEST_INTERVAL_MS);
       }
 
-      if (options?.tmpDir && (index + 1) % 25 === 0) {
+      const batch = pending.slice(start, start + BATCH);
+
+      const progress = yield* readProgressEffect(getMdToken, batch, report).pipe(
+        Effect.catch((error) =>
+          Effect.sync(() => {
+            report?.problem(`markers failed for ${batch.join(", ")}: ${errorMessage(error)}`);
+
+            return new Map<string, number>();
+          }),
+        ),
+      );
+
+      for (const [mangaDexId, chapter] of progress) {
+        progressByMdId.set(mangaDexId, chapter);
+      }
+
+      if (options?.tmpDir) {
         saveProgress(options.tmpDir, progressByMdId);
       }
 
-      if ((index + 1) % 25 === 0 || index + 1 === entries.length) {
-        report?.progress(index + 1, entries.length);
-      }
-
-      yield* sleepEffect(MD_REQUEST_INTERVAL_MS);
+      report?.progress(entries.length - pending.length + start + batch.length, entries.length);
     }
 
     if (options?.tmpDir) {

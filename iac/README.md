@@ -100,3 +100,22 @@ With explicit operator approval, pause concurrent deployments and, from
    code, then verify OAuth callbacks, MangaDex auth, and the admin.
 5. Strip the `MANIFOLD_*` secret values from `iac/.env` afterwards; the
    binding-only code no longer reads them.
+
+# Router
+
+`manifold-router` is the npm package [`@jfalava/router`](https://github.com/jfalava/router),
+deployed as it is. `iac/src/router-table.ts` holds the route table. A new top-level docs page or
+root file answers 418 until it is listed there.
+
+The router refuses the countries and crawlers listed in the KV namespace
+`manifold-router-blocklist`. Edit the lists in the Cloudflare dashboard; a change can take a minute
+to apply. A deploy creates the namespace when it is missing and never writes to it, and every stage
+shares it.
+
+| Key                 | Example               | Blocks                                                   |
+| ------------------- | --------------------- | -------------------------------------------------------- |
+| `blocked-countries` | `["IL", "T1"]`        | Visitors from these countries. `T1` is Tor.              |
+| `blocked-crawlers`  | `["GPTBot", "CCBot"]` | Crawlers that give one of these names in the User-Agent. |
+
+A missing key blocks nobody. **A malformed list, or an unbound namespace, answers 503 to every
+visitor.** `alchemy dev` uses an empty local namespace.

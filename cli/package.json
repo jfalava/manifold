@@ -1,6 +1,6 @@
 {
   "name": "@manifold/cli",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "private": true,
   "description": "manifold CLI: migrations, op-log triage, drift reconciliation, registry backfill.",
   "license": "MIT",
@@ -22,8 +22,8 @@
     "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
-    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
+    "lint": "bun run tla:check && oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "bun run tla:check && oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "mal:wipe": "bun index.ts mal wipe manga",
     "mangadex:stale-status": "bun index.ts mangadex stale-status",
     "mangadex:unfollow-dropped": "bun index.ts mangadex unfollow-dropped",
@@ -39,6 +39,7 @@
     "signing:export": "bun scripts/export-signing-p12.ts",
     "signing:provision": "bun scripts/provision-signing-cert.ts",
     "test": "vitest run",
+    "tla:check": "tla -noTE \"models/*.tla.ts\"",
     "typecheck": "effect-tsgo tsrs --noEmit",
     "upgrade": "bun index.ts upgrade"
   },
@@ -59,6 +60,7 @@
     "bun-types": "catalog:types",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
+    "tla": "catalog:build",
     "tsrs": "catalog:build",
     "vitest": "catalog:build"
   }

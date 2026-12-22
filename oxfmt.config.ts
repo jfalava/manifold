@@ -37,7 +37,6 @@ export default defineConfig({
     "docs/**",
     "iac/**",
     "packages/**",
-    "router/**",
     "tracker/**",
     "node_modules/**",
     ...skippedPaths,

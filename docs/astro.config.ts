@@ -38,6 +38,7 @@ const nimbusConfig = defineNimbusConfig({
       "licenses",
     ],
   },
+  socialImage: "/og.jpg",
   socialImageAlt: "Manifold documentation preview",
 });
 

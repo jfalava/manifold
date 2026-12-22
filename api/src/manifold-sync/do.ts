@@ -130,6 +130,9 @@ export class ManifoldSync extends DurableObject<Env> {
   /** One gate for every MangaDex client this object makes, so callers together stay under the limit. */
   private readonly mdThrottle = createMangaDexThrottle(MD_REQUEST_INTERVAL_MS);
 
+  /** In memory, as the reads it serves are: both end with the object. */
+  private readonly mdStatusReads: SyncHost["mdStatusReads"] = new Set();
+
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     void ctx.blockConcurrencyWhile(async () => {
@@ -139,7 +142,12 @@ export class ManifoldSync extends DurableObject<Env> {
 
   /** Host view for free-function modules. */
   private host(): SyncHost {
-    return { ctx: this.ctx, env: this.env, mdThrottle: this.mdThrottle };
+    return {
+      ctx: this.ctx,
+      env: this.env,
+      mdThrottle: this.mdThrottle,
+      mdStatusReads: this.mdStatusReads,
+    };
   }
 
   private migrate(): void {

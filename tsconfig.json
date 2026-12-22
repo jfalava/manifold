@@ -8,7 +8,6 @@
     { "path": "./packages/paperback-runtime" },
     { "path": "./tracker" },
     { "path": "./api" },
-    { "path": "./router" },
     { "path": "./cli" }
   ]
 }

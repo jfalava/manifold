@@ -109,6 +109,8 @@ describe("MangaDex sync against a mocked upstream", () => {
   const feedRequests: { limit: number; offset: number }[] = [];
   let refreshes: ((response: WorkerResponse) => void)[] = [];
   let racedRefresh = false;
+  /** Runs while MangaDex works out ratings, after it answered with the statuses. */
+  let whileRating: (() => Promise<void>) | undefined;
   const marked: string[] = [];
 
   // Newest first, named by chapter number, so a chapter keeps its id as the feed grows.
@@ -253,6 +255,11 @@ describe("MangaDex sync against a mocked upstream", () => {
 
           if (statusPath !== null && statusPath[1] !== undefined) {
             if (outbound.method === "POST") {
+              const { status } = Schema.decodeUnknownSync(Schema.Struct({ status: Schema.String }))(
+                await outbound.json(),
+              );
+              shelf.set(statusPath[1], status);
+
               return WorkerResponse.json({ result: "ok" });
             }
 
@@ -313,6 +320,12 @@ describe("MangaDex sync against a mocked upstream", () => {
             return new WorkerResponse('{"result":"ok"}', { status: markStatus });
           }
 
+          if (url.pathname === "/rating") {
+            const change = whileRating;
+            whileRating = undefined;
+            await change?.();
+          }
+
           // Titles, covers and ratings are cosmetic and best-effort.
           return WorkerResponse.json({ result: "ok", data: [], ratings: {}, total: 0 });
         },
@@ -333,6 +346,7 @@ describe("MangaDex sync against a mocked upstream", () => {
     feedRequests.length = 0;
     refreshes = [];
     racedRefresh = false;
+    whileRating = undefined;
     marked.length = 0;
   });
 
@@ -443,6 +457,41 @@ describe("MangaDex sync against a mocked upstream", () => {
       ["md-b", "reading", "Title md-b"],
     ]);
   });
+
+  it.each([
+    ["whole library", undefined, ["added:completed", "kept:reading", "moved:completed"]],
+    ["shelf", "reading", ["kept:reading"]],
+  ] as const)(
+    "keeps a status set while the %s is being read from MangaDex",
+    async (name, status, listed) => {
+      const nonce = `status-race-${name}`;
+      shelf = new Map([
+        ["moved", "reading"],
+        ["kept", "reading"],
+      ]);
+      await request({ action: "login", nonce });
+
+      whileRating = async () => {
+        for (const id of ["moved", "added"]) {
+          await request({ action: "set-status", nonce, id, status: "completed" });
+        }
+      };
+
+      const statuses = async (wanted?: string) =>
+        Schema.decodeUnknownSync(Schema.Array(MangaDexLibraryItem))(
+          await request({
+            action: "library",
+            nonce,
+            ...(wanted !== undefined && { status: wanted }),
+          }),
+        )
+          .map((row) => `${row.mangaDexId}:${row.status}`)
+          .sort();
+
+      expect(await statuses(status)).toEqual(listed);
+      expect(await statuses()).toEqual(["added:completed", "kept:reading", "moved:completed"]);
+    },
+  );
 
   it("waits longer after each failed attempt, keeps the attempt limit and does not hold back new ops", async () => {
     const nonce = "retry-backoff";

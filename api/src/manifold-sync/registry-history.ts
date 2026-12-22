@@ -2,6 +2,7 @@ import { DateTime } from "effect";
 import { toPrettyJsonText } from "@manifold/json/text";
 import type { RegistryHistoryFile } from "../registry-history";
 import type { SyncHost } from "./host";
+import { byEntry } from "./sql-helpers";
 
 interface HistoryEntryRow extends Record<string, SqlStorageValue> {
   id: string;
@@ -45,24 +46,6 @@ export interface RegistryHistoryRows {
 }
 
 const isoTime = (millis: number): string => DateTime.formatIso(DateTime.makeUnsafe(millis));
-
-const byEntry = <Row extends { readonly entry_id: string }>(
-  rows: readonly Row[],
-): Map<string, Row[]> => {
-  const grouped = new Map<string, Row[]>();
-
-  for (const row of rows) {
-    const group = grouped.get(row.entry_id);
-
-    if (group) {
-      group.push(row);
-    } else {
-      grouped.set(row.entry_id, [row]);
-    }
-  }
-
-  return grouped;
-};
 
 /**
  * One JSON file per entry, holding what a person would want to diff: the

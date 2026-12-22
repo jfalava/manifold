@@ -8,10 +8,11 @@
     "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
-    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
+    "lint": "bun run tla:check && oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "bun run tla:check && oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "test": "vitest run",
     "test:oauth": "vitest run test/oauth.test.ts",
+    "tla:check": "tla -noTE \"models/*.tla.ts\"",
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
@@ -34,6 +35,7 @@
     "miniflare": "5.20261201.0-beta",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
+    "tla": "catalog:build",
     "tsrs": "catalog:build",
     "vitest": "catalog:build"
   }
