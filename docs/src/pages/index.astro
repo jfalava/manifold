@@ -120,7 +120,15 @@ const references = [
           <LinkButton href={stableAddRepo} variant="primary" icon>
             Add Stable to Paperback
           </LinkButton>
-          <LinkButton href={betaAddRepo} variant="secondary" icon>
+          {/* Hidden until the script below finds an extension in the beta catalog, which every
+              stable deploy empties. */}
+          <LinkButton
+            href={betaAddRepo}
+            variant="secondary"
+            icon
+            hidden
+            data-beta-catalog={`${betaRepoUrl}/versioning.json`}
+          >
             Add Beta to Paperback
           </LinkButton>
         </div>
@@ -266,3 +274,22 @@ const references = [
     text-transform: uppercase;
   }
 </style>
+
+<script>
+  const button = document.querySelector<HTMLElement>("[data-beta-catalog]");
+  const catalog = button?.dataset["betaCatalog"];
+  if (button && catalog) {
+    // A failed request leaves the button hidden.
+    const response = await fetch(catalog).catch(() => undefined);
+    const body: unknown = response?.ok ? await response.json().catch(() => undefined) : undefined;
+    if (
+      typeof body === "object" &&
+      body !== null &&
+      "sources" in body &&
+      Array.isArray(body.sources) &&
+      body.sources.length > 0
+    ) {
+      button.hidden = false;
+    }
+  }
+</script>

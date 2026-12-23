@@ -14,7 +14,7 @@ export default {
   contentRating: ContentRating.MATURE,
   developers: [{ name: "MANIFOLD by JFA" }],
   language: "en",
-  badges: [{ label: "beta", textColor: "#ffffff", backgroundColor: "#4f39f6" }],
+  badges: [{ label: "beta", textColor: "#ffffff", backgroundColor: "#772c94" }],
   capabilities: [
     SourceIntents.PROGRESS_PROVIDING,
     SourceIntents.MANAGED_COLLECTION_PROVIDING,

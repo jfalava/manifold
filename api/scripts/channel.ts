@@ -40,7 +40,7 @@ const BETA: ChannelConfig = {
   extensionName: "MANIFOLD beta",
   versionSuffix: "-beta",
   badgeLabel: "beta",
-  badgeBackground: "#4f39f6",
+  badgeBackground: "#772c94",
   description: "Current-tree beta channel for MANIFOLD",
 };
 
