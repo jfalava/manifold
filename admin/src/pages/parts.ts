@@ -21,7 +21,7 @@ export const cardButtonClass = `${cardButton} text-foreground`;
 export const cardDangerButtonClass = `${cardButton} text-destructive`;
 
 /** A card's main action. */
-export const primaryButtonClass = `${onCard} h-control gap-control-gap rounded-lg bg-primary px-control-inset text-[0.8125rem] text-primary-foreground hover:bg-primary/90 disabled:hover:bg-primary`;
+export const primaryButtonClass = `${onCard} h-control gap-control-gap rounded-lg bg-action px-control-inset text-[0.8125rem] text-action-foreground hover:bg-action/90 disabled:hover:bg-action`;
 
 const smallButton = `${onCard} h-control-sm gap-1.5 rounded-md bg-background px-2.5 text-[0.8125rem] inset-ring inset-ring-border hover:bg-raised disabled:hover:bg-background`;
 
@@ -32,7 +32,7 @@ export const smallButtonClass = `${smallButton} text-foreground`;
 export const smallCardDangerButtonClass = `${smallButton} text-destructive`;
 
 /** A smaller button that does what can't be undone. */
-export const dangerButtonClass = `${onCard} h-control-sm gap-1.5 rounded-md bg-destructive px-2.5 text-[0.8125rem] text-white hover:bg-destructive/90 disabled:hover:bg-destructive`;
+export const dangerButtonClass = `${onCard} h-control-sm gap-1.5 rounded-md bg-destructive px-2.5 text-[0.8125rem] text-destructive-foreground hover:bg-destructive/90 disabled:hover:bg-destructive`;
 
 /** One toast; a later one with the same `id` replaces it. */
 export const toast = (
