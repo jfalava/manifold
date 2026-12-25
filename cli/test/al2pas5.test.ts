@@ -93,12 +93,7 @@ const runRegistryCreate = (flags: string[] = [], withBase = false) => {
     [
       "-e",
       `
-      import { BunServices } from '@effect/platform-bun';
-      import { Effect } from 'effect';
-      import { Command } from 'effect/cli';
-      import { makeRootCommand } from './src/cli';
-      import { buildEntitiesForEntry, pas5EntryFromRegistry } from './src/commands/pas5';
-      import { buildPas5Zip, parsePas5 } from './src/pas5';
+      import { BunServices, Effect, Command, makeRootCommand, buildEntitiesForEntry, pas5EntryFromRegistry, buildPas5Zip, parsePas5 } from './dist/test/cli-entry.js';
       import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
       import { tmpdir } from 'node:os';
       import { join } from 'node:path';
@@ -180,10 +175,7 @@ describe("pas5 create output file", () => {
       [
         "-e",
         `
-        import { BunServices } from '@effect/platform-bun';
-        import { Effect } from 'effect';
-        import { Command } from 'effect/cli';
-        import { makeRootCommand } from './src/cli';
+        import { BunServices, Effect, Command, makeRootCommand } from './dist/test/cli-entry.js';
         for (const key of Object.keys(process.env)) if (key.startsWith('MANIFOLD_')) delete process.env[key];
         process.env.MANIFOLD_TOKEN = 'test-token';
         globalThis.fetch = async () => { throw new Error('Unexpected request'); };

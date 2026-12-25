@@ -6,7 +6,7 @@ import { once } from "node:events";
 import { describe, expect, it } from "vitest";
 
 const run = (...flags: string[]) =>
-  spawnSync("bun", ["index.ts", "debug", "program-status", ...flags], {
+  spawnSync("bun", ["dist/test/index.js", "debug", "program-status", ...flags], {
     cwd: new URL("..", import.meta.url).pathname,
     encoding: "utf8",
     timeout: 15_000,
@@ -190,7 +190,7 @@ describe("program status CLI", () => {
   it("resets a held child on an immediate interrupt without resetting the root", async () => {
     const stdout = await interruptAfter(
       [
-        "index.ts",
+        "dist/test/index.js",
         "debug",
         "program-status",
         "--force",
@@ -215,7 +215,7 @@ describe("program status CLI", () => {
   it("clears tour children and reports root idle on interruption", async () => {
     const stdout = await interruptAfter(
       [
-        "index.ts",
+        "dist/test/index.js",
         "debug",
         "program-status",
         "--force",

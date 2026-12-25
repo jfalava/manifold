@@ -50,10 +50,7 @@ const run = (
       [
         "-e",
         `
-      import { BunServices } from '@effect/platform-bun';
-      import { Effect } from 'effect';
-      import { Command } from 'effect/cli';
-      import { makeRootCommand } from './src/cli';
+      import { BunServices, Effect, Command, makeRootCommand } from './dist/test/cli-entry.js';
       import { readFileSync } from 'node:fs';
       for (const key of Object.keys(process.env)) if (key.startsWith('MANIFOLD_')) delete process.env[key];
       process.env.MANIFOLD_TOKEN = 'fake';

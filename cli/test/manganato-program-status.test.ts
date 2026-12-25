@@ -61,7 +61,7 @@ const run = (scenario = "matched", flags: string[] = [], disabled = false) => {
       mock.module('./src/browser-view',()=>({...browser,openBunBrowserView:()=>new FixtureView()}));
       Bun.argv = ['bun','index.ts','registry','manganato','--api-origin','https://fixture.invalid','--api-token','fixture-token',
         '--chrome-cdp-url','ws://fixture/browser','--status','reading','--delay','0','--report',${JSON.stringify(report)},...${JSON.stringify(flags)}];
-      await import('./index.ts');
+      await import('./dist/test/index.js');
     `,
       ],
       { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8", timeout: 15_000 },

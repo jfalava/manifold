@@ -18,7 +18,7 @@ const mutatingCommands = [
 describe("remote mutation safeguards", () => {
   it("offers one provider filter for every source", () => {
     const help = (command: string[]) =>
-      spawnSync("bun", ["index.ts", ...command, "--help"], {
+      spawnSync("bun", ["dist/test/index.js", ...command, "--help"], {
         cwd: new URL("..", import.meta.url).pathname,
         encoding: "utf8",
       });
@@ -30,7 +30,7 @@ describe("remote mutation safeguards", () => {
 
   for (const command of mutatingCommands) {
     it(`${command.join(" ")} exposes --apply`, () => {
-      const result = spawnSync("bun", ["index.ts", ...command, "--help"], {
+      const result = spawnSync("bun", ["dist/test/index.js", ...command, "--help"], {
         cwd: new URL("..", import.meta.url).pathname,
         encoding: "utf8",
       });

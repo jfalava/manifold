@@ -10,10 +10,7 @@ const runWipe = (flags: string[], connected: boolean, auth: "token" | "session" 
     [
       "-e",
       `
-  import { BunServices } from "@effect/platform-bun";
-  import { Effect } from "effect";
-  import { Command } from "effect/cli";
-  import { wipeMalMangaCommand } from "./src/commands/mal/wipe-manga";
+  import { BunServices, Effect, Command, wipeMalMangaCommand } from './dist/test/cli-entry.js';
   for (const key of Object.keys(process.env)) {
     if (key.startsWith("MANIFOLD_")) delete process.env[key];
   }

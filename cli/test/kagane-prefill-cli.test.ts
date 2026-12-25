@@ -69,9 +69,6 @@ const run = (
       [
         "-e",
         `
-  import { BunServices } from '@effect/platform-bun';
-  import { Effect } from 'effect';
-  import { Command } from 'effect/cli';
   import { mock } from 'bun:test';
   import { Readable } from 'node:stream';
   import { runInNewContext } from 'node:vm';
@@ -252,7 +249,7 @@ const run = (
     };
   }
   mock.module('./src/browser-view', () => ({...browser, openBunBrowserView:() => new FixtureView()}));
-  const { makeRootCommand } = await import('./src/cli');
+  const { BunServices, Effect, Command, makeRootCommand } = await import('./dist/test/cli-entry.js');
   try {
     await Effect.runPromise(Command.runWith(makeRootCommand('test'), {version:'test'})(
       ${JSON.stringify(["registry", "kagane", "--report", report, ...(scenario.startsWith("browser-") ? ["--chrome-cdp-url", "ws://fixture/browser"] : []), ...(checkpoint || options.resume ? ["--resume", resume] : []), ...(flags.includes("--source-priority") || scenario === "identity-default" ? [] : ["--source-priority", "none"]), ...(flags.includes("--delay") ? [] : ["--delay", "0"]), "--status", "reading", ...flags])}
