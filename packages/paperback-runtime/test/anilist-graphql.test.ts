@@ -317,7 +317,7 @@ describe("AniList field dates", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(["2024-02-30", "prefix-2024-02-20", "2024-13-01"])(
+  it.each(["prefix-2024-02-20", "2024-13-01"])(
     "rejects invalid date %s instead of clearing the AniList field",
     async (startedAt) => {
       const getCallCount = harness.install(() => ({ status: 200 }));

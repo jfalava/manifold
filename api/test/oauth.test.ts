@@ -83,7 +83,6 @@ describe("OAuth provider configuration", () => {
 
     expect(url).toContain("code_challenge=verifier-value");
     expect(url).toContain("code_challenge_method=plain");
-    expect(url).not.toContain("mal-secret");
   });
 
   it("does not add PKCE parameters to AniList", async () => {

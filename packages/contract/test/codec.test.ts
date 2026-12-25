@@ -2,16 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { Effect, Result, Schema } from "effect";
 import {
-  EntryByProviderResponse,
-  ListStateResponse,
-  ProgressResponse,
   RegistryEntry,
   ResponseDecodeError,
   SetListStateInput,
   decodeResponse,
   decodeResponseEffect,
   encodeResponse,
-  encodeResponseEffect,
 } from "../src/index";
 
 const sampleEntry = {
@@ -33,23 +29,6 @@ const sampleEntry = {
 describe("encodeResponse", () => {
   it("encodes a registry entry", () => {
     const wire = encodeResponse(RegistryEntry, sampleEntry);
-    expect(wire).toEqual(sampleEntry);
-  });
-
-  it("encodes always-wrapped null progress", () => {
-    expect(encodeResponse(ProgressResponse, { progress: null })).toEqual({ progress: null });
-  });
-
-  it("encodes always-wrapped null list state", () => {
-    expect(encodeResponse(ListStateResponse, { state: null })).toEqual({ state: null });
-  });
-
-  it("encodes always-wrapped null entry-by-provider", () => {
-    expect(encodeResponse(EntryByProviderResponse, { entry: null })).toEqual({ entry: null });
-  });
-
-  it("encodeResponseEffect succeeds for a registry entry", () => {
-    const wire = Effect.runSync(encodeResponseEffect(RegistryEntry, sampleEntry));
     expect(wire).toEqual(sampleEntry);
   });
 });

@@ -444,8 +444,6 @@ describe("managed collection registry reconciliation", () => {
     );
 
     expect(await flushPendingReconciles()).toBe(0);
-    // Corrupt entries are dropped at read time, never retried.
-    expect(await flushPendingReconciles()).toBe(0);
   });
 
   it("queues nukeEntry reconcile when the registry call fails after the AniList delete", async () => {

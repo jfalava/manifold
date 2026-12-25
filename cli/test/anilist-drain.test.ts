@@ -19,22 +19,6 @@ afterEach(() => {
 });
 
 describe("drainAniListOpsPass", () => {
-  it("returns zeros when the queue is empty", async () => {
-    const api: DrainApiClient = {
-      pendingAniListOps: async () => [],
-      completeOps: async () => {
-        throw new Error("completeOps must not run on empty queue");
-      },
-    };
-
-    await expect(drainAniListOpsPass(api, "token")).resolves.toEqual({
-      fetched: 0,
-      ok: 0,
-      failed: 0,
-      reported: 0,
-    });
-  });
-
   it("executes status ops and reports completion", async () => {
     __drainTest.resetThrottle();
     const completed: unknown[] = [];

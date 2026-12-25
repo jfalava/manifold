@@ -331,6 +331,8 @@ describe("MangaDex sync against a mocked upstream", () => {
         },
       }),
     );
+    // Start the runtime here, or the first test pays for it out of its own time limit.
+    await worker.ready;
   }, 30_000);
 
   afterAll(async () => {

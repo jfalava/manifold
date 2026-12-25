@@ -18,5 +18,10 @@ export default defineStandard({
       where: "tsconfig.base.json",
       why: "`build:types` emits the declarations the project references read; each package sets `noEmit`.",
     },
+    {
+      rule: "workflows/ci-reference",
+      where: ".github/workflows/ci.yml",
+      why: "Restoring and saving the 1.4 GB Bun cache takes about 45 s; a cold install takes about 11 s.",
+    },
   ],
 });

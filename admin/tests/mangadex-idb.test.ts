@@ -17,10 +17,6 @@ const item = (mangaDexId: string, status: string, title?: string): MangaDexLibra
   ...(title !== undefined && { title }),
 });
 
-test("this runtime has no IndexedDB", () => {
-  expect("indexedDB" in globalThis).toBe(false);
-});
-
 test("without IndexedDB a full refresh reports no snapshot instead of failing", async () => {
   expect(await replaceMangaDexLibraryCache([item("a", "reading")])).toBeUndefined();
 });

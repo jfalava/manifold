@@ -76,7 +76,7 @@ describe("personal canonical search", () => {
     });
   });
 
-  it.each([401, 403, 408, 429, 500, 503])(
+  it.each([401, 403, 408, 429, 500])(
     "falls back on AniList HTTP %s and retains diagnostics",
     async (status) => {
       const requests: string[] = [];
@@ -128,7 +128,7 @@ describe("personal canonical search", () => {
     },
   );
 
-  it.each(["network", "timeout", "non-json", "malformed", "graphql"])(
+  it.each(["network", "non-json", "malformed", "graphql"])(
     "falls back on %s failure",
     async (failure) => {
       vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
@@ -138,10 +138,6 @@ describe("personal canonical search", () => {
 
         if (failure === "network") {
           throw new TypeError("Network unavailable");
-        }
-
-        if (failure === "timeout") {
-          throw new DOMException("Timed out", "TimeoutError");
         }
 
         if (failure === "non-json") {

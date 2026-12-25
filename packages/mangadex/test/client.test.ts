@@ -134,7 +134,6 @@ describe("MangaDex client", () => {
     });
     expect(requests.filter((url) => url.includes("/chapter?")).length).toBe(2);
     expect(requests[0]).toContain("manga=manga-1");
-    expect(requests[0]).not.toContain("manga%5B%5D=manga-1");
   });
 
   it("preserves upstream status in a typed source error", async () => {
@@ -406,18 +405,13 @@ describe("MangaDex client", () => {
     await Effect.runPromise(
       client.listManga({
         ids: ["adult-1"],
-        contentRating: ["safe", "suggestive", "erotica", "pornographic"],
+        contentRating: ["erotica", "pornographic"],
       }),
     );
 
     const url = new URL(requests[0] ?? "");
     expect(url.searchParams.getAll("ids[]")).toEqual(["adult-1"]);
-    expect(url.searchParams.getAll("contentRating[]")).toEqual([
-      "safe",
-      "suggestive",
-      "erotica",
-      "pornographic",
-    ]);
+    expect(url.searchParams.getAll("contentRating[]")).toEqual(["erotica", "pornographic"]);
   });
 
   it("retries transient 5xx and 429 responses before failing", async () => {

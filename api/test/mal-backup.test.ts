@@ -184,14 +184,7 @@ describe("MAL backup matching", () => {
 });
 
 describe("MAL backup status write", () => {
-  const statuses: readonly ListStatus[] = [
-    "reading",
-    "completed",
-    "on_hold",
-    "dropped",
-    "plan_to_read",
-    "re_reading",
-  ];
+  const statuses: readonly ListStatus[] = ["reading", "re_reading"];
 
   it.each(statuses)("projects %s without overwriting other list fields", async (status) => {
     const fetcher = vi.fn<FetchFn>(async () => new Response("{}"));

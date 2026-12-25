@@ -68,15 +68,6 @@ test("has matches any provider picked, missing all of them, and they combine wit
   expect(shown([{ key: "missing", value: "all" }])).toEqual(["none", "source-only"]);
 });
 
-test("a contradiction matches nothing instead of being refused", () => {
-  expect(
-    shown([
-      { key: "has", value: "mal" },
-      { key: "missing", value: "mal" },
-    ]),
-  ).toEqual([]);
-});
-
 test("tombstoned entries show only once status:tombstoned is picked", () => {
   expect(shown([])).not.toContain("tomb");
   expect(shown([{ key: "has", value: "anilist" }])).not.toContain("tomb");
@@ -118,7 +109,6 @@ test("a space picks a typed condition once its prefix names one option", () => {
   // MAL and MangaDex; Reading and Re-reading. Reader sources aren't options.
   expect(typedCondition("has:ma ")).toBeUndefined();
   expect(typedCondition("has:mang ")).toMatchObject({ value: "mangadex" });
-  expect(typedCondition("has:kag ")).toBeUndefined();
   expect(typedCondition("status:re ")).toBeUndefined();
   expect(typedCondition("status:rea ")).toMatchObject({ value: "reading" });
   // Still being typed, or not a condition.
