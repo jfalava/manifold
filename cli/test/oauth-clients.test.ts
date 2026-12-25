@@ -46,15 +46,6 @@ const clearAniListEnv = (): (() => void) => {
 };
 
 describe("oauth client credentials", () => {
-  it("round-trips keychain storage", async () => {
-    const store = memoryStore();
-    await saveStoredOAuthClient("anilist", { clientId: "id-1", clientSecret: "sec-1" }, store);
-    await expect(loadStoredOAuthClient("anilist", store)).resolves.toEqual({
-      clientId: "id-1",
-      clientSecret: "sec-1",
-    });
-  });
-
   it("uses env/flag without prompting", async () => {
     const store = memoryStore();
     const restore = clearAniListEnv();

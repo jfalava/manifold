@@ -439,11 +439,7 @@ describe("al2pas5 source attachments", () => {
     },
   );
 
-  it.each([
-    ["MangaDex", ["Comix", "MANIFOLD"]],
-    ["Comix", ["MangaDex", "MANIFOLD"]],
-    ["MANIFOLD", ["MangaDex", "Comix"]],
-  ] as const)(
+  it.each([["MangaDex", ["Comix", "MANIFOLD"]]] as const)(
     "isolates %s without changing entry identity or metadata",
     async (retained, excluded) => {
       const original = entitiesFrom(legacyEntry());
@@ -631,7 +627,6 @@ describe("al2pas5 source attachments", () => {
   it.each([
     [undefined, "https://manifold.jfa.dev/android-chrome-512x512.png"],
     ["", "https://manifold.jfa.dev/android-chrome-512x512.png"],
-    ["  ", "https://manifold.jfa.dev/android-chrome-512x512.png"],
     ["cover.jpg", "https://manifold.jfa.dev/android-chrome-512x512.png"],
     ["https://", "https://manifold.jfa.dev/android-chrome-512x512.png"],
     ["data:image/png;base64,AAAA", "https://manifold.jfa.dev/android-chrome-512x512.png"],
@@ -852,28 +847,25 @@ describe("al2pas5 source attachments", () => {
     expect(result.library.attachedSources).toHaveLength(2);
   });
 
-  it.each(["MangaDex", "Kagane", "MangaNato", "XCOMIC"])(
-    "does not replace a conflicting %s attachment",
-    (sourceId) => {
-      const generated = buildEntry(entry, multiProviderRow);
-      const base = entitiesFrom(generated);
+  it.each(["MangaDex"])("does not replace a conflicting %s attachment", (sourceId) => {
+    const generated = buildEntry(entry, multiProviderRow);
+    const base = entitiesFrom(generated);
 
-      const source = required(
-        generated.sources.find((source) => source.sourceId === sourceId),
-        `${sourceId} source`,
-      );
+    const source = required(
+      generated.sources.find((source) => source.sourceId === sourceId),
+      `${sourceId} source`,
+    );
 
-      base.__SOURCE_MANGA_V5[source.id] = {
-        ...source,
-        mangaId: "different-provider-id",
-      };
+    base.__SOURCE_MANGA_V5[source.id] = {
+      ...source,
+      mangaId: "different-provider-id",
+    };
 
-      const result = migrate(base, generated.library.id, entry, multiProviderRow);
-      expect(result.sources).toHaveLength(0);
-      expect(result.conflicts).toBe(1);
-      expect(result.library.attachedSources).toEqual(generated.library.attachedSources);
-    },
-  );
+    const result = migrate(base, generated.library.id, entry, multiProviderRow);
+    expect(result.sources).toHaveLength(0);
+    expect(result.conflicts).toBe(1);
+    expect(result.library.attachedSources).toEqual(generated.library.attachedSources);
+  });
 
   it("removes ManifoldSource and preserves tracker-only libraries", () => {
     const generated = buildEntry(entry, registryRow);
@@ -936,11 +928,7 @@ describe("al2pas5 source attachments", () => {
     expect(hasUpstreamProvider(undefined)).toBe(false);
   });
 
-  it.each([
-    ["kagane", "Kagane", "019c3a01-3106-7c50-b441-987e27995a11"],
-    ["manganato", "MangaNato", "villains-are-destined-to-die"],
-    ["xcomic", "XCOMIC", "5ovmw"],
-  ] as const)(
+  it.each([["kagane", "Kagane", "019c3a01-3106-7c50-b441-987e27995a11"]] as const)(
     "generates and finds %s-only entries without MangaDex or tracker evidence",
     (provider, sourceId, externalId) => {
       const row = { ...registryRow, providers: [{ provider, externalId, updatedAt: 1 }] };

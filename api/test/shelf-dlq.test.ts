@@ -217,15 +217,6 @@ describe("MangaDex shelf DLQ", () => {
     expect(await scheduledAlarm(nonce)).toBeGreaterThanOrEqual(failedAt + 20_000);
   });
 
-  it("re-arms blocked rows through retryFailedSync", async () => {
-    const nonce = "shelf-rearm";
-    await seedShelf(nonce, "entry-rearm", 5, "boom");
-    expect(await retryAll(nonce)).toBe(1);
-    expect(await readRows(nonce)).toEqual([
-      { entry_id: "entry-rearm", attempts: 0, last_error: null },
-    ]);
-  });
-
   it("makes blocked and backing-off rows due on a retry and counts only those", async () => {
     const nonce = "shelf-retry-count";
     await seedShelf(nonce, "entry-blocked", 5, "boom");

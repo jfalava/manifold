@@ -325,7 +325,7 @@ describe("Manifold GitHub OAuth", () => {
     }
   });
 
-  it("no longer issues authorization codes to the CLI loopback redirect", async () => {
+  it("refuses a client and redirect other than Paperback's", async () => {
     const { host, close } = makeHost();
 
     try {

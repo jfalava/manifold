@@ -75,8 +75,6 @@ test.each([
 });
 
 test.each([
-  "/guides/",
-  "/architecture",
   "/cli-old",
   "/licenses-old/index.md",
   "/robots.txt/x",

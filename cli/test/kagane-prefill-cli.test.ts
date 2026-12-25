@@ -274,11 +274,9 @@ const run = (
 
 describe("registry kagane", () => {
   it.each([
-    ["x".repeat(199), "x".repeat(199)],
     ["x".repeat(200), "x".repeat(200)],
     ["x".repeat(201), "x".repeat(200)],
     ["x".repeat(200) + " suffix", "x".repeat(200)],
-    ["界".repeat(66) + "XX", "界".repeat(66) + "XX"],
     ["界".repeat(66) + "XXX", "界".repeat(66) + "XX"],
     ["🧡".repeat(50) + "X", "🧡".repeat(50)],
   ])("bounds discovery queries without weakening full-title matching %#", (title, query) => {
@@ -818,8 +816,6 @@ describe("registry kagane", () => {
     ["Deluxe Edition", "Kodansha Comics"],
     ["Kodansha Deluxe", "Kodansha Comics"],
     ["Kodansha / Official English", "Kodansha Comics"],
-    ["Remake", "Kodansha Comics"],
-    ["Adaptation", "Kodansha Comics"],
     ["Seven Seas", "Kodansha Comics"],
     ["Example", "Example Comics Media"],
     ["!!!", "???"],

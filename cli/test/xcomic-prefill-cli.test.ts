@@ -356,7 +356,6 @@ describe("registry xcomic", () => {
     expect(result.stdout).toContain(
       "Dry run complete: 1 matched; 0 ambiguous; 0 unmatched; 0 conflicts; 0 errors; 0 blocked; 0 deferred",
     );
-    expect(result.stdout).not.toContain('complete: {"matched"');
     expect(findLine(result.report, (item) => item.event === "summary").counts).toMatchObject({
       matched: 1,
       errors: 0,

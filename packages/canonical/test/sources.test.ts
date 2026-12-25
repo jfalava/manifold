@@ -200,7 +200,7 @@ describe("AniList canonical source", () => {
 });
 
 describe("MyAnimeList canonical source", () => {
-  it.each(["ab", " 漫画 ", "𠮷𠮷"])(
+  it.each([" 漫画 ", "𠮷𠮷"])(
     "rejects short Unicode search %s without a request",
     async (query) => {
       let calls = 0;

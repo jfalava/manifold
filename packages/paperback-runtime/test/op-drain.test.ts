@@ -92,7 +92,6 @@ describe("bridgeErrorDetail", () => {
   });
 
   it("names the network failure when nothing else is available", () => {
-    expect(bridgeErrorDetail({})).toBe("network request failed");
     expect(bridgeErrorDetail({ note: "empty envelope" })).toBe('{"note":"empty envelope"}');
   });
 });

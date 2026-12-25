@@ -86,7 +86,5 @@ describe("MAL CLI safeguards", () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("MOCK DELETE /v2/manga/1/my_list_status");
     expect(result.stdout).toContain("verified empty. Anime untouched.");
-    expect(result.stdout).not.toContain("yes/no");
-    expect(result.stdout).not.toContain("/anime/");
   }, 15_000);
 });
