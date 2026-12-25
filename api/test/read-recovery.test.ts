@@ -152,6 +152,8 @@ describe("queued reads with stale registry IDs", () => {
         durableObjects: { MANIFOLD_SYNC: { className: "TestSync", useSQLite: true } },
       }),
     );
+    // Start the runtime here, or the first test pays for it out of its own time limit.
+    await worker.ready;
   }, 30_000);
   afterAll(async () => {
     await worker?.dispose();
