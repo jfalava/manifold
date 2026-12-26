@@ -72,9 +72,6 @@ const run = (
       [
         "-e",
         `
-      import { BunServices } from '@effect/platform-bun';
-      import { Effect } from 'effect';
-      import { Command } from 'effect/cli';
       import { mock } from 'bun:test';
       import { PassThrough } from 'node:stream';
       import * as browser from './src/browser-view';
@@ -277,7 +274,7 @@ const run = (
         };
       }
       mock.module('./src/browser-view', () => ({...browser, openBunBrowserView: () => new FixtureView()}));
-      const { makeRootCommand } = await import('./src/cli');
+      const { BunServices, Effect, Command, makeRootCommand } = await import('./dist/test/cli-entry.js');
       const flags = ['registry','manganato','--delay','0','--status','reading,paused,planning','--chrome-cdp-url','ws://127.0.0.1:9224/devtools/browser/test'];
       if (${maxPages !== undefined}) flags.push('--max-pages', ${JSON.stringify(String(maxPages))});
       for (const extra of [
@@ -440,7 +437,7 @@ describe("registry manganato resume", () => {
         Bun.argv=['bun','index.ts','registry','manganato','--api-origin','https://fixture.invalid','--api-token','fixture',
           '--chrome-cdp-url','ws://fixture/browser','--status','reading','--delay','0','--apply',
           '--resume',${JSON.stringify(previous)},'--report',${JSON.stringify(report)}];
-        await import('./index.ts');
+        await import('./dist/test/index.js');
       `,
           ],
           { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8", timeout: 15_000 },

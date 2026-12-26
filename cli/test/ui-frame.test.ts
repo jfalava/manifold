@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 describe("hierarchical terminal output", () => {
   it("keeps reports on stdout and suppresses transient updates when redirected", () => {
-    const result = spawnSync("bun", ["index.ts", "debug", "ui", "--interval", "0.001"], {
+    const result = spawnSync("bun", ["dist/test/index.js", "debug", "ui", "--interval", "0.001"], {
       cwd: new URL("..", import.meta.url).pathname,
       encoding: "utf8",
       timeout: 10_000,

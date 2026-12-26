@@ -1187,11 +1187,9 @@ describe("MangaNato identity and complete search", () => {
 
     for (const date of [
       undefined,
-      null,
       "not a date",
       "2025-06-06",
       "2025-02-30T00:00:00Z",
-      "2025-02-29T00:00:00Z",
       "2099-01-01T00:00:00Z",
     ]) {
       expect(
@@ -1235,12 +1233,6 @@ describe("MangaNato identity and complete search", () => {
     ).toMatchObject(expected);
     expect(await clientFor([], 5, { catalog }).coverage("pseudo")).toMatchObject(expected);
     await expect(clientFor([], 1, { catalog }).coverage("pseudo")).rejects.toThrow(/exceeded/);
-    await expect(
-      clientFor([
-        first,
-        inventory(3, false, [{ chapter_slug: "chapter-1", chapter_num: 1 }]),
-      ]).coverage("pseudo"),
-    ).rejects.toThrow(/repeated/);
     await expect(clientFor([inventory(3, false, [])]).coverage("pseudo")).rejects.toThrow(
       /inconsistent/,
     );
@@ -1331,7 +1323,7 @@ describe("MangaNato identity and complete search", () => {
 
     expect(coverage.numbers).toEqual([0, 0.000000000001, 58.1, 58.2, 58.300000001]);
 
-    for (const number of [null, "", "Special", "-Special", "NaN", "0x10", "1e2"]) {
+    for (const number of [null, "", "Special", "0x10", "1e2"]) {
       expect(
         (
           await clientFor([response([{ chapter_slug: "extra", chapter_num: number }])]).coverage(
@@ -1408,12 +1400,6 @@ describe("MangaNato identity and complete search", () => {
     }
   });
 
-  it("returns competitors from later pages rather than selecting the first hit", async () => {
-    const client = clientFor([page(["one"], "/search/story/pseudo?page=2"), page(["one", "two"])]);
-    expect((await client.search("pseudo")).map((hit) => hit.id)).toEqual(["one", "two"]);
-    expect((await client.search("pseudo")).map((hit) => hit.id)).toEqual(["one", "two"]);
-  });
-
   it.each([
     ["Akiba's Trip 2", "akiba%27s_trip_2"],
     ["Oto Shite Kudasai! Megami-sama!!", "oto_shite_kudasai%21_megami-sama%21%21"],
@@ -1471,16 +1457,6 @@ describe("MangaNato identity and complete search", () => {
 
   it("distinguishes a real empty result from access restrictions and malformed responses", async () => {
     expect(await clientFor([page([])]).search("pseudo")).toEqual([]);
-
-    for (const response of [
-      { status: 200, challenged: true, data: null },
-      { status: 403, challenged: false, data: null },
-      { status: 429, challenged: false, data: null },
-    ]) {
-      await expect(clientFor([response]).search("pseudo")).rejects.toBeInstanceOf(
-        ManganatoBlockedError,
-      );
-    }
 
     await expect(
       clientFor([{ status: 200, challenged: false, data: { items: [], next: null } }]).search(

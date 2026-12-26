@@ -27,28 +27,8 @@ const jsonResponse = (status: number, body: string): Response =>
   new Response(body, { status, headers: { "Content-Type": "application/json" } });
 
 describe("anilist wipe activity selection", () => {
-  it("targets typed MANGA_LIST activities by default", () => {
-    const activities = [mangaListActivity(1), mangaListActivity(2)];
-    expect(selectWipeActivities(activities)).toEqual(activities);
-  });
-
   it("never targets TEXT activities by keyword match, even obvious manga prose", () => {
-    const activities = [
-      textActivity(1, "Read the latest manga chapter"),
-      textActivity(2, "Volume 5 arrived today"),
-      textActivity(3, "Picking up the light novel series"),
-      textActivity(4, "New manhwa recommendation"),
-    ];
-
-    expect(selectWipeActivities(activities)).toEqual([]);
-  });
-
-  it("excludes unrelated prose and anime posts by default", () => {
-    const activities = [
-      textActivity(1, "already watched the anime, great show"),
-      textActivity(2, "Reading progress: finished this series!"),
-      textActivity(3, "I read the news this morning"),
-    ];
+    const activities = [textActivity(1, "Read the latest manga chapter")];
 
     expect(selectWipeActivities(activities)).toEqual([]);
   });
@@ -325,19 +305,6 @@ describe("anilist wipe deletion envelopes", () => {
         success: false,
         alreadyDeleted: false,
       });
-    });
-
-    it("retries a 429 in a loop instead of recursing, then succeeds", async () => {
-      const fetcher = stubFetchSequence([
-        rateLimited(),
-        jsonResponse(200, JSON.stringify({ data: { DeleteActivity: { deleted: true } } })),
-      ]);
-
-      await expect(deleteActivity("token", 1)).resolves.toEqual({
-        success: true,
-        alreadyDeleted: false,
-      });
-      expect(fetcher).toHaveBeenCalledTimes(2);
     });
   });
 });

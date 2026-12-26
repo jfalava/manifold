@@ -9,10 +9,7 @@ const runDrainOnce = (accepted: boolean) =>
     [
       "-e",
       `
-  import { BunServices } from "@effect/platform-bun";
-  import { Effect } from "effect";
-  import { Command } from "effect/cli";
-  import { opsCommand } from "./src/commands/toolbox";
+  import { BunServices, Effect, Command, opsCommand } from './dist/test/cli-entry.js';
   for (const key of Object.keys(process.env)) {
     if (key.startsWith("MANIFOLD_")) delete process.env[key];
   }

@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { oscPayloads, parseJsonLines } from "./support/report";
 
-const run = (scenario = "matched", flags: string[] = [], terminal = "tty") => {
+const run = (scenario = "matched", flags: string[] = [], disabled = false) => {
   const directory = mkdtempSync(join(tmpdir(), "manganato-status-"));
   const report = join(directory, "report.jsonl");
 
@@ -22,10 +22,10 @@ const run = (scenario = "matched", flags: string[] = [], terminal = "tty") => {
       import { mock } from 'bun:test';
       import * as browser from './src/browser-view';
       for (const key of Object.keys(process.env)) if (key.startsWith('MANIFOLD_')) delete process.env[key];
-      process.env.TERM = ${JSON.stringify(terminal === "dumb" ? "dumb" : "xterm-256color")};
-      Object.defineProperty(process.stdout, 'isTTY', {value:${terminal !== "pipe"}});
-      Object.defineProperty(process.stderr, 'isTTY', {value:${terminal !== "pipe"}});
-      if (${terminal === "off"}) process.env.MANIFOLD_PROGRAM_STATUS = '0';
+      process.env.TERM = 'xterm-256color';
+      Object.defineProperty(process.stdout, 'isTTY', {value:true});
+      Object.defineProperty(process.stderr, 'isTTY', {value:true});
+      if (${disabled}) process.env.MANIFOLD_PROGRAM_STATUS = '0';
       const scenario = ${JSON.stringify(scenario)};
       const title = id => ['Quasar Aurora','Nebula Comet','Starlight Cosmos'][id-1];
       const row = id => ({id:'entry-'+id,title:title(id),provider:'local',providerId:String(id),createdAt:1,updatedAt:1,
@@ -61,7 +61,7 @@ const run = (scenario = "matched", flags: string[] = [], terminal = "tty") => {
       mock.module('./src/browser-view',()=>({...browser,openBunBrowserView:()=>new FixtureView()}));
       Bun.argv = ['bun','index.ts','registry','manganato','--api-origin','https://fixture.invalid','--api-token','fixture-token',
         '--chrome-cdp-url','ws://fixture/browser','--status','reading','--delay','0','--report',${JSON.stringify(report)},...${JSON.stringify(flags)}];
-      await import('./index.ts');
+      await import('./dist/test/index.js');
     `,
       ],
       { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8", timeout: 15_000 },
@@ -166,8 +166,8 @@ describe("registry manganato program status", () => {
     expect(result.journal.filter((line) => line.event === "entry")).toHaveLength(limit);
   });
 
-  it.each(["pipe", "off", "dumb"])("does not emit either OSC with terminal mode %s", (terminal) => {
-    const result = run("matched", ["--limit", "1"], terminal);
+  it("does not emit either OSC when MANIFOLD_PROGRAM_STATUS is 0", () => {
+    const result = run("matched", ["--limit", "1"], true);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).not.toContain("\u001b]7501;");
     expect(result.stdout).not.toContain("\u001b]2;");

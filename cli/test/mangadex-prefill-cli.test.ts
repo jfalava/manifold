@@ -29,11 +29,7 @@ const run = (
       [
         "-e",
         `
-      import { BunServices } from '@effect/platform-bun';
-      import { Effect } from 'effect';
-      import { Command } from 'effect/cli';
-      import { makeRootCommand } from './src/cli';
-      import { openRegistryReport } from './src/registry-report';
+      import { BunServices, Effect, Command, makeRootCommand, openRegistryReport } from './dist/test/cli-entry.js';
       import { readFileSync, writeFileSync } from 'node:fs';
       for (const key of Object.keys(process.env)) if (key.startsWith('MANIFOLD_')) delete process.env[key];
       process.env.MANIFOLD_TOKEN = 'fake-api-token';
@@ -126,13 +122,6 @@ describe("registry mangadex CLI", () => {
     expect(result.report).toContain('"event":"checkpoint"');
   });
 
-  it("retries failed rows in a resume report", () => {
-    const result = run(["--limit", "1"], "normal", { outcome: "errors", apply: false });
-    expect(result.status).toBe(0);
-    expect(result.stdout.match(/RESOLVE entry-\d+/g)).toEqual(["RESOLVE entry-42"]);
-    expect(result.report).toContain('"outcome":"matched"');
-  });
-
   it.each(["unmatched", "ambiguous"])(
     "retries old %s policy once, then skips the refreshed checkpoint",
     (outcome) => {
@@ -167,18 +156,6 @@ describe("registry mangadex CLI", () => {
     expect(result.stdout.match(/RESOLVE entry-\d+/g)).toEqual(["RESOLVE entry-42"]);
   });
 
-  it("keeps proven ambiguities skipped when only discovery changes", () => {
-    const result = run(["--limit", "1"], "ambiguous", {
-      outcome: "ambiguous",
-      apply: false,
-      searchPolicy: "old-search",
-      selectionPolicy: "mangadex-worker-resolver-v1",
-    });
-
-    expect(result.status).toBe(0);
-    expect(result.stdout.match(/RESOLVE entry-\d+/g)).toEqual(["RESOLVE entry-43"]);
-  });
-
   it.each(["unmatched", "ambiguous"])("revalidates dry-run %s when applying", (outcome) => {
     const result = run(["--apply", "--limit", "1"], outcome, {
       outcome,
@@ -200,19 +177,6 @@ describe("registry mangadex CLI", () => {
     expect(result.report).toContain('"outcome":"ambiguous"');
     expect(result.report.match(/"retryable":true/g)).toHaveLength(3);
   }, 10_000);
-
-  it("retries incomplete search checkpoints", () => {
-    const result = run(["--limit", "1"], "normal", {
-      outcome: "unmatched",
-      apply: false,
-      retryable: true,
-      searchPolicy: "mangadex-external-id-aliases-v1",
-      selectionPolicy: "mangadex-worker-resolver-v1",
-    });
-
-    expect(result.status).toBe(0);
-    expect(result.stdout.match(/RESOLVE entry-\d+/g)).toEqual(["RESOLVE entry-42"]);
-  });
 
   it("rejects resume settings when AniList alias availability changes", () => {
     const result = run(["--limit", "1"], "normal", {

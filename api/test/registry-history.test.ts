@@ -140,6 +140,8 @@ describe("registry history export", () => {
         artifacts: { REGISTRY_HISTORY: { namespace: "manifold-test" } },
       }),
     );
+    // Start the runtime here, or the first test pays for it out of its own time limit.
+    await worker.ready;
   }, 60_000);
 
   afterAll(async () => {

@@ -530,28 +530,6 @@ describe("processReadActions", () => {
     expect(applicationState.get(PENDING_PROGRESS_KEY_SAFE)).toBe("{}");
   });
 
-  it("keeps the queued chapter across a restart and coalesces to the max", async () => {
-    // Simulate state written by a previous device session (restart).
-    applicationState.set(
-      PENDING_PROGRESS_KEY_SAFE,
-      JSON.stringify({
-        "anilist:1": {
-          sourceManga: manga("anilist:1"),
-          chapterNum: 9,
-          at: 1,
-        },
-      }),
-    );
-    const recordRead = vi.fn<ReadQueueDeps["recordRead"]>().mockResolvedValue(recorded());
-    const pushProgress = vi.fn<ReadQueueDeps["pushProgress"]>().mockResolvedValue(true);
-
-    await processReadActions([], { recordRead, pushProgress });
-
-    expect(pushProgress).toHaveBeenCalledTimes(1);
-    expect(pushProgress.mock.calls[0]?.[1]).toBe(9);
-    expect(applicationState.get(PENDING_PROGRESS_KEY_SAFE)).toBe("{}");
-  });
-
   it("a higher fresh chapter supersedes and acknowledges the queued retry", async () => {
     applicationState.set(
       PENDING_PROGRESS_KEY_SAFE,

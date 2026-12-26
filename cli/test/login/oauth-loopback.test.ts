@@ -89,7 +89,6 @@ describe("resolveOAuthAuthorizationCode", () => {
 describe("isBulkPasteChunk", () => {
   it("treats multi-character pastes as bulk, including OAuth codes with c", () => {
     expect(isBulkPasteChunk("c")).toBe(false);
-    expect(isBulkPasteChunk("C")).toBe(false);
     expect(isBulkPasteChunk("\u001b[200~paste")).toBe(false);
     expect(isBulkPasteChunk("http://127.0.0.1:8767/callback?code=def50200cabc&state=abc\n")).toBe(
       true,

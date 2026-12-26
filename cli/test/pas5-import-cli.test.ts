@@ -42,11 +42,7 @@ const run = (flags: string[] = [], scenario = "normal") => {
       [
         "-e",
         `
-      import { BunServices } from '@effect/platform-bun';
-      import { Effect } from 'effect';
-      import { Command } from 'effect/cli';
-      import { makeRootCommand } from './src/cli';
-      import { buildPas5Zip } from './src/pas5';
+      import { BunServices, Effect, Command, makeRootCommand, buildPas5Zip } from './dist/test/cli-entry.js';
       import { readFileSync, writeFileSync } from 'node:fs';
       for (const key of Object.keys(process.env)) if (key.startsWith('MANIFOLD_')) delete process.env[key];
       process.env.MANIFOLD_TOKEN = 'fake-private-token';

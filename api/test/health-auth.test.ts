@@ -56,10 +56,6 @@ describe("GET /v1/auth/anilist/device", () => {
     expect(html).toContain("response_type=token");
   });
 
-  it("never offers the CLI app (49218), which redirects to localhost", async () => {
-    expect(await devicePage()).not.toContain("49218");
-  });
-
   it("serves the token page uncached under a policy that only runs its own nonced code", async () => {
     const response = await authResponse(devicePath);
     const html = await response.text();

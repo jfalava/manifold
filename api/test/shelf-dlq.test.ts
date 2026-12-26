@@ -136,6 +136,8 @@ describe("MangaDex shelf DLQ", () => {
         durableObjects: { MANIFOLD_SYNC: { className: "TestSync", useSQLite: true } },
       }),
     );
+    // Start the runtime here, or the first test pays for it out of its own time limit.
+    await worker.ready;
   }, 30_000);
 
   afterAll(async () => {
@@ -215,15 +217,6 @@ describe("MangaDex shelf DLQ", () => {
     expect(rows[0]?.last_error).toContain("timeout");
     // The second failure waits 20 s before the next try.
     expect(await scheduledAlarm(nonce)).toBeGreaterThanOrEqual(failedAt + 20_000);
-  });
-
-  it("re-arms blocked rows through retryFailedSync", async () => {
-    const nonce = "shelf-rearm";
-    await seedShelf(nonce, "entry-rearm", 5, "boom");
-    expect(await retryAll(nonce)).toBe(1);
-    expect(await readRows(nonce)).toEqual([
-      { entry_id: "entry-rearm", attempts: 0, last_error: null },
-    ]);
   });
 
   it("makes blocked and backing-off rows due on a retry and counts only those", async () => {

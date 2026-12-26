@@ -94,6 +94,8 @@ describe("bulk-mark compaction", () => {
         bindings: { MANIFOLD_OAUTH_TOKEN_ENCRYPTION_SECRET: "fixture-secret" },
       }),
     );
+    // Start the runtime here, or the first test pays for it out of its own time limit.
+    await worker.ready;
   }, 30_000);
 
   afterAll(async () => {

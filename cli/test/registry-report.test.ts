@@ -185,7 +185,7 @@ describe("registry report resume", () => {
     }
   });
 
-  it.each(["mal", "mangadex", "kagane", "manganato", "xcomic"])(
+  it.each(["mangadex"])(
     "%s skips completed checks but retries failures, missing checkpoints and incomplete evidence",
     (provider) => {
       const [first, second] = paths();

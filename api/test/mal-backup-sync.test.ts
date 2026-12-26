@@ -163,6 +163,8 @@ describe("Worker-side MAL backup outbox", () => {
     expect(stored.providers).toContainEqual(
       expect.objectContaining({ provider: "mal", externalId: "7" }),
     );
+    // Start the runtime here, or the first test pays for it out of its own time limit.
+    await worker.ready;
   });
 
   it("finds an unbound entry by title and updates it in the same drain", async () => {

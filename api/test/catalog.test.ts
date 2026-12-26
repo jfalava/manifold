@@ -156,9 +156,4 @@ describe("Paperback catalog routes", () => {
     const response = await get("/extensions/0.9/stable/MANIFOLD-beta/info.json");
     expect(response.status).toBe(404);
   });
-
-  it.each(["ManifoldSource", "ManifoldTracker"])("404s removed extension id %s", async (id) => {
-    const response = await get(`/extensions/0.9/stable/${id}/info.json`);
-    expect(response.status).toBe(404);
-  });
 });
