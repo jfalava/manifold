@@ -8,6 +8,13 @@ import Icon from "@cloudflare/nimbus-docs/components/Icon.astro";
 import { Badge } from "@jfalava/ui-astro/ui/badge";
 import { LinkButton } from "@jfalava/ui-astro/ui/link-button";
 import { packages } from "@/lib/licenses";
+
+// Rows show no version, so a package installed at two of them would appear twice. The list is
+// sorted by name; a version under another license keeps its own row.
+const rows = packages.filter(
+  (pkg, index) =>
+    packages[index - 1]?.name !== pkg.name || packages[index - 1]?.license !== pkg.license,
+);
 ---
 
 <section
@@ -19,7 +26,7 @@ import { packages } from "@/lib/licenses";
     to the OSS community for their contributions!
   </p>
   <div class="pt-4">
-    {packages.map((pkg) => (
+    {rows.map((pkg) => (
       <details name="package-licenses" class="group border-b border-border last:border-b-0">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-3 py-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
           <span class="flex min-w-0 flex-wrap items-center gap-2">
