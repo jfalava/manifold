@@ -386,7 +386,9 @@
     padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
     background: var(--sidebar);
     border-radius: 0 1rem 1rem 0;
-    box-shadow: 0 1rem 2.5rem var(--overlay-shadow);
+    box-shadow:
+      0 1rem 2.5rem var(--overlay-shadow),
+      var(--inset-shadow-lit);
     outline: none;
   }
   .ui-side-drawer .ui-side-panel {
