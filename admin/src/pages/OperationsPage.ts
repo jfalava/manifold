@@ -333,7 +333,7 @@ const summaryView = (h: H, model: Model) => {
 const emptyView = (h: H) =>
   h.div
     .class(
-      "flex items-center gap-3 rounded-xl bg-surface p-card text-sm inset-shadow-lit text-muted-foreground",
+      "flex items-center gap-3 rounded-xl border bg-surface p-card text-sm text-muted-foreground",
     )
     .children(
       icon(h, CheckmarkCircle02Icon, "size-5 shrink-0 text-success"),

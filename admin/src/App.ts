@@ -171,7 +171,7 @@ const sidebarView = (h: Html.H<AppMessage>, model: AppModel) => {
 /** A path the routes don't know. */
 const notFoundView = (h: Html.H<AppMessage>) =>
   h.section
-    .class("max-w-2xl space-y-3 rounded-xl bg-surface p-card inset-shadow-lit")
+    .class("max-w-2xl space-y-3 rounded-xl border bg-surface p-card")
     .children(
       h.p.class("text-sm").children("This admin page does not exist."),
       h.a.attr("href", AdminRoute.Overview.href()).class("text-sm").children("Go to Overview"),

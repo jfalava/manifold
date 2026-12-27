@@ -21,7 +21,7 @@ export type FrameConfig<M, R = never> = Readonly<{
  */
 export const frame = <M, R>(h: Html.H<M>, config: FrameConfig<M, R>) =>
   h.div.class("min-w-0").children(
-    h.header.class("sticky top-0 z-20 border-b bg-background").children(
+    h.header.class("sticky top-0 z-20 bg-(image:--jfa-header-fill)").children(
       h.div
         .class(
           "mx-auto flex min-h-14 w-full max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6 md:flex-nowrap lg:px-8",
@@ -34,7 +34,9 @@ export const frame = <M, R>(h: Html.H<M>, config: FrameConfig<M, R>) =>
               "-ml-2 grid size-control-lg place-items-center rounded-md text-muted-foreground hover:bg-raised hover:text-foreground md:hidden",
             )
             .children(icon(h, Menu01Icon, "size-5")),
-          h.h1.class("truncate text-sm font-semibold tracking-tight").children(config.title),
+          h.h1
+            .class("truncate text-sm font-semibold tracking-tight text-heading")
+            .children(config.title),
           config.search !== undefined &&
             h.div
               .class("order-last flex basis-full md:order-none md:basis-auto md:flex-1")

@@ -329,7 +329,7 @@ class NukeEntry extends Command.Service<NukeEntry>()("admin/registry/NukeEntry",
 
 type H = Html.H<RegistryEntryMessage>;
 
-const cardClass = "grid gap-card rounded-xl bg-surface p-card inset-shadow-lit";
+const cardClass = "grid gap-card rounded-xl border bg-surface p-card";
 
 const card = (
   h: H,
@@ -569,7 +569,7 @@ const pasteView = (h: H, model: Model, provider: TrackerName) => {
         })
         .value(typed)
         .class(
-          "h-control-sm min-w-48 flex-1 rounded-md border-0 bg-background px-2 text-[0.8125rem] inset-ring inset-ring-border focus:inset-ring-ring focus:outline-none",
+          "h-control-sm min-w-48 flex-1 rounded-md border-0 bg-(image:--jfa-field-fill) px-2 [font-family:inherit] text-[0.8125rem] inset-ring inset-ring-input placeholder:text-muted-foreground focus:inset-ring-2 focus:inset-ring-ring focus:outline-none",
         )
         .on("input", ({ value }) => Message.TypedPaste({ provider, value }))
         .on("keydown", ({ key }) =>
