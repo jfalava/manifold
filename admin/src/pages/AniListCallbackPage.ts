@@ -103,7 +103,7 @@ export const AniListCallbackPage = Html.component({
         onOpenNavigation: Message.ClickedOpenNavigation(),
         content: h.section
           .attr("role", model.state === "failed" ? "alert" : "status")
-          .class("grid max-w-2xl gap-card rounded-xl bg-surface p-card text-sm inset-shadow-lit")
+          .class("grid max-w-2xl gap-card rounded-xl border bg-surface p-card text-sm")
           .children(
             model.state === "failed" &&
               h.strong.class("font-semibold text-destructive").children("AniList is not connected"),

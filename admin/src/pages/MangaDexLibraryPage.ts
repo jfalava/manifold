@@ -831,7 +831,7 @@ const tableView = (h: H, model: MangaDexLibraryModel) =>
     sort: model.sort,
     sortTo: { message: (sort) => Message.ChangedSort({ sort }) },
     empty: emptyText(model),
-    rowClass: (item) => (isKept(model, item) ? "bg-surface/70" : undefined),
+    rowClass: (item) => (isKept(model, item) ? "bg-selection" : undefined),
   });
 
 const pagerView = (h: H, model: MangaDexLibraryModel) => {

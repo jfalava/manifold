@@ -233,7 +233,7 @@ const pasteView = (h: H, model: Model, typed: string) => {
       .value(typed)
       .disabled(isSaving)
       .class(
-        "h-control-sm min-w-48 flex-1 rounded-md border-0 bg-background px-2 text-[0.8125rem] inset-ring inset-ring-border focus:inset-ring-ring focus:outline-none max-sm:basis-full",
+        "h-control-sm min-w-48 flex-1 rounded-md border-0 bg-(image:--jfa-field-fill) px-2 [font-family:inherit] text-[0.8125rem] inset-ring inset-ring-input placeholder:text-muted-foreground focus:inset-ring-2 focus:inset-ring-ring focus:outline-none max-sm:basis-full",
       )
       .on("input", ({ value }) => Message.TypedToken({ value }))
       .on("keydown", ({ key }) => (key === "Enter" ? Message.ClickedSaveToken() : undefined)),
@@ -341,9 +341,7 @@ const contentView = (h: H, model: Model) =>
     ),
     model.connections !== null &&
       h.ul
-        .class(
-          "m-0 grid list-none gap-card rounded-xl bg-surface p-card text-[0.8125rem] inset-shadow-lit",
-        )
+        .class("m-0 grid list-none gap-card rounded-xl border bg-surface p-card text-[0.8125rem]")
         .children(...PROVIDERS.map((provider) => providerView(h, model, provider))),
   );
 

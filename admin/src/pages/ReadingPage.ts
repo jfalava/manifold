@@ -319,7 +319,7 @@ const DrawStatuses = Mount.make(
 
 type H = Html.H<ReadingMessage>;
 
-const cardClass = "grid gap-card rounded-xl bg-surface p-card text-[0.8125rem] inset-shadow-lit";
+const cardClass = "grid gap-card rounded-xl border bg-surface p-card text-[0.8125rem]";
 
 const card = (
   h: H,
@@ -370,7 +370,7 @@ const weeksView = (h: H, model: ReadingModel, stats: ReadingStats) => {
     h.div
       .attr("role", "group")
       .attr("aria-label", "Bulk marks")
-      .class("flex gap-1 justify-self-start rounded-lg bg-background p-0.5")
+      .class("flex gap-0.5 justify-self-start rounded-lg border bg-surface p-0.75")
       .children(segment("Reading only", false), segment("With bulk marks", true)),
     h.div.class(chartClass).onMount(DrawWeeks({ weeks: stats.weeks, showBulk: model.showBulk })),
   );

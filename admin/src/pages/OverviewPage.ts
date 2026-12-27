@@ -72,7 +72,7 @@ type H = Html.H<OverviewMessage>;
 const heading = (h: H, text: string) =>
   h.h2.class("m-0 text-sm font-semibold tracking-tight").children(text);
 
-const cardClass = "grid gap-card rounded-xl bg-surface p-card text-[0.8125rem] inset-shadow-lit";
+const cardClass = "grid gap-card rounded-xl border bg-surface p-card text-[0.8125rem]";
 
 const failedRow = (h: H, op: SyncOp) => {
   const id = entryIdOf(op);
@@ -101,7 +101,7 @@ const attentionView = (h: H, overview: Overview, now: number) => {
   const isStale = isOutboxStale(overview.ops, now);
   if (overview.failedTotal === 0 && !isStale && overview.ops.shelfBlocked === 0) {
     return h.div
-      .class("flex items-center gap-3 rounded-xl bg-surface p-card text-sm inset-shadow-lit")
+      .class("flex items-center gap-3 rounded-xl border bg-surface p-card text-sm")
       .children(
         icon(h, CheckmarkCircle02Icon, "size-5 shrink-0 text-success"),
         h.span

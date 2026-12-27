@@ -557,7 +557,7 @@ const tableView = (h: H, model: RegistryModel) =>
     sort: model.sort,
     sortTo: { message: (sort) => Message.ChangedSort({ sort }) },
     empty: emptyText(model),
-    rowClass: (entry) => (isKept(model, entry) ? "bg-surface/70" : undefined),
+    rowClass: (entry) => (isKept(model, entry) ? "bg-selection" : undefined),
   });
 
 const pagerView = (h: H, model: RegistryModel) => {
