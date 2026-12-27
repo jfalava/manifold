@@ -7,13 +7,13 @@ import type { Html } from "effect/ui/html";
 /** What the admin's pages share: their buttons' look and their toasts. */
 
 export const buttonClass =
-  "inline-flex h-control shrink-0 items-center gap-control-gap rounded-lg bg-surface px-control-inset text-[0.8125rem] font-medium whitespace-nowrap text-foreground hover:bg-raised disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-surface";
+  "inline-flex h-control shrink-0 items-center gap-control-gap rounded-lg bg-control px-control-inset text-[0.8125rem] font-medium whitespace-nowrap text-foreground hover:bg-control-hover disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-control";
 
 const onCard =
-  "inline-flex shrink-0 items-center font-medium whitespace-nowrap disabled:cursor-default disabled:opacity-50";
+  "inline-flex shrink-0 items-center whitespace-nowrap disabled:cursor-default disabled:opacity-50";
 
 /** A button on a card, which is `bg-surface` itself. */
-const cardButton = `${onCard} h-control gap-control-gap rounded-lg bg-background px-control-inset text-[0.8125rem] inset-ring inset-ring-border hover:bg-raised disabled:hover:bg-background`;
+const cardButton = `${onCard} h-control gap-control-gap rounded-lg bg-background px-control-inset text-[0.8125rem] font-medium inset-ring inset-ring-border hover:bg-control-hover disabled:hover:bg-background`;
 
 export const cardButtonClass = `${cardButton} text-foreground`;
 
@@ -21,9 +21,9 @@ export const cardButtonClass = `${cardButton} text-foreground`;
 export const cardDangerButtonClass = `${cardButton} text-destructive`;
 
 /** A card's main action. */
-export const primaryButtonClass = `${onCard} h-control gap-control-gap rounded-lg bg-action px-control-inset text-[0.8125rem] text-action-foreground hover:bg-action/90 disabled:hover:bg-action`;
+export const primaryButtonClass = `${onCard} h-control gap-control-gap rounded-lg px-control-inset text-[0.8125rem] action-fill`;
 
-const smallButton = `${onCard} h-control-sm gap-1.5 rounded-md bg-background px-2.5 text-[0.8125rem] inset-ring inset-ring-border hover:bg-raised disabled:hover:bg-background`;
+const smallButton = `${onCard} h-control-sm gap-1.5 rounded-md bg-background px-2.5 text-[0.8125rem] font-medium inset-ring inset-ring-border hover:bg-control-hover disabled:hover:bg-background`;
 
 /** A smaller button for a row's actions on a card. */
 export const smallButtonClass = `${smallButton} text-foreground`;
@@ -32,7 +32,7 @@ export const smallButtonClass = `${smallButton} text-foreground`;
 export const smallCardDangerButtonClass = `${smallButton} text-destructive`;
 
 /** A smaller button that does what can't be undone. */
-export const dangerButtonClass = `${onCard} h-control-sm gap-1.5 rounded-md bg-destructive px-2.5 text-[0.8125rem] text-destructive-foreground hover:bg-destructive/90 disabled:hover:bg-destructive`;
+export const dangerButtonClass = `${onCard} h-control-sm gap-1.5 rounded-md bg-destructive px-2.5 text-[0.8125rem] font-semibold text-destructive-foreground hover:bg-[color-mix(in_srgb,var(--destructive),var(--heading)_10%)] disabled:hover:bg-destructive`;
 
 /** One toast; a later one with the same `id` replaces it. */
 export const toast = (
@@ -77,7 +77,7 @@ export const outboxView = <M>(h: Html.H<M>, summary: OpsSummary, now: number) =>
   const isStale = isOutboxStale(summary, now);
   return h.div
     .attrs({ role: "group", "aria-label": "Outbox" })
-    .class("grid gap-1 rounded-xl bg-surface p-card text-[0.8125rem] inset-shadow-lit")
+    .class("grid gap-1 rounded-xl border bg-surface p-card text-[0.8125rem]")
     .children(
       h.div.class("flex flex-wrap gap-x-6 gap-y-1 tabular-nums").children(
         outboxItem(

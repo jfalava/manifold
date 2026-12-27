@@ -1,21 +1,26 @@
 /*
- * How @jfalava/ui-effect-ui's blocks look in the admin: the parts of the package's
- * reference/look-0.13.css the admin draws (shared parts, toasts, sidebar), on @jfalava/ui-brand's
- * tokens. Control heights read the brand's Nova spacing (`--jfa-spacing-*`).
+ * How @jfalava/ui-effect-ui's blocks look in the admin: the parts of @jfalava/ui-look 0.8.0
+ * (Imperial, as https://ui.jfa.dev draws it) the admin uses, on @jfalava/ui-brand's tokens.
+ * Control heights read the brand's Nova spacing (`--jfa-spacing-*`).
  */
 
 @import "@jfalava/ui-brand/tailwind.css";
 
-/* Surfaces step up from the page by mixing toward the text colour, so they go the right way in
- * both modes: `surface` (a field, a card), `raised` (a popover, a chip), `nested` (a selection
- * inside either). `faint` is text quieter than muted. On dark, panels get a lit edge. */
+/* `surface` (a field, a card) is the brand's card. `raised` (a popover, a chip) and `nested` (a
+ * control inside either) step from it toward the text colour, so they go the right way in both
+ * modes. `faint` is text quieter than muted. On dark, popovers get a lit edge. The `control`
+ * colours tint buttons on the page with the brand's purple. */
 :root,
 .dark,
 [data-mode="dark"] {
-  --surface: color-mix(in oklab, var(--background), var(--foreground) 4%);
+  --surface: var(--card);
   --raised: color-mix(in oklab, var(--surface), var(--foreground) 7%);
   --nested: color-mix(in oklab, var(--surface), var(--foreground) 13%);
-  --faint: color-mix(in oklab, var(--muted-foreground) 82%, var(--background));
+  --faint: color-mix(in oklab, var(--muted-foreground) 94%, var(--background));
+  --control: color-mix(in oklab, var(--primary) 6%, var(--background));
+  --control-hover: color-mix(in oklab, var(--primary) 12%, var(--background));
+  --control-selected: color-mix(in oklab, var(--primary) 21%, var(--background));
+  --control-ink: color-mix(in oklab, var(--primary) 68%, var(--foreground));
 }
 :root {
   --lit-top: transparent;
@@ -35,6 +40,10 @@
   --color-raised: var(--raised);
   --color-nested: var(--nested);
   --color-faint: var(--faint);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-control-selected: var(--control-selected);
+  --color-control-ink: var(--control-ink);
   --inset-shadow-lit:
     inset 0 1px 0 0 var(--lit-top), inset 0 -1px 0 0 var(--lit-bottom),
     inset 0 0 0 1px var(--lit-ring);
@@ -64,26 +73,26 @@
   /* A segment of a segmented control: the omnibar's condition groups, Folio's Segmented and
    * Vellum's block kinds. */
   .ui-segment {
-    @apply m-0 h-control-sm rounded-md border-0 bg-transparent px-3 py-0 [font-family:inherit] text-[0.8125rem] leading-[inherit] font-medium text-muted-foreground transition-colors hover:bg-raised hover:text-foreground;
+    @apply m-0 inline-flex h-control-sm items-center justify-center rounded-md border-0 bg-transparent px-3 py-0 [font-family:inherit] text-[0.8125rem] leading-none font-medium text-muted-foreground transition-colors hover:bg-control-hover hover:text-foreground;
   }
   .ui-segment[aria-pressed="true"] {
-    @apply bg-nested text-foreground;
+    @apply bg-accent text-accent-foreground;
   }
 
   .ui-pill {
     @apply h-5 shrink-0 rounded-[5px] px-1.5 text-xs leading-5;
   }
   .ui-pill[data-tone="plain"] {
-    @apply bg-nested text-muted-foreground;
+    @apply bg-control-selected text-control-ink;
   }
   .ui-pill[data-tone="red"] {
     @apply bg-[#f87171]/15 text-[#b91c1c] dark:text-[#fca5a5];
   }
   .ui-pill[data-tone="orange"] {
-    @apply bg-[#fb923c]/15 text-[#c2410c] dark:text-[#fdba74];
+    @apply bg-[#fb923c]/15 text-[#9a3412] dark:text-[#fdba74];
   }
   .ui-pill[data-tone="green"] {
-    @apply bg-[#4ade80]/15 text-[#15803d] dark:text-[#86efac];
+    @apply bg-[#4ade80]/15 text-[#166534] dark:text-[#86efac];
   }
   .ui-pill[data-tone="blue"] {
     @apply bg-[#60a5fa]/15 text-[#1d4ed8] dark:text-[#93c5fd];
@@ -194,10 +203,10 @@
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    background: var(--surface);
+    background: var(--sidebar);
     border-radius: 0.8125rem;
-    box-shadow: var(--inset-shadow-lit);
-    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--sidebar-border);
+    color: var(--sidebar-foreground);
     font-size: 0.875rem;
     line-height: 1.35;
   }
@@ -208,7 +217,7 @@
     cursor: pointer;
     border: 0;
     padding: 0;
-    background: var(--surface);
+    background: transparent;
     font: inherit;
   }
   .ui-side-panel :focus-visible {
@@ -307,28 +316,19 @@
   :is(.ui-side-toggle, .ui-side-close):hover,
   a.ui-side-heading:hover,
   :is(a, button):is(:hover, [data-popup-open]) > .ui-side-label {
-    background: var(--raised);
+    background: var(--control-hover);
     color: var(--foreground);
   }
   .ui-side-panel .ui-side-heading[aria-current="page"],
   .ui-side-panel [aria-current="page"] > .ui-side-label {
-    background: var(--nested);
-    color: var(--foreground);
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
     font-weight: 600;
-  }
-  [aria-current="page"] > .ui-side-label::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    width: 3px;
-    height: 1rem;
-    border-radius: 3px;
-    background: currentColor;
   }
   .ui-side-foot {
     flex: none;
     margin: 0 0.5625rem;
-    border-top: 1px solid var(--nested);
+    border-top: 1px solid var(--sidebar-border);
     padding: 0.375rem 0;
   }
 
@@ -364,14 +364,14 @@
         position: absolute;
         inset-inline: 0.625rem;
         height: 1px;
-        background: var(--nested);
+        background: var(--sidebar-border);
       }
     }
     &:is(:hover:not([data-rail-settling]), :has(:focus-visible, [data-popup-open])) .ui-side-panel {
       width: 15.5rem;
       box-shadow:
         0 1rem 2.5rem var(--overlay-shadow),
-        var(--inset-shadow-lit);
+        inset 0 0 0 1px var(--sidebar-border);
     }
   }
   .ui-side-backdrop {
@@ -381,7 +381,7 @@
   .ui-side-drawer {
     width: min(18.5rem, 88vw);
     padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
-    background: var(--background);
+    background: var(--sidebar);
     border-radius: 0 1rem 1rem 0;
     box-shadow: 0 1rem 2.5rem var(--overlay-shadow);
     outline: none;
@@ -390,9 +390,6 @@
     background: transparent;
     box-shadow: none;
     font-size: 0.9375rem;
-  }
-  .ui-side-drawer button {
-    background: var(--background);
   }
   .ui-side-drawer :is(.ui-side-label, a.ui-side-heading, .ui-side-close) {
     min-height: 2.75rem;
@@ -501,7 +498,7 @@
     @apply m-0 box-border flex min-h-11 w-full items-center gap-2.5 rounded-md border-0 bg-transparent px-2 py-0 text-left [font-family:inherit] text-sm text-inherit;
   }
   .ui-omnibar-row[aria-selected="true"] {
-    @apply bg-nested;
+    @apply bg-selection text-primary;
   }
   .ui-omnibar-lead {
     @apply size-control shrink-0 rounded-md bg-nested;
@@ -629,6 +626,19 @@
 
   /* ADMIN PARTS ----------------------------------------------------------------------------- */
 
+  /* A card's main action: sandstone on light, metallic bronze on dark. */
+  .action-fill {
+    background: var(--jfa-action-fill);
+    color: var(--action-foreground);
+    box-shadow: var(--jfa-action-shadow);
+    font-weight: var(--jfa-action-weight);
+    @variant hover {
+      &:not(:disabled) {
+        background: var(--jfa-action-hover);
+      }
+    }
+  }
+
   /* A select tinted like a pill of its `data-tone`, as a status that changes on pick. */
   .tone-select {
     @apply h-control-sm appearance-none rounded-md border-0 bg-(image:--chevron) bg-size-[1rem] bg-position-[right_0.5rem_center] bg-no-repeat py-0 pr-7 pl-2.5 [font-family:inherit] text-[0.8125rem] font-medium disabled:cursor-progress disabled:opacity-60;
@@ -641,10 +651,10 @@
     @apply bg-[#f87171]/15 text-[#b91c1c] dark:text-[#fca5a5];
   }
   .tone-select[data-tone="orange"] {
-    @apply bg-[#fb923c]/15 text-[#c2410c] dark:text-[#fdba74];
+    @apply bg-[#fb923c]/15 text-[#9a3412] dark:text-[#fdba74];
   }
   .tone-select[data-tone="green"] {
-    @apply bg-[#4ade80]/15 text-[#15803d] dark:text-[#86efac];
+    @apply bg-[#4ade80]/15 text-[#166534] dark:text-[#86efac];
   }
   .tone-select[data-tone="blue"] {
     @apply bg-[#60a5fa]/15 text-[#1d4ed8] dark:text-[#93c5fd];
@@ -669,7 +679,7 @@
     @apply font-medium text-success;
   }
   .caught-up[data-band="done"] {
-    @apply bg-linear-to-r from-fuchsia-500 via-amber-400 to-emerald-400 bg-clip-text font-semibold text-transparent;
+    @apply bg-linear-to-r from-fuchsia-600 via-amber-700 to-emerald-700 bg-clip-text font-semibold text-transparent dark:from-fuchsia-500 dark:via-amber-400 dark:to-emerald-400;
   }
 
   /* A registry entry's links: filled for a provider it is linked to, outlined for one it lacks. */
@@ -693,10 +703,10 @@
 
   /* An entry page's field; `data-changed` once it differs from what is stored. */
   .entry-field {
-    @apply grid gap-1.5 text-[0.8125rem];
+    @apply grid gap-1.5 text-[0.8125rem] text-muted-foreground;
   }
   .entry-field :is(input, select, textarea) {
-    @apply h-control w-full rounded-lg border-0 bg-background px-control-inset [font-family:inherit] text-sm inset-ring inset-ring-border focus:inset-ring-ring focus:outline-none disabled:cursor-default disabled:text-muted-foreground;
+    @apply h-control w-full rounded-lg border-0 bg-(image:--jfa-field-fill) px-control-inset [font-family:inherit] text-sm text-foreground inset-ring inset-ring-input placeholder:text-muted-foreground focus:inset-ring-2 focus:inset-ring-ring focus:outline-none disabled:cursor-default disabled:text-muted-foreground;
   }
   .entry-field textarea {
     @apply h-auto min-h-20 py-2;
