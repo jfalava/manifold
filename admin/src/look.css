@@ -1,5 +1,5 @@
 /*
- * How @jfalava/ui-effect-ui's blocks look in the admin: the parts of @jfalava/ui-look 0.8.0
+ * How @jfalava/ui-effect-ui's blocks look in the admin: the parts of @jfalava/ui-look 0.8.1
  * (Imperial, as https://ui.jfa.dev draws it) the admin uses, on @jfalava/ui-brand's tokens.
  * Control heights read the brand's Nova spacing (`--jfa-spacing-*`).
  */
@@ -639,10 +639,23 @@
     }
   }
 
+  /* The browser's own arrow ignores a select's padding and sits on its edge, so each select here
+   * turns it off and draws this one. */
+  .entry-field select,
+  .page-select,
+  .tone-select {
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    @apply appearance-none;
+  }
+
+  /* How many rows a table's page shows. */
+  .page-select {
+    @apply h-control rounded-lg border-0 bg-surface bg-(image:--chevron) bg-size-[1rem] bg-position-[right_0.5rem_center] bg-no-repeat py-0 pr-7 pl-2 text-[0.8125rem] text-foreground;
+  }
+
   /* A select tinted like a pill of its `data-tone`, as a status that changes on pick. */
   .tone-select {
-    @apply h-control-sm appearance-none rounded-md border-0 bg-(image:--chevron) bg-size-[1rem] bg-position-[right_0.5rem_center] bg-no-repeat py-0 pr-7 pl-2.5 [font-family:inherit] text-[0.8125rem] font-medium disabled:cursor-progress disabled:opacity-60;
-    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    @apply h-control-sm rounded-md border-0 bg-(image:--chevron) bg-size-[1rem] bg-position-[right_0.5rem_center] bg-no-repeat py-0 pr-7 pl-2.5 [font-family:inherit] text-[0.8125rem] font-medium disabled:cursor-progress disabled:opacity-60;
   }
   .tone-select[data-tone="plain"] {
     @apply bg-nested text-muted-foreground;
@@ -707,6 +720,12 @@
   }
   .entry-field :is(input, select, textarea) {
     @apply h-control w-full rounded-lg border-0 bg-(image:--jfa-field-fill) px-control-inset [font-family:inherit] text-sm text-foreground inset-ring inset-ring-input placeholder:text-muted-foreground focus:inset-ring-2 focus:inset-ring-ring focus:outline-none disabled:cursor-default disabled:text-muted-foreground;
+  }
+  .entry-field select {
+    background:
+      var(--chevron) right 0.5rem center / 1rem no-repeat,
+      var(--jfa-field-fill);
+    @apply pr-7;
   }
   .entry-field textarea {
     @apply h-auto min-h-20 py-2;

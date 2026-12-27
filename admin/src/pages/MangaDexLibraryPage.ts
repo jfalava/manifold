@@ -856,7 +856,7 @@ const pagerView = (h: H, model: MangaDexLibraryModel) => {
         ),
       h.select
         .attr("aria-label", "Titles per page")
-        .class("h-control rounded-lg border-0 bg-surface px-2 text-[0.8125rem] text-foreground")
+        .class("page-select")
         .on("change", ({ value }) => Message.ChangedPerPage({ value }))
         .children(
           perPageOptions.map((option) =>
