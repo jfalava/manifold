@@ -582,7 +582,7 @@ const pagerView = (h: H, model: RegistryModel) => {
         ),
       h.select
         .attr("aria-label", "Entries per page")
-        .class("h-control rounded-lg border-0 bg-surface px-2 text-[0.8125rem] text-foreground")
+        .class("page-select")
         .on("change", ({ value }) => Message.ChangedPerPage({ value }))
         .children(
           perPageOptions.map((option) =>
