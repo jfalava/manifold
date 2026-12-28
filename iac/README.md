@@ -46,6 +46,10 @@ deployment. CI needs permission to bind the secrets, not their values; the CLI
 release workflow builds binaries and never touches deployment authorisation or
 secret values.
 
+`ci:deploy` first runs `ci:history`, which fetches the full Git history when the clone is shallow, as
+it is in Workers Builds. The docs take each page's "Updated" date from it, and Nimbus only warns when
+it is missing. If the fetch fails, nothing deploys.
+
 ## Local development
 
 `bun run dev` pins `SharedSecretsStore` to Alchemy's remote provider so it
