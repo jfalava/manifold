@@ -22,7 +22,7 @@
       "dependencies": {
         "@hugeicons/core-free-icons": "4.5.2",
         "@jfalava/ui-brand": "0.6.1",
-        "@jfalava/ui-effect-ui": "0.24.1",
+        "@jfalava/ui-effect-ui": "0.24.2",
         "@manifold/contract": "workspace:*",
         "@manifold/json": "workspace:*",
         "@tanstack/charts": "1.6.1",
@@ -592,7 +592,7 @@
 
     "@jfalava/ui-effect-cli": ["@jfalava/ui-effect-cli@0.5.1", "", { "dependencies": { "cli-progress": "3.12.0", "cli-truncate": "6.2.1", "picocolors": "1.1.1", "string-width": "9.0.0", "table": "6.10.4" }, "peerDependencies": { "effect": "^4.1.4", "listr2": "^11.4.1 || ^12.1.0" }, "optionalPeers": ["listr2"] }, "sha512-fFj6FGW4VMXyw+5fd+anxgO9jhhvRDIRi33zOoxuEaShCnuaM1lhX1TNn6riZ08qeRhV2KmZHeZofDtb4j/C6Q=="],
 
-    "@jfalava/ui-effect-ui": ["@jfalava/ui-effect-ui@0.24.1", "", { "dependencies": { "@hugeicons/core-free-icons": "4.5.2", "@tanstack/hotkeys": "1.1.0", "marked": "18.4.4" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-0kckEN6GerOCu9LezEiMDhvpLRLyjBbgfb63r/Z6r7uWHgErkhybkiBA2jpDhvq03gaYJ/cyxb4dktrsbbooXw=="],
+    "@jfalava/ui-effect-ui": ["@jfalava/ui-effect-ui@0.24.2", "", { "dependencies": { "@hugeicons/core-free-icons": "4.5.2", "@tanstack/hotkeys": "1.1.0", "marked": "18.4.4" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-7l/t2vhDHAjnYSAqN3jPBnyv5szFcEGeg6VdoXa4VzRDBbnov1xu8KJ0fHIwcfebKsxPS2b0uHjIgJoi8IEHfg=="],
 
     "@jfalava/ui-og": ["@jfalava/ui-og@0.7.1", "", { "dependencies": { "@jfalava/og": "0.6.3" }, "peerDependencies": { "vite": ">=7" }, "optionalPeers": ["vite"] }, "sha512-9LJ4/TFojCE3JyEIIpkSElPBY6lc1zP3PlYVW2j49nGEOktiSIj/mytuTmeggYXDOA5K2ToBP1v/EqzdJ6Ksfw=="],
 

@@ -121,7 +121,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/ui-effect-ui",
-    "version": "0.24.1",
+    "version": "0.24.2",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ui/blob/main/effect-ui/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
