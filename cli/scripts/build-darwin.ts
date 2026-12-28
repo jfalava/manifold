@@ -87,39 +87,40 @@ function signWithP12(p12: string, password: string): void {
   const keychain = join(workDir, "signing.keychain-db");
   const keychainPassword = output("openssl", ["rand", "-hex", "32"]).trim();
 
-  try {
-    writeFileSync(p12File, Buffer.from(p12, "base64"));
-    run("security", ["create-keychain", "-p", keychainPassword, keychain], "create keychain");
-    run(
-      "security",
-      ["import", p12File, "-k", keychain, "-P", password, "-T", "/usr/bin/codesign"],
-      "import P12",
-    );
-
-    const searchList = output("security", ["list-keychains", "-d", "user"])
-      .split("\n")
-      .map((line) => line.trim().replaceAll(/^"|"$/g, ""))
-      .filter((line) => line !== "");
-
-    run(
-      "security",
-      ["list-keychains", "-d", "user", "-s", keychain, ...searchList],
-      "add keychain to search list",
-    );
-    run("security", ["unlock-keychain", "-p", keychainPassword, keychain], "unlock keychain");
-    output("security", [
-      "set-key-partition-list",
-      "-S",
-      "apple-tool:,apple:",
-      "-k",
-      keychainPassword,
-      keychain,
-    ]);
-    sign(RELEASE_IDENTITY, keychain);
-  } finally {
+  // On exit, not in a `finally`: a failed step exits the process, and this may be the owner's Mac.
+  process.on("exit", () => {
     spawnSync("security", ["delete-keychain", keychain], { stdio: "ignore" });
     rmSync(workDir, { recursive: true, force: true });
-  }
+  });
+
+  writeFileSync(p12File, Buffer.from(p12, "base64"));
+  run("security", ["create-keychain", "-p", keychainPassword, keychain], "create keychain");
+  run(
+    "security",
+    ["import", p12File, "-k", keychain, "-P", password, "-T", "/usr/bin/codesign"],
+    "import P12",
+  );
+
+  const searchList = output("security", ["list-keychains", "-d", "user"])
+    .split("\n")
+    .map((line) => line.trim().replaceAll(/^"|"$/g, ""))
+    .filter((line) => line !== "");
+
+  run(
+    "security",
+    ["list-keychains", "-d", "user", "-s", keychain, ...searchList],
+    "add keychain to search list",
+  );
+  run("security", ["unlock-keychain", "-p", keychainPassword, keychain], "unlock keychain");
+  output("security", [
+    "set-key-partition-list",
+    "-S",
+    "apple-tool:,apple:",
+    "-k",
+    keychainPassword,
+    keychain,
+  ]);
+  sign(RELEASE_IDENTITY, keychain);
 }
 
 mkdirSync("dist", { recursive: true });

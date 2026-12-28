@@ -36,21 +36,55 @@ jobs:
         run: test "${GITHUB_REF_NAME#v}" = "$(jq -r .version cli/package.json)"
       - run: bun run check
 
+  # Where the macOS build runs: the owner's Mac (a self-hosted runner labelled manifold-mac) when
+  # it is online, else GitHub's macos-15 (macos-latest never got a runner for v0.9.7's build).
+  # Listing runners needs a token that can read the repository's Administration, the RUNNERS_TOKEN
+  # secret; without it, GitHub's.
+  mac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ secrets.RUNNERS_TOKEN }}
+        run: |
+          runner=macos-15
+          if [ -n "$GH_TOKEN" ] && gh api "repos/$GITHUB_REPOSITORY/actions/runners" \
+              --jq '.runners[] | select(.status == "online") | .labels[].name' | grep -qx manifold-mac; then
+            runner=manifold-mac
+          fi
+          echo "runner=$runner" >> "$GITHUB_OUTPUT"
+          echo "::notice::the macOS build runs on $runner"
+
   build:
-    needs: check
+    needs: [check, mac]
     strategy:
       fail-fast: false
       matrix:
         include:
           - { os: ubuntu-latest, target: linux-x64 }
           - { os: ubuntu-24.04-arm, target: linux-arm64 }
-          - { os: macos-latest, target: darwin-arm64 }
+          - { os: "${{ needs.mac.outputs.runner || 'macos-15' }}", target: darwin-arm64 }
           - { os: windows-latest, target: windows-x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # setup-bun writes ~/.bun/bin/bun, which on the owner's Mac is their own Bun: a version
+      # other than packageManager's would be replaced. There the Bun on PATH must be that version.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: matrix.os != 'manifold-mac'
+      - name: The Mac's Bun is packageManager's
+        if: matrix.os == 'manifold-mac'
+        run: |
+          want=$(jq -r '.packageManager | sub("^bun@"; "")' package.json)
+          have=$(bun --version)
+          if [ "$have" != "$want" ]; then
+            echo "::error::the Mac's Bun is $have, not packageManager's $want; run bun upgrade (or install $want) there"
+            exit 1
+          fi
       - run: bun install --frozen-lockfile
       # The script owns the Bun target. build:darwin-arm64 signs with the
       # certificate from these secrets and fails on GitHub Actions without them.
