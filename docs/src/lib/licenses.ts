@@ -86,7 +86,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/router",
-    "version": "0.1.0",
+    "version": "0.1.2",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/router/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 jfalava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -114,7 +114,7 @@ export const packages = [
   },
   {
     "name": "@jfalava/ui-effect-cli",
-    "version": "0.4.0",
+    "version": "0.5.1",
     "license": "MIT",
     "licenseUrl": "https://github.com/jfalava/ui/blob/main/effect-cli/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Jorge Fernando Álava\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -219,21 +219,21 @@ export const packages = [
   },
   {
     "name": "hono",
-    "version": "4.13.23",
+    "version": "5.0.6",
     "license": "MIT",
     "licenseUrl": "https://github.com/honojs/hono/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2021 - present, Yusuke Wada and Hono contributors\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
   },
   {
     "name": "isomorphic-git",
-    "version": "1.45.14",
+    "version": "1.46.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/isomorphic-git/isomorphic-git/blob/main/LICENSE.md",
     "excerpt": "Copyright 2017-2023 the 'isomorphic-git' authors\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n## Third-party code"
   },
   {
     "name": "listr2",
-    "version": "11.4.1",
+    "version": "12.1.0",
     "license": "MIT",
     "licenseUrl": "https://github.com/listr2/listr2/blob/master/LICENSE",
     "excerpt": "The MIT License (MIT)\nCopyright (c) Cenk Kilic <cenk@kilic.dev> (https://srcs.kilic.dev), Sam Verschueren <sam.verschueren@gmail.com> (github.com/SamVerschueren)\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"
@@ -247,9 +247,9 @@ export const packages = [
   },
   {
     "name": "miniflare",
-    "version": "5.20261201.0-beta",
+    "version": "5.20261217.1",
     "license": "MIT",
-    "licenseUrl": "https://unpkg.com/miniflare@5.20261201.0-beta/package.json",
+    "licenseUrl": "https://unpkg.com/miniflare@5.20261217.1/package.json",
     "excerpt": ""
   },
   {
@@ -303,7 +303,7 @@ export const packages = [
   },
   {
     "name": "tla",
-    "version": "0.0.22",
+    "version": "0.0.33",
     "license": "MIT",
     "licenseUrl": "https://github.com/aidenybai/tla-ts/blob/main/LICENSE",
     "excerpt": "MIT License\nCopyright (c) 2026 Aiden Bai\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights"

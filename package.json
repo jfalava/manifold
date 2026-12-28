@@ -21,8 +21,8 @@
       "cloudflare": {
         "@cloudflare/vite-plugin": "2.2.3",
         "@cloudflare/workers-types": "5.20261223.1",
-        "@jfalava/router": "0.1.0",
-        "hono": "4.13.23",
+        "@jfalava/router": "0.1.2",
+        "hono": "5.0.6",
         "wrangler": "4.177.0"
       },
       "build": {
@@ -32,7 +32,7 @@
         "@oxlint/plugins": "1.99.0",
         "oxfmt": "0.84.0",
         "oxlint": "1.99.0",
-        "tla": "0.0.22",
+        "tla": "0.0.33",
         "tsrs": "7.1.0",
         "vite": "8.4.6",
         "vitest": "5.1.2"

@@ -45,14 +45,14 @@
   },
   "dependencies": {
     "@effect/platform-bun": "catalog:effect",
-    "@jfalava/ui-effect-cli": "0.4.0",
+    "@jfalava/ui-effect-cli": "0.5.1",
     "@manifold/canonical": "workspace:*",
     "@manifold/contract": "workspace:*",
     "@manifold/json": "workspace:*",
     "@manifold/mangadex": "workspace:*",
     "@manifold/paperback-runtime": "workspace:*",
     "effect": "catalog:effect",
-    "listr2": "11.4.1",
+    "listr2": "12.1.0",
     "string-width": "9.0.0"
   },
   "devDependencies": {
