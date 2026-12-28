@@ -21,7 +21,7 @@
   "dependencies": {
     "@hugeicons/core-free-icons": "4.5.2",
     "@jfalava/ui-brand": "0.6.1",
-    "@jfalava/ui-effect-ui": "0.24.1",
+    "@jfalava/ui-effect-ui": "0.24.2",
     "@manifold/contract": "workspace:*",
     "@manifold/json": "workspace:*",
     "@tanstack/charts": "1.6.1",

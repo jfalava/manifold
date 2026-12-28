@@ -1,7 +1,7 @@
 /*
  * How @jfalava/ui-effect-ui's blocks look in the admin: the parts of @jfalava/ui-look 0.8.1
- * (Imperial, as https://ui.jfa.dev draws it) the admin uses, on @jfalava/ui-brand's tokens.
- * Control heights read the brand's Nova spacing (`--jfa-spacing-*`).
+ * (Imperial, as https://ui.jfa.dev draws it) the admin uses, on @jfalava/ui-brand's tokens. The
+ * toasts follow 0.8.5. Control heights read the brand's Nova spacing (`--jfa-spacing-*`).
  */
 
 @import "@jfalava/ui-brand/tailwind.css";
@@ -107,7 +107,6 @@
     inset: auto 0 max(1rem, env(safe-area-inset-bottom));
     margin: 0 auto;
     width: min(26rem, 100% - 2rem);
-    color: var(--foreground);
   }
   .ui-toasts:popover-open {
     display: flex;
@@ -115,6 +114,8 @@
     gap: 0.5rem;
     align-items: center;
   }
+  /* The page's colours swapped, so it stands out. Setting color-scheme would not swap them: the
+   * brand's tokens follow `.dark` and `[data-mode]`. */
   .ui-toast {
     box-sizing: border-box;
     display: grid;
@@ -126,10 +127,9 @@
     max-width: 100%;
     padding: 0.375rem 0.375rem 0.375rem 1rem;
     border-radius: 0.875rem;
-    background: var(--raised);
-    box-shadow:
-      0 8px 24px var(--overlay-shadow),
-      var(--inset-shadow-lit);
+    background: var(--foreground);
+    box-shadow: 0 8px 24px var(--overlay-shadow);
+    color: var(--background);
     font-size: 0.875rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -137,21 +137,27 @@
   .ui-toast svg {
     @apply size-5 shrink-0;
   }
+  /* Half the page's colour, because dark mode's pale purple is as light as the gold ground: at 60%
+   * the icon is already under 3:1. */
   .ui-toast-icon {
-    color: var(--primary);
+    color: color-mix(in oklab, var(--primary) 50%, var(--background));
   }
   .ui-toast[data-type="error"] .ui-toast-icon {
-    color: var(--destructive, currentColor);
+    color: color-mix(in oklab, var(--destructive) 70%, var(--background));
+  }
+  .ui-toast-content {
+    padding-block: 0.375rem;
   }
   .ui-toast-title {
     font-weight: 500;
   }
   .ui-toast-description {
-    margin: 0.375rem 0;
+    margin: 0.375rem 0 0;
     max-height: 24dvh;
     overflow: auto;
+    scrollbar-color: currentColor transparent;
     user-select: all;
-    color: var(--muted-foreground);
+    color: color-mix(in oklab, var(--background) 72%, var(--foreground));
   }
   .ui-toast-action,
   .ui-toast-close {
@@ -164,15 +170,15 @@
     background: transparent;
     /* The toast's corner less its padding, as the sidebar's buttons are rounded. */
     border-radius: 0.5rem;
-    color: var(--muted-foreground);
+    color: color-mix(in oklab, var(--background) 72%, var(--foreground));
     cursor: pointer;
   }
   :is(.ui-toast-action, .ui-toast-close):hover {
-    background: var(--nested);
-    color: var(--foreground);
+    background: color-mix(in oklab, var(--foreground) 76%, var(--background));
+    color: var(--background);
   }
   .ui-toast :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid currentColor;
   }
   @media (prefers-reduced-motion: no-preference) {
     .ui-toast {
