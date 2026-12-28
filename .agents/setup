@@ -9,13 +9,11 @@ cd "$repo_root"
 SECONDS=0
 step() { printf '\n[setup +%ss] %s\n' "$SECONDS" "$1"; }
 
-# --- Bun (version pinned by "packageManager": "bun@1.4.0" in package.json) ---
-BUN_VERSION="1.4.0"
+# --- Bun (version pinned by "packageManager" in package.json) ---
+BUN_VERSION="$(jq -er '.packageManager | capture("^bun@(?<version>[0-9.]+)$").version' package.json)"
 
 if [[ -x "$HOME/.bun/bin/bun" ]] && [[ "$("$HOME/.bun/bin/bun" --version)" == "$BUN_VERSION" ]]; then
   step "Bun $BUN_VERSION already installed at ~/.bun/bin/bun"
-elif command -v bun >/dev/null 2>&1 && [[ "$(bun --version)" == "$BUN_VERSION" ]]; then
-  step "Bun $BUN_VERSION already provided on PATH ($(command -v bun))"
 else
   step "Installing Bun $BUN_VERSION"
   curl -fsSL https://bun.sh/install | bash -s "bun-v$BUN_VERSION"
@@ -44,8 +42,8 @@ step "Login-shell PATH pinned to Bun $("$HOME/.bun/bin/bun" --version)"
 # with effect-tsgo available.
 workspace_tools_ready() {
   [[ -x "$repo_root/node_modules/.bin/effect-tsgo" ]] &&
-    [[ -x "$repo_root/admin/node_modules/.bin/vp" ]] &&
-    [[ -x "$repo_root/admin/node_modules/.bin/tsc" ]]
+    [[ -x "$repo_root/admin/node_modules/.bin/vite" ]] &&
+    [[ -x "$repo_root/admin/node_modules/.bin/tsrs" ]]
 }
 
 if [[ -d "$repo_root/node_modules" ]] && ! workspace_tools_ready; then

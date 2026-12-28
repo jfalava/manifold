@@ -19,12 +19,12 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "4.4.0",
-    "@jfalava/ui-brand": "0.6.0",
-    "@jfalava/ui-effect-ui": "0.15.0",
+    "@hugeicons/core-free-icons": "4.5.2",
+    "@jfalava/ui-brand": "0.6.1",
+    "@jfalava/ui-effect-ui": "0.24.1",
     "@manifold/contract": "workspace:*",
     "@manifold/json": "workspace:*",
-    "@tanstack/charts": "1.5.1",
+    "@tanstack/charts": "1.6.1",
     "effect": "catalog:effect"
   },
   "devDependencies": {

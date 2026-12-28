@@ -26,13 +26,13 @@
     "@manifold/tracker": "workspace:*",
     "effect": "catalog:effect",
     "hono": "catalog:cloudflare",
-    "isomorphic-git": "1.45.14"
+    "isomorphic-git": "1.46.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:cloudflare",
     "bun-types": "catalog:types",
     "esbuild": "0.28.2",
-    "miniflare": "5.20261201.0-beta",
+    "miniflare": "5.20261217.1",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
     "tla": "catalog:build",

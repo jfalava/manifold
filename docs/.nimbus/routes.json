@@ -94,6 +94,7 @@
     "/licenses/index.mdx",
     "/llms-full.txt",
     "/llms.txt",
+    "/nimbus-api/coordinates.json",
     "/og.jpg",
     "/og/cli.jpg",
     "/og/cli/anilist/wipe-manga.jpg",
@@ -131,5 +132,5 @@
     "docs": ""
   },
   "opaqueNamespaces": [],
-  "builtAt": "2026-12-22T09:12:55.680Z"
+  "builtAt": "2026-12-28T21:19:16.965Z"
 }
