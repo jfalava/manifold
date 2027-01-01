@@ -507,7 +507,7 @@
     @apply size-5 shrink-0;
   }
   .ui-omnibar:not([data-big]) > .ui-omnibar-list {
-    @apply mt-1.5 box-border max-h-[min(32rem,70dvh)] overflow-y-auto rounded-xl bg-raised p-1.5 inset-shadow-lit shadow-overlay;
+    @apply mt-1.5 box-border max-h-[min(32rem,70dvh)] overflow-y-auto rounded-xl bg-raised p-1.5 shadow-overlay inset-shadow-lit;
   }
   .ui-omnibar[data-big] > .ui-omnibar-list {
     @apply mt-3 box-border min-h-0 overflow-y-auto rounded-xl bg-surface p-1.5 inset-shadow-lit;
@@ -549,7 +549,7 @@
     @apply mx-0 mt-1 mb-0 hidden border-t border-background/60 px-2.5 pt-2 pb-1 text-xs text-muted-foreground md:block;
   }
   .ui-omnibar-picker {
-    @apply mt-1.5 w-[min(25rem,calc(100vw-1.5rem))] rounded-xl bg-raised inset-shadow-lit shadow-overlay;
+    @apply mt-1.5 w-[min(25rem,calc(100vw-1.5rem))] rounded-xl bg-raised shadow-overlay inset-shadow-lit;
   }
   .ui-omnibar-picker-head {
     @apply flex items-center justify-between gap-2 px-3 pt-3;
@@ -605,7 +605,7 @@
     @apply font-normal;
   }
   .ui-ledger-sort {
-    @apply -mx-1 inline-flex items-center gap-1 rounded-md border-0 bg-transparent px-1 py-0.5 align-middle [font:inherit] text-inherit no-underline outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60;
+    @apply -mx-1 inline-flex items-center gap-1 rounded-md border-0 bg-transparent px-1 py-0.5 align-middle text-inherit no-underline outline-none [font:inherit] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60;
   }
   button.ui-ledger-sort {
     @apply cursor-pointer;

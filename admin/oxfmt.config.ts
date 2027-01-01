@@ -21,7 +21,7 @@ export default defineConfig({
     ],
   },
   sortTailwindcss: {
-    stylesheet: "./src/styles/globals.css",
+    stylesheet: "./src/styles.css",
     attributes: ["class", "className"],
     functions: ["clsx", "cn", "cva", "twMerge"],
     preserveDuplicates: false,
