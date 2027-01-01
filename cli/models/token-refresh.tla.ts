@@ -12,6 +12,8 @@
 //
 // Run: bun run --cwd cli tla:check
 
+import { TLA } from "tla";
+
 type Process = "p" | "q";
 type Call = "p1" | "p2" | "q1";
 type CallStep = "idle" | "renew" | "sent" | "rejected" | "ok" | "failed";
@@ -166,8 +168,9 @@ export const save = (owned: Process) => {
 export const tokenSpentOnce = () => grants <= 1;
 
 // The keychain never goes back to an older session.
-/** @always */
-export const keychainMovesForward = (before: { stored: number }) => stored >= before.stored;
+export const keychainMovesForward = TLA.always(
+  (before: { stored: number }) => stored >= before.stored,
+);
 
 // With the network up, a signed-in user never sees a call fail.
 export const noCallFails = () =>

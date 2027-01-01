@@ -2,16 +2,11 @@ import { Schema } from "effect";
 
 import {
   AuthConnection,
-  CanonicalIdentity,
-  CanonicalSearchResponse,
   ListEvent,
   ListState,
   MangaDexEntryStat,
-  MangaDexFeedPage,
   MangaDexLibraryItem,
   MangaDexLibrarySummary,
-  MangaDexMatchResult,
-  OAuthStart,
   OpsSummary,
   ReadingProgress,
   ReadingTelemetry,
@@ -227,17 +222,3 @@ export type AuthDisconnectedResponse = Schema.Schema.Type<typeof AuthDisconnecte
 export const AuthConnectionsResponse = Schema.Array(AuthConnection);
 
 export type AuthConnectionsResponse = Schema.Schema.Type<typeof AuthConnectionsResponse>;
-
-// Re-export entity schemas used as bare response bodies.
-export {
-  AuthConnection,
-  CanonicalIdentity,
-  CanonicalSearchResponse,
-  ListState,
-  MangaDexFeedPage,
-  MangaDexMatchResult,
-  OAuthStart,
-  ReadingProgress,
-  RegistryEntry,
-  SyncOp,
-};
