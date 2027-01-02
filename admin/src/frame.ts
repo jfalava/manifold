@@ -1,6 +1,6 @@
 import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon";
 import type { View } from "effect/ui";
-import type { Html } from "effect/ui/html";
+import { Html } from "effect/ui/html";
 
 import { icon } from "./icon";
 
@@ -13,6 +13,8 @@ export type FrameConfig<M, R = never> = Readonly<{
   search?: View.Input<M>;
   content: View.Input<M, R>;
 }>;
+
+const Signature = Html.customElement({ tag: "jfa-signature" });
 
 /**
  * A page beside the sidebar: the sticky header with the drawer button, the title and the page's
@@ -47,4 +49,12 @@ export const frame = <M, R>(h: Html.H<M>, config: FrameConfig<M, R>) =>
       .attr("id", "content")
       .class("mx-auto w-full max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8")
       .children(config.content),
+    h.footer.class("mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8").children(
+      Signature(h).children(
+        h.button.attrs({
+          type: "button",
+          "aria-label": "Animate Jorge Fernando Álava’s signature",
+        }),
+      ),
+    ),
   );

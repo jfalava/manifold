@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "4.5.2",
-    "@jfalava/ui-brand": "0.6.5",
+    "@jfalava/ui-brand": "0.6.6",
     "@jfalava/ui-effect-ui": "0.25.0",
     "@manifold/contract": "workspace:*",
     "@manifold/json": "workspace:*",

@@ -21,7 +21,7 @@
       "name": "@manifold/admin",
       "dependencies": {
         "@hugeicons/core-free-icons": "4.5.2",
-        "@jfalava/ui-brand": "0.6.5",
+        "@jfalava/ui-brand": "0.6.6",
         "@jfalava/ui-effect-ui": "0.25.0",
         "@manifold/contract": "workspace:*",
         "@manifold/json": "workspace:*",
@@ -102,8 +102,8 @@
       "dependencies": {
         "@cloudflare/nimbus-docs": "0.21.1",
         "@iconify-json/ph": "1.2.2",
-        "@jfalava/ui-astro": "0.7.4",
-        "@jfalava/ui-brand": "0.6.5",
+        "@jfalava/ui-astro": "0.7.5",
+        "@jfalava/ui-brand": "0.6.6",
         "@jfalava/ui-og": "0.8.1",
         "@manifold/json": "workspace:*",
         "astro": "7.5.8",
@@ -586,9 +586,9 @@
 
     "@jfalava/ts-standard": ["@jfalava/ts-standard@0.8.0", "", { "peerDependencies": { "@oxlint/plugins": "^1.95.0" }, "bin": { "ts-standard": "src/cli.ts" } }, "sha512-ZCxkPFTxrRaCC+vn/60gjPDYQ9HiosSivzV9NrDrfGpdOVlJofu+6MHPBNJVVxvTnE8H2IHBTLVJd29mY8TF5w=="],
 
-    "@jfalava/ui-astro": ["@jfalava/ui-astro@0.7.4", "", { "dependencies": { "@jfalava/ui-brand": "^0.6.4", "clsx": "2.1.1", "tailwind-merge": "3.7.3" }, "peerDependencies": { "@cloudflare/nimbus-docs": "^0.21.1", "@iconify-json/ph": "^1.2.2", "astro": "^7.5.5", "tailwindcss": "^4.3.5" } }, "sha512-Xmv5XShqrDvPzqzMNbJZ+l3DvaZnxrqRPybIL8zVGJolPa1ULAt6MyMsZkyS4PGj/gHrG015u5XLPN9uOdWLJA=="],
+    "@jfalava/ui-astro": ["@jfalava/ui-astro@0.7.5", "", { "dependencies": { "@jfalava/ui-brand": "^0.6.6", "clsx": "2.1.1", "tailwind-merge": "3.7.3" }, "peerDependencies": { "@cloudflare/nimbus-docs": "^0.21.1", "@iconify-json/ph": "^1.2.2", "astro": "^7.5.5", "tailwindcss": "^4.3.5" } }, "sha512-ypLkOmCt3hKWg8g+qjFYl1GjCXqD6D5JcbUlIjSja5MJ/hfyh3h2j3NUQ9iEqs1l7yVv1i6Y471RkDg8bni4lg=="],
 
-    "@jfalava/ui-brand": ["@jfalava/ui-brand@0.6.5", "", {}, "sha512-leeO4NrxbXRCeVEyhBtCwjpYJfHZMayMfLSIcCnYUccG7BMMeiuMZv+wRQR84qGWt4FBUMoQZMlWf9LEE/gglA=="],
+    "@jfalava/ui-brand": ["@jfalava/ui-brand@0.6.6", "", {}, "sha512-r3hMGX72BJ5G4zij2kulC76jyKNhV79W9dxqJp2b3ZaEREBGG9YEo6hxLzzlSoKRjdiE5U0yJb8mThQhNBLVEw=="],
 
     "@jfalava/ui-effect-cli": ["@jfalava/ui-effect-cli@0.5.1", "", { "dependencies": { "cli-progress": "3.12.0", "cli-truncate": "6.2.1", "picocolors": "1.1.1", "string-width": "9.0.0", "table": "6.10.4" }, "peerDependencies": { "effect": "^4.1.4", "listr2": "^11.4.1 || ^12.1.0" }, "optionalPeers": ["listr2"] }, "sha512-fFj6FGW4VMXyw+5fd+anxgO9jhhvRDIRi33zOoxuEaShCnuaM1lhX1TNn6riZ08qeRhV2KmZHeZofDtb4j/C6Q=="],
 

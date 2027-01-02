@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
+import Signature from "@jfalava/ui-astro/Signature.astro";
 import { config } from "virtual:nimbus/config";
 ---
 
@@ -33,5 +34,8 @@ import { config } from "virtual:nimbus/config";
         Back home
       </a>
     </main>
+    <div class="px-6">
+      <Signature />
+    </div>
   </div>
 </BaseLayout>

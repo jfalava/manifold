@@ -1,4 +1,6 @@
 import "./styles.css";
+import "@jfalava/ui-brand/signature.css";
+import "@jfalava/ui-brand/signature";
 import { Effect, Layer } from "effect";
 import { Router } from "effect/ui";
 import { BrowserHost, BrowserRouter } from "effect/ui/html";

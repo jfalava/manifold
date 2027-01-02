@@ -179,4 +179,5 @@ packages/   Shared libraries: json, canonical, contract, mangadex, paperback-run
 Only `iac/` owns production deployment. Running `plan` or `deploy` rebuilds
 the Paperback tracker catalog first, staging either `MANIFOLD` under
 `/extensions/0.9/stable` or `MANIFOLD-beta` under `/extensions/0.9/beta` based
-on `ENV`.
+on `ENV`. The stable Workers Builds deploy stages both channels so the beta
+catalog stays published alongside stable.
