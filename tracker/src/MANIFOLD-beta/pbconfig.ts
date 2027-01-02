@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Copyright © 2026 Inkdex; modifications Copyright © 2026 Jorge Fernando Álava. */
-/* Modified by Manifold on 2026-09-20. See ATTRIBUTIONS.md. */
+/* Modified by Manifold on 2027-01-02. See ATTRIBUTIONS.md. */
 
 import { ContentRating, SourceIntents } from "@paperback/types";
 import type { ExtensionInfo } from "@paperback/types";
-import pkg from "../../package.json" with { type: "json" };
 
 export default {
-  version: `${pkg.version}-beta`,
+  version: "0.2.0-beta",
   name: "MANIFOLD beta",
   icon: "icon.png",
   description: "Current-tree beta channel for MANIFOLD",
