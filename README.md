@@ -1,11 +1,20 @@
 # Manifold
 
-An experimental canonical manga registry and [Paperback](https://paperback.moe/)
-tracker. Manifold keeps identity, provider links, list state, and progress in one
-place while the native MangaDex extension owns reading and chapter updates.
+A personal manga registry and [Paperback](https://paperback.moe/) tracker.
+Manifold owns canonical title identity, provider links, list state, and reading
+progress in your own SQLite Durable Object, while external catalogs (AniList,
+MyAnimeList) provide metadata and native Paperback extensions handle reading.
 
-> [!WARNING]
-> This is **very** experimental and requires your own [infrastructure](https://manifold.jfa.dev/architecture/).
+Read [Motivation](https://manifold.jfa.dev/motivation/) for the design trade-offs
+and [Architecture](https://manifold.jfa.dev/architecture/) for the Cloudflare
+infrastructure required.
+
+> [!NOTE]
+> Manifold is a single-tenant personal deployment built on Cloudflare primitives
+> (Workers, Durable Objects, R2, Secrets Store, plus optional Artifacts,
+> Vectorize, Workers AI, and Access). Running your own instance requires your
+> own [infrastructure](https://manifold.jfa.dev/architecture/) configured via
+> `iac/manifold.deploy.json` (see `iac/manifold.deploy.example.json`).
 
 ## License
 

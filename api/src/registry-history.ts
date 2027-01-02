@@ -26,7 +26,15 @@ const BRANCH = "main";
 const DIR = "/repo";
 const ENTRIES = "entries";
 const TOKEN_TTL_SECONDS = 600;
-const AUTHOR = { name: "Manifold", email: "registry@manifold.jfa.dev" };
+export interface RegistryHistoryAuthor {
+  readonly name: string;
+  readonly email: string;
+}
+
+const DEFAULT_AUTHOR: RegistryHistoryAuthor = {
+  name: "Manifold",
+  email: "registry@manifold.local",
+};
 
 const isArtifactsError = (error: unknown, code: ArtifactsErrorCode): boolean =>
   error instanceof Error && "code" in error && error.code === code;
@@ -67,6 +75,7 @@ export const pushRegistryHistory = async (
   artifacts: Artifacts,
   files: readonly RegistryHistoryFile[],
   nowMillis: number,
+  author: RegistryHistoryAuthor = DEFAULT_AUTHOR,
 ): Promise<RegistryHistoryResult> => {
   const repo = await openRepo(artifacts);
 
@@ -146,7 +155,7 @@ export const pushRegistryHistory = async (
           },
         ],
       });
-      const signature = { ...AUTHOR, timestamp: Math.floor(nowMillis / 1000), timezoneOffset: 0 };
+      const signature = { ...author, timestamp: Math.floor(nowMillis / 1000), timezoneOffset: 0 };
       const day = DateTime.formatIsoDateUtc(DateTime.makeUnsafe(nowMillis));
       const commit = await git.writeCommit({
         fs,
@@ -177,6 +186,22 @@ export const pushRegistryHistory = async (
   }
 };
 
+const resolveHistoryAuthor = (env: Env): RegistryHistoryAuthor => {
+  const name = env.REGISTRY_HISTORY_AUTHOR_NAME?.trim();
+  const email = env.REGISTRY_HISTORY_AUTHOR_EMAIL?.trim();
+  const hostname = env.PUBLIC_HOSTNAME?.trim();
+
+  return {
+    name: name !== undefined && name.length > 0 ? name : DEFAULT_AUTHOR.name,
+    email:
+      email !== undefined && email.length > 0
+        ? email
+        : hostname !== undefined && hostname.length > 0
+          ? `registry@${hostname}`
+          : DEFAULT_AUTHOR.email,
+  };
+};
+
 /** Exports the registry to its history repo; the nightly cron and `POST /v1/registry/history` run it. */
 export const exportRegistryHistory = async (
   env: Env,
@@ -190,5 +215,5 @@ export const exportRegistryHistory = async (
 
   const files = await env.MANIFOLD_SYNC.getByName("default").registryHistoryFiles();
 
-  return pushRegistryHistory(artifacts, files, nowMillis);
+  return pushRegistryHistory(artifacts, files, nowMillis, resolveHistoryAuthor(env));
 };

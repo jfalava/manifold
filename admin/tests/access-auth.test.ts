@@ -2,8 +2,12 @@
 /** @effect-diagnostics globalJson:off */
 import { expect, test } from "vitest";
 
-import { ACCESS_AUDIENCE, ACCESS_ISSUER, createAccessVerifier } from "../src/lib/access-auth";
+import { createAccessVerifier } from "../src/lib/access-auth";
 import type { AccessKeySet } from "../src/lib/access-auth";
+
+const TEST_ISSUER = "https://team.cloudflareaccess.com";
+const TEST_AUDIENCE = "test-application-audience";
+const TEST_ACCESS_CONFIG = { issuer: TEST_ISSUER, audience: TEST_AUDIENCE } as const;
 
 interface TokenHeader {
   readonly alg: string;
@@ -61,8 +65,8 @@ const signer = async (kid: string) => {
 };
 
 const claims = (overrides: Partial<TokenClaims> = {}): TokenClaims => ({
-  aud: [ACCESS_AUDIENCE],
-  iss: ACCESS_ISSUER,
+  aud: [TEST_AUDIENCE],
+  iss: TEST_ISSUER,
   exp: NOW + 600,
   nbf: NOW - 5,
   sub: "user",
@@ -73,16 +77,25 @@ const team = await signer("team-key");
 const teamKeys = () => Promise.resolve({ keys: [team.jwk] });
 
 test("a token Access signed for this application is accepted", async () => {
-  const verify = createAccessVerifier(teamKeys);
+  const verify = createAccessVerifier(teamKeys, TEST_ACCESS_CONFIG);
 
   expect(await verify(await team.sign(claims()), NOW)).toEqual({ ok: true });
   expect(
-    await verify(await team.sign(claims({ aud: ["another-app", ACCESS_AUDIENCE] })), NOW),
+    await verify(await team.sign(claims({ aud: ["another-app", TEST_AUDIENCE] })), NOW),
   ).toEqual({ ok: true });
 });
 
+test("missing Access issuer or audience refuses requests", async () => {
+  const verify = createAccessVerifier(teamKeys, { issuer: "", audience: TEST_AUDIENCE });
+
+  expect(await verify(await team.sign(claims()), NOW)).toEqual({
+    ok: false,
+    reason: "Cloudflare Access issuer or audience is not configured",
+  });
+});
+
 test("a request without a token, or with a mangled one, is refused", async () => {
-  const verify = createAccessVerifier(teamKeys);
+  const verify = createAccessVerifier(teamKeys, TEST_ACCESS_CONFIG);
   const token = await team.sign(claims());
 
   expect((await verify(null, NOW)).ok).toBe(false);
@@ -92,7 +105,7 @@ test("a request without a token, or with a mangled one, is refused", async () =>
 });
 
 test("correct claims signed by someone else's key are refused", async () => {
-  const verify = createAccessVerifier(teamKeys);
+  const verify = createAccessVerifier(teamKeys, TEST_ACCESS_CONFIG);
   const attacker = await signer("team-key");
 
   expect(await verify(await attacker.sign(claims()), NOW)).toEqual({
@@ -102,14 +115,14 @@ test("correct claims signed by someone else's key are refused", async () => {
 });
 
 test("a token that swaps the signed claims is refused", async () => {
-  const verify = createAccessVerifier(teamKeys);
+  const verify = createAccessVerifier(teamKeys, TEST_ACCESS_CONFIG);
   const [header = "", , signature = ""] = (await team.sign(claims({ exp: NOW - 1 }))).split(".");
 
   expect((await verify(`${header}.${segment(claims())}.${signature}`, NOW)).ok).toBe(false);
 });
 
 test("a token that names its own algorithm is refused", async () => {
-  const verify = createAccessVerifier(teamKeys);
+  const verify = createAccessVerifier(teamKeys, TEST_ACCESS_CONFIG);
   const unsigned = `${segment({ alg: "none", kid: "team-key" })}.${segment(claims())}.`;
   const hmac = await team.sign(claims(), { alg: "HS256", kid: "team-key" });
 
@@ -118,13 +131,13 @@ test("a token that names its own algorithm is refused", async () => {
 });
 
 test("a token the team signed for another application or issuer is refused", async () => {
-  const verify = createAccessVerifier(teamKeys);
+  const verify = createAccessVerifier(teamKeys, TEST_ACCESS_CONFIG);
 
   expect(await verify(await team.sign(claims({ aud: ["another-app"] })), NOW)).toEqual({
     ok: false,
     reason: "Access token is for another application",
   });
-  expect(await verify(await team.sign(claims({ aud: `${ACCESS_AUDIENCE}0` })), NOW)).toEqual({
+  expect(await verify(await team.sign(claims({ aud: `${TEST_AUDIENCE}0` })), NOW)).toEqual({
     ok: false,
     reason: "Access token is for another application",
   });
@@ -134,7 +147,7 @@ test("a token the team signed for another application or issuer is refused", asy
 });
 
 test("a token is accepted until the second it expires", async () => {
-  const verify = createAccessVerifier(teamKeys);
+  const verify = createAccessVerifier(teamKeys, TEST_ACCESS_CONFIG);
   const token = await team.sign(claims({ exp: NOW + 10 }));
 
   expect((await verify(token, NOW + 9)).ok).toBe(true);
@@ -151,7 +164,7 @@ test("a rotated key is picked up, but unknown keys reload at most once a minute"
     loads += 1;
 
     return Promise.resolve({ keys: published });
-  });
+  }, TEST_ACCESS_CONFIG);
 
   expect((await verify(await team.sign(claims()), NOW)).ok).toBe(true);
 
@@ -168,8 +181,9 @@ test("a rotated key is picked up, but unknown keys reload at most once a minute"
 test("unreachable keys refuse the request and are retried on the next one", async () => {
   let reachable = false;
 
-  const verify = createAccessVerifier(() =>
-    reachable ? teamKeys() : Promise.reject(new Error("certs timed out")),
+  const verify = createAccessVerifier(
+    () => (reachable ? teamKeys() : Promise.reject(new Error("certs timed out"))),
+    TEST_ACCESS_CONFIG,
   );
 
   const token = await team.sign(claims());

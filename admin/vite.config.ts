@@ -3,10 +3,18 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
+import { loadDeployConfig } from "../iac/src/deploy-config.ts";
+
+const deployConfig = loadDeployConfig();
+const adminAniListClientId = deployConfig.anilist.adminClientId ?? "";
+
 // The browser app. Alchemy adds the Cloudflare plugin, which builds src/server.ts as the Worker
 // (iac/alchemy.run.ts `main`); a plain `vite dev` or `vite build` has the app without the API.
 export default defineConfig({
   base: "/admin/",
+  define: {
+    "import.meta.env.VITE_ANILIST_IMPLICIT_CLIENT_ID": JSON.stringify(adminAniListClientId),
+  },
   server: { port: 5173, strictPort: false },
   plugins: [tailwindcss()],
   optimizeDeps: {

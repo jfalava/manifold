@@ -1,0 +1,91 @@
+---
+title: Motivation
+description: Why Manifold owns personal manga state while leaving bibliographic metadata to external catalogs.
+---
+
+Manga tracking services bundle two unrelated jobs: maintaining a shared
+bibliographic catalog (titles, covers, synopses, chapter counts, and staff
+credits) and storing your personal reading history (what you read, when you
+read it, your list status, scores, notes, and which site IDs point to the same
+work).
+
+Manifold splits those jobs apart. It acts as a **personal manga registry** for
+your own state and deliberately refuses to become another media catalog.
+
+## Own the state, borrow the catalog
+
+Running a community wiki is expensive, political, and redundant: AniList,
+MyAnimeList, and MangaDex already catalog manga metadata. Losing your reading
+history when a reader site dies or a tracker locks down its API is a different
+problem.
+
+In Manifold, each series gets a minted UUID in your own SQLite database. Every
+external service is an attachment on that UUID rather than the source of truth:
+
+- **Canonical state lives with you:** list status, scores, notes, start and
+  completion dates, volume progress, monotonic chapter progress, read timestamps,
+  and an audit log of list events.
+- **Provider links form a personal graph:** tracker IDs (AniList, MyAnimeList,
+  MangaDex) and reader source IDs attach to the same entry.
+- **Metadata stays external and replaceable:** title details hydrate on demand
+  from AniList, fall back to MyAnimeList when AniList is unavailable, and fall
+  back to the stored registry title if neither responds. An upstream outage
+  never changes an entry's UUID or overwrites local list state.
+
+Because Manifold does not mirror a media database, one person can run and back
+up the whole library indefinitely.
+
+## Built to survive source and tracker failure
+
+The design addresses failures that actually happen when reading manga over
+years:
+
+- **Reader sources disappear:** Aggregators and scanlation readers routinely go
+  offline. Comix was retired and Kagane has been down since December 2026;
+  neither erased a single title, status, or chapter number. Native Paperback
+  extensions only supply read provenance, and the registry keeps the furthest
+  chapter read. Switching sources mid-series carries progress forward without
+  going backwards.
+- **Trackers push back or go down:** AniList blocks Cloudflare Worker egress
+  IPs (`403`), and upstream APIs rate-limit or drop requests. Manifold commits
+  every chapter read and list edit to your registry first and writes outward
+  through a durable outbox. MyAnimeList and MangaDex drain asynchronously in
+  the background; AniList ops wait cleanly until Paperback drains them on-device
+  or you run [`manifold ops drain-anilist`](/cli/ops/drain-anilist/) from a
+  machine outside Cloudflare.
+- **Backups stay portable and inspectable:** Nightly snapshots write the whole
+  database to R2 for transactional restore, and a nightly Git export commits
+  each entry as its own sorted JSON file (`entries/{id}.json`) to a Cloudflare
+  Artifacts repository without tokens or caches. You can diff your library over
+  time or walk away from the runtime with plain JSON.
+
+## What Manifold owns (and does not)
+
+Being explicit about the boundaries matters as much as the goal:
+
+- **Personal state and exit:** You own the database, the provider cross-links,
+  the history, and plain-file backups. No single tracker or reader extension
+  holds your library hostage.
+- **Not a standalone catalog:** New entries still anchor to an AniList or
+  MyAnimeList identity during search and ingestion. Works absent from both
+  catalogs are outside Manifold's scope.
+- **Not a generic self-hostable container:** Manifold is built as a
+  single-tenant deployment on Cloudflare primitives and Paperback. You own your
+  data and run your own stack, trading runtime portability for zero-maintenance
+  serverless infrastructure. See [Architecture](/architecture/) for the exact
+  footprint and `iac/manifold.deploy.json` configuration.
+
+## One registry, three surfaces
+
+Every surface reads and writes the same canonical registry:
+
+- **Paperback tracker (`MANIFOLD`):** Records chapter reads from any native
+  Paperback source, manages library collections, and drains queued AniList
+  writes on-device.
+- **Admin panel (`/admin`):** Browser UI behind Cloudflare Access for browsing
+  and filtering the registry, binding trackers, inspecting reading telemetry,
+  reviewing failed sync ops, and managing provider credentials.
+- **CLI (`manifold`):** Local binary for generating offline
+  [Paperback PAS5 backups](/cli/pas5/), migrating lists across providers,
+  backfilling verified provider links, reconciling drift, and running
+  off-Cloudflare AniList drains.

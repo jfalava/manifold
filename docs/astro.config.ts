@@ -2,14 +2,17 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import nimbus, { defineConfig as defineNimbusConfig } from "@cloudflare/nimbus-docs";
 import { tableScroll } from "@cloudflare/nimbus-docs/markdown";
+import { loadDeployConfig } from "../iac/src/deploy-config";
+
+const deployConfig = loadDeployConfig();
+const siteOrigin = `https://${deployConfig.domain ?? "manifold.local"}`;
 
 const nimbusConfig = defineNimbusConfig({
-  site: "https://manifold.jfa.dev",
+  site: siteOrigin,
   title: "MANIFOLD by JFA",
-  description:
-    "CLI reference for registry maintenance, provider migrations, and Paperback backups.",
+  description: "A personal manga registry: motivation, Cloudflare architecture, and CLI reference.",
   locale: "en",
-  homeLabel: "Manifold CLI",
+  homeLabel: "Manifold",
   github: "https://github.com/jfalava/manifold",
   sidebar: {
     scope: "full",
@@ -18,6 +21,8 @@ const nimbusConfig = defineNimbusConfig({
     indexDisplay: "overview-leaf",
     overviewLabel: "Overview",
     items: [
+      "motivation",
+      "architecture",
       {
         label: "CLI",
         items: [

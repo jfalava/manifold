@@ -8,8 +8,31 @@
  * the API Worker, admin dashboard, tracker extension, etc.
  */
 
+import { isJsonObject, isString } from "./index.js";
+
+declare global {
+  // Optional deploy config prepended to staged Paperback tracker bundles.
+  var __MANIFOLD_DEPLOY__: unknown;
+}
+
 export const MANIFOLD_USER_AGENT_PRODUCT = "manifold/0.1";
-export const MANIFOLD_USER_AGENT_HOME = "https://manifold.jfa.dev";
+
+const readInjectedDomain = (): string | undefined => {
+  const raw: unknown = globalThis.__MANIFOLD_DEPLOY__;
+
+  if (!isJsonObject(raw) || !isString(raw.domain)) {
+    return undefined;
+  }
+
+  const trimmed = raw.domain.trim();
+
+  return trimmed.length > 0 ? trimmed : undefined;
+};
+
+const injectedDomain = readInjectedDomain();
+
+export const MANIFOLD_USER_AGENT_HOME =
+  injectedDomain !== undefined ? `https://${injectedDomain}` : "https://manifold.jfa.dev";
 
 /** Known calling surfaces. Unknown strings are allowed for one-off scripts. */
 export type ManifoldUserAgentSurface =

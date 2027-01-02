@@ -109,8 +109,13 @@ const versioningBody = async (env: Env, catalog: Catalog) => {
   };
 };
 
-const homepage = async (env: Env, catalog: Catalog): Promise<Response> => {
+const homepage = async (env: Env, catalog: Catalog, requestOrigin: string): Promise<Response> => {
   const info = await readExtensionInfo(env, catalog);
+  const publicHostname = env.PUBLIC_HOSTNAME?.trim();
+  const origin =
+    publicHostname !== undefined && publicHostname.length > 0
+      ? `https://${publicHostname}`
+      : requestOrigin;
 
   const items =
     info === undefined
@@ -127,7 +132,7 @@ const homepage = async (env: Env, catalog: Catalog): Promise<Response> => {
 <body>
   <h1>manifold (${catalog.assetPath})</h1>
   <p>Add this repository in Paperback:</p>
-  <p><code>https://manifold.jfa.dev/paperback${catalog.basePath}</code></p>
+  <p><code>${origin}/paperback${catalog.basePath}</code></p>
   <p><a href="${catalog.basePath}/LICENSE">GPL license</a> · <a href="${catalog.basePath}/LICENSE-MIT">MIT license</a> · <a href="${catalog.basePath}/ATTRIBUTIONS.md">Attributions</a> · <a href="${REPOSITORY_URL}">Source repository</a></p>
   <ul>${items}</ul>
 </body>
@@ -177,8 +182,8 @@ const addCatalogRoutes = (app: Hono<{ Bindings: Env }>, catalog: Catalog): void 
     .get(`${catalog.basePath}/ATTRIBUTIONS.md`, (c) =>
       asset(c.env, "/ATTRIBUTIONS.md", "text/markdown; charset=utf-8"),
     )
-    .get(catalog.basePath, (c) => homepage(c.env, catalog))
-    .get(`${catalog.basePath}/`, (c) => homepage(c.env, catalog));
+    .get(catalog.basePath, (c) => homepage(c.env, catalog, new URL(c.req.url).origin))
+    .get(`${catalog.basePath}/`, (c) => homepage(c.env, catalog, new URL(c.req.url).origin));
 };
 
 export const catalogApp: Hono<{ Bindings: Env }> = new Hono<{ Bindings: Env }>();

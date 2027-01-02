@@ -31,8 +31,6 @@ export { ManifoldSync };
 
 export type { Env };
 
-const PUBLIC_HOSTNAME = "manifold.jfa.dev";
-
 const handle = (request: Request, env: Env): Effect.Effect<Response, RouteError> =>
   Effect.gen(function* () {
     const url = new URL(request.url);
@@ -105,7 +103,13 @@ const handle = (request: Request, env: Env): Effect.Effect<Response, RouteError>
 
 const app: Hono<{ Bindings: Env }> = new Hono<{ Bindings: Env }>()
   .use("*", async (c, next) => {
-    if (new URL(c.req.url).hostname !== PUBLIC_HOSTNAME) {
+    const publicHostname = c.env.PUBLIC_HOSTNAME?.trim();
+
+    if (
+      publicHostname !== undefined &&
+      publicHostname.length > 0 &&
+      new URL(c.req.url).hostname !== publicHostname
+    ) {
       return jsonEncoded(ErrorBody, { error: "Not found" }, 404);
     }
 

@@ -135,8 +135,9 @@ export const handleAuth = (ctx: RouteContext): RouteEffect =>
       // registered callback https://anilist.co/api/v2/oauth/pin) uses
       // client_id + response_type=token only. The CLI app (49218) redirects
       // to localhost and must never be used here.
+      const trackerClientId = env.ANILIST_TRACKER_CLIENT_ID?.trim() || ANILIST_OAUTH_CLIENT_ID;
       const authorizeUrl =
-        `https://anilist.co/api/v2/oauth/authorize?client_id=${encodeURIComponent(ANILIST_OAUTH_CLIENT_ID)}` +
+        `https://anilist.co/api/v2/oauth/authorize?client_id=${encodeURIComponent(trackerClientId)}` +
         `&response_type=token`;
 
       return tokenPageResponse((nonce) => anilistDevicePage(authorizeUrl, nonce));

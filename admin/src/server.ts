@@ -71,12 +71,34 @@ async function serveApp(request: Request, assets: Fetcher | undefined): Promise<
   return page ?? new Response("Not Found", { status: 404 });
 }
 
-const verifyAccess = createAccessVerifier(fetchAccessKeySet);
+type AccessVerifier = ReturnType<typeof createAccessVerifier>;
+
+const verifiers = new Map<string, AccessVerifier>();
+
+const verifierFor = (issuer: string | undefined, audience: string | undefined): AccessVerifier => {
+  const normalizedIssuer = issuer?.trim() ?? "";
+  const normalizedAudience = audience?.trim() ?? "";
+  const key = `${normalizedIssuer}\0${normalizedAudience}`;
+  const existing = verifiers.get(key);
+
+  if (existing !== undefined) {
+    return existing;
+  }
+
+  const created = createAccessVerifier(() => fetchAccessKeySet(normalizedIssuer), {
+    issuer: normalizedIssuer,
+    audience: normalizedAudience,
+  });
+  verifiers.set(key, created);
+
+  return created;
+};
 
 export default {
   async fetch(request, env) {
     // Local dev has no Access in front of it. Every built Worker checks, assets included.
     if (!import.meta.env.DEV) {
+      const verifyAccess = verifierFor(env.CF_ACCESS_ISSUER, env.CF_ACCESS_AUDIENCE);
       const access = await verifyAccess(
         request.headers.get("cf-access-jwt-assertion"),
         Date.now() / 1000,

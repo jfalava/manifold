@@ -8,12 +8,10 @@ import { platformFetch } from "./effect-host";
  * through. The Worker checks that signature itself, so the panel stays closed
  * if a route or the Access application is ever changed by mistake.
  */
-export const ACCESS_ISSUER = "https://jfa-d.cloudflareaccess.com";
-
-/** The "Manifold" Access application. Other applications of the team sign with the same keys. */
-export const ACCESS_AUDIENCE = "e3e4ba96742b923bd136fb6b3f054867c6ca047d47af07b614f5357173d6f761";
-
-const ACCESS_CERTS_URL = `${ACCESS_ISSUER}/cdn-cgi/access/certs`;
+export interface AccessConfig {
+  readonly issuer: string;
+  readonly audience: string;
+}
 
 /** Access rotates its keys; a token naming an unknown key reloads them at most this often. */
 const KEY_RELOAD_SECONDS = 60;
@@ -71,8 +69,9 @@ const segmentJson = (segment: string): Option.Option<unknown> => {
 };
 
 /** The team's public signing keys, as Access publishes them. */
-export const fetchAccessKeySet = async (): Promise<AccessKeySet> => {
-  const response = await platformFetch(ACCESS_CERTS_URL, { signal: AbortSignal.timeout(5000) });
+export const fetchAccessKeySet = async (issuer: string): Promise<AccessKeySet> => {
+  const certsUrl = `${issuer.replace(/\/+$/u, "")}/cdn-cgi/access/certs`;
+  const response = await platformFetch(certsUrl, { signal: AbortSignal.timeout(5000) });
 
   if (!response.ok) {
     throw new Error(`Access certs returned HTTP ${response.status}`);
@@ -91,7 +90,12 @@ export const fetchAccessKeySet = async (): Promise<AccessKeySet> => {
  * Returns a check for the `Cf-Access-Jwt-Assertion` header of one request.
  * `now` is in seconds. Every failure, including unreachable keys, is a denial.
  */
-export const createAccessVerifier = (loadKeySet: () => Promise<AccessKeySet>) => {
+export const createAccessVerifier = (
+  loadKeySet: () => Promise<AccessKeySet>,
+  config: AccessConfig,
+) => {
+  const expectedIssuer = config.issuer.trim();
+  const expectedAudience = config.audience.trim();
   let keys: ReadonlyMap<string, CryptoKey> = new Map();
   let loadedAt = Number.NEGATIVE_INFINITY;
 
@@ -126,6 +130,10 @@ export const createAccessVerifier = (loadKeySet: () => Promise<AccessKeySet>) =>
   };
 
   return async (token: string | null, now: number): Promise<AccessCheck> => {
+    if (expectedIssuer.length === 0 || expectedAudience.length === 0) {
+      return denied("Cloudflare Access issuer or audience is not configured");
+    }
+
     if (!token) {
       return denied("no Access token on the request");
     }
@@ -172,12 +180,12 @@ export const createAccessVerifier = (loadKeySet: () => Promise<AccessKeySet>) =>
 
     const { aud, iss, exp, nbf } = claims.value;
 
-    if (iss !== ACCESS_ISSUER) {
+    if (iss !== expectedIssuer) {
       return denied("Access token is from another issuer");
     }
 
     // `aud` is one audience or a list of them.
-    if (![aud].flat().includes(ACCESS_AUDIENCE)) {
+    if (![aud].flat().includes(expectedAudience)) {
       return denied("Access token is for another application");
     }
 

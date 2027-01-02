@@ -49,6 +49,14 @@ test("blocks ManifoldSync deletion before the request is sent", () =>
 
       expect(Exit.isFailure(result)).toBe(true);
       expect(seen).toHaveLength(0);
+
+      const customResult = yield* Effect.exit(
+        validateManifoldWorkerUpload(
+          uploadRequest("custom-api", '{"migrations":{"deleted_classes":["ManifoldSync"]}}'),
+          "custom-api",
+        ),
+      );
+      expect(Exit.isFailure(customResult)).toBe(true);
     }),
   ));
 

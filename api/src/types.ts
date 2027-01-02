@@ -169,6 +169,10 @@ export interface Env {
     getByName(name: string): ManifoldSyncStub;
   };
   ENVIRONMENT: string;
+  PUBLIC_HOSTNAME?: string;
+  REGISTRY_HISTORY_AUTHOR_NAME?: string;
+  REGISTRY_HISTORY_AUTHOR_EMAIL?: string;
+  ANILIST_TRACKER_CLIENT_ID?: string;
   MANIFOLD_OAUTH_REDIRECT_BASE_URL: RuntimeSecret;
   MANIFOLD_GITHUB_CLIENT_ID: RuntimeSecret;
   MANIFOLD_GITHUB_ALLOWED_USER_ID: RuntimeSecret;

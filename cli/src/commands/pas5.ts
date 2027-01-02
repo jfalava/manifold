@@ -5,7 +5,7 @@
 import { cliError, newId, validateNonNegativeLimit } from "@/effect-kit";
 import { Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
-import { errorMessage, isFiniteNumber } from "@manifold/json";
+import { errorMessage, isFiniteNumber, MANIFOLD_USER_AGENT_HOME } from "@manifold/json";
 import type { JsonObject } from "@manifold/json";
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -150,7 +150,7 @@ const thumbnailUrlFor = (value: string | undefined): string => {
   // Paperback decodes this as a URL; an empty string rejects the entire backup.
   return cover?.protocol === "https:" || cover?.protocol === "http:"
     ? coverUrl
-    : "https://manifold.jfa.dev/android-chrome-512x512.png";
+    : `${MANIFOLD_USER_AGENT_HOME}/android-chrome-512x512.png`;
 };
 
 const buildMangaInfo = (entry: Pas5Entry, additionalInfo: Record<string, string>): MangaInfo => {

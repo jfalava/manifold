@@ -156,4 +156,16 @@ describe("Paperback catalog routes", () => {
     const response = await get("/extensions/0.9/stable/MANIFOLD-beta/info.json");
     expect(response.status).toBe(404);
   });
+
+  it("renders the configured PUBLIC_HOSTNAME in the catalog homepage", async () => {
+    const response = await catalogApp.request(
+      "https://internal.example/extensions/0.9/stable",
+      {},
+      { ...env, PUBLIC_HOSTNAME: "manga.example.com" },
+    );
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain(
+      "https://manga.example.com/paperback/extensions/0.9/stable",
+    );
+  });
 });

@@ -41,8 +41,9 @@ import type { Schema } from "effect";
 import { Data, Effect } from "effect";
 import { fromPromise } from "./from-promise.js";
 import type { PaperbackRuntimeError } from "./errors.js";
+import { MANIFOLD_ORIGIN } from "./deploy.js";
 
-export const MANIFOLD_API_ORIGIN = "https://manifold.jfa.dev/api";
+export const MANIFOLD_API_ORIGIN = `${MANIFOLD_ORIGIN}/api`;
 export const MANIFOLD_API_TOKEN_KEY = "manifold.api-token";
 export const MANIFOLD_API_STATUS_KEY = "manifold.api-token-status";
 export const MANIFOLD_API_ACCESS_TOKEN_KEY = "manifold.api-access-token";

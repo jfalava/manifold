@@ -8,8 +8,11 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type { ManifoldSync as ManifoldSyncClass } from "../api/src/manifold-sync";
 
-import { guardedCloudflareHttpClient } from "./src/cloudflare-upload-guard";
-import { routerTable } from "./src/router-table";
+import { createGuardedCloudflareHttpClient } from "./src/cloudflare-upload-guard";
+import { loadDeployConfig, syncSecretBindings } from "./src/deploy-config";
+import { createRouterTable } from "./src/router-table";
+
+export const deployConfig = loadDeployConfig();
 
 // This is binding metadata for the ManifoldApi host, not a standalone
 // resource. ManifoldApi is retained below so the binding and its Durable
@@ -19,7 +22,7 @@ export const ManifoldSync = Cloudflare.DurableObject<ManifoldSyncClass>("Manifol
 // Backups are independently retained so a stack teardown cannot remove the
 // R2 recovery path along with the Worker.
 export const RegistryBackups = Cloudflare.R2.Bucket("RegistryBackups", {
-  name: "manifold-registry-backups",
+  name: deployConfig.backupsBucket,
   // Nightly backups are for disasters; the live registry keeps every read,
   // so a year of them is enough.
   lifecycleRules: [
@@ -36,7 +39,7 @@ export const RegistryBackups = Cloudflare.R2.Bucket("RegistryBackups", {
 // Worker creates makes the namespace. `alchemy dev` binds it remotely, so a
 // dev export writes to the same repo.
 export const RegistryHistory = Cloudflare.Artifacts.Namespace("RegistryHistory", {
-  namespace: "manifold",
+  namespace: deployConfig.historyNamespace,
 });
 
 // The Store provider discovers and adopts the account store by name; it never
@@ -47,34 +50,12 @@ export const SharedSecretsStore = Cloudflare.SecretsStore.Store("SharedSecretsSt
   Alchemy.remote(),
 );
 
-/** Everything SyncApi reads from the account Secrets Store, bound as
- * `secrets_store_secret` descriptors: values (public identifiers and
- * secrets alike) are created and rotated manually in Cloudflare outside
- * this deployment. The matching records must already exist, active with
- * Workers scope (see iac/README.md). */
-const SYNC_STORE_NAMES = [
-  "MANIFOLD_TOKEN",
-  "MANIFOLD_OAUTH_TOKEN_ENCRYPTION_SECRET",
-  "MANIFOLD_GITHUB_CLIENT_ID",
-  "MANIFOLD_GITHUB_CLIENT_SECRET",
-  "MANIFOLD_GITHUB_ALLOWED_USER_ID",
-  "MANIFOLD_OAUTH_REDIRECT_BASE_URL",
-  "MANIFOLD_ANILIST_CLIENT_ID",
-  "MANIFOLD_ANILIST_CLIENT_SECRET",
-  "MANIFOLD_MAL_CLIENT_ID",
-  "MANIFOLD_MAL_CLIENT_SECRET",
-  "MANIFOLD_MANGADEX_CLIENT_ID",
-  "MANIFOLD_MANGADEX_CLIENT_SECRET",
-  "MANIFOLD_MANGADEX_USERNAME",
-  "MANIFOLD_MANGADEX_PASSWORD",
-] as const;
-
 // Retained with its two metadata indexes, which a destroy deletes on their own.
 // Cloudflare does not index the vectors already stored when a metadata index is
 // recreated, so filters on anilistId and malId would miss them until each one
 // is upserted again.
 export const MangaDexIndex = Cloudflare.Vectorize.Index("MangaDexIndex", {
-  name: "manifold-mangadex",
+  name: deployConfig.vectorIndex,
   dimensions: 1024,
   metric: "cosine",
   description: "MangaDex manga title embeddings for AniList canonical matching",
@@ -117,7 +98,7 @@ const debugObservability = {
 } as const;
 
 export const ManifoldApi = Cloudflare.Worker("ManifoldApi", {
-  name: "manifold-api",
+  name: deployConfig.workers.api,
   main: "../api/src/index.ts",
   workersDev: false,
   observability: debugObservability,
@@ -137,13 +118,19 @@ export const ManifoldApi = Cloudflare.Worker("ManifoldApi", {
     REGISTRY_BACKUPS: RegistryBackups,
     REGISTRY_HISTORY: RegistryHistory,
     ENVIRONMENT: "production",
+    ...(deployConfig.domain !== undefined ? { PUBLIC_HOSTNAME: deployConfig.domain } : null),
+    REGISTRY_HISTORY_AUTHOR_NAME: deployConfig.historyAuthor.name,
+    REGISTRY_HISTORY_AUTHOR_EMAIL: deployConfig.historyAuthor.email,
+    ...(deployConfig.anilist.trackerClientId !== undefined
+      ? { ANILIST_TRACKER_CLIENT_ID: deployConfig.anilist.trackerClientId }
+      : null),
   },
 }).pipe(RemovalPolicy.retain());
 
 export const Worker = ManifoldApi;
 
 export const ManifoldDocsAssets = Cloudflare.Website.StaticSite("ManifoldDocsAssets", {
-  name: "manifold-docs-assets",
+  name: deployConfig.workers.docsAssets,
   cwd: "../docs",
   command: "bun run build",
   outdir: "dist",
@@ -158,7 +145,7 @@ export const ManifoldDocsAssets = Cloudflare.Website.StaticSite("ManifoldDocsAss
 export type WorkerEnv = Cloudflare.InferEnv<typeof ManifoldApi>;
 
 export const ManifoldDocs = Cloudflare.Worker("ManifoldDocs", {
-  name: "manifold-docs",
+  name: deployConfig.workers.docs,
   main: "../docs/src/worker.ts",
   workersDev: false,
   observability: debugObservability,
@@ -172,7 +159,7 @@ export const ManifoldDocs = Cloudflare.Worker("ManifoldDocs", {
 });
 
 export const ManifoldAdmin = Cloudflare.Website.Vite("ManifoldAdmin", {
-  name: "manifold-admin",
+  name: deployConfig.workers.admin,
   rootDir: "../admin",
   // Same pattern as jfa.dev keweke: explicit server entry + assets config.
   // runWorkerFirst: true so service-binding traffic (router → ADMIN.fetch)
@@ -191,27 +178,42 @@ export const ManifoldAdmin = Cloudflare.Website.Vite("ManifoldAdmin", {
     // Direct service binding: the admin API calls the sync API
     // without a public-hostname round trip (same-zone subrequests 522).
     SYNC_API: ManifoldApi,
+    ...(deployConfig.domain !== undefined
+      ? { MANIFOLD_API_ORIGIN: `https://${deployConfig.domain}/api` }
+      : null),
+    ...(deployConfig.access.issuer !== undefined
+      ? { CF_ACCESS_ISSUER: deployConfig.access.issuer }
+      : null),
+    ...(deployConfig.access.audience !== undefined
+      ? { CF_ACCESS_AUDIENCE: deployConfig.access.audience }
+      : null),
   },
 });
 
 // Both of the router's blocklists, edited by hand in the dashboard (see
 // iac/README.md). Every stage shares it, so no stage may delete it.
 export const RouterBlocklist = Cloudflare.KV.Namespace("RouterBlocklist", {
-  title: "manifold-router-blocklist",
+  title: deployConfig.blocklistKv,
 }).pipe(adopt(true), RemovalPolicy.retain());
 
 const routerServices = {
   SYNC_API: ManifoldApi,
-  DOCS_WORKER: ManifoldDocs,
-  ADMIN: ManifoldAdmin,
+  ...(deployConfig.docs ? { DOCS_WORKER: ManifoldDocs } : null),
+  ...(deployConfig.admin ? { ADMIN: ManifoldAdmin } : null),
 };
+
+const activeRouterTable = createRouterTable({
+  ...(deployConfig.domain !== undefined ? { domain: deployConfig.domain } : null),
+  docs: deployConfig.docs,
+  admin: deployConfig.admin,
+});
 
 // The whole Worker is the package: it checks the blocklists, then follows the table.
 export const ManifoldRouter = Cloudflare.Worker("ManifoldRouter", {
-  name: "manifold-router",
+  name: deployConfig.workers.router,
   main: import.meta.resolve("@jfalava/router/worker"),
-  domain: "manifold.jfa.dev",
-  workersDev: false,
+  ...(deployConfig.domain !== undefined ? { domain: deployConfig.domain } : null),
+  workersDev: deployConfig.domain === undefined,
   observability: debugObservability,
   compatibility: {
     date: "2026-08-20",
@@ -219,15 +221,17 @@ export const ManifoldRouter = Cloudflare.Worker("ManifoldRouter", {
   },
   env: {
     ...routerServices,
-    ROUTER: defineRouter(routerServices, routerTable),
+    ROUTER: defineRouter(routerServices, activeRouterTable),
     ROUTER_BLOCKLIST: RouterBlocklist,
   },
 });
 
 export default Alchemy.Stack(
-  "Manifold",
+  deployConfig.stackName,
   {
-    providers: Cloudflare.providers().pipe(Layer.provideMerge(guardedCloudflareHttpClient)),
+    providers: Cloudflare.providers().pipe(
+      Layer.provideMerge(createGuardedCloudflareHttpClient(deployConfig.workers.api)),
+    ),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
@@ -249,33 +253,39 @@ export default Alchemy.Stack(
     const sharedSecretsStore = yield* SharedSecretsStore;
     const syncApiResource = yield* ManifoldApi;
     yield* syncApiResource.bind("SyncSecretsStoreBindings", {
-      bindings: SYNC_STORE_NAMES.map((secretName) => ({
-        type: "secrets_store_secret" as const,
-        name: secretName,
-        secretName,
-        storeId: sharedSecretsStore.storeId,
-      })),
+      bindings: syncSecretBindings(deployConfig.secretsStore).map(
+        ({ bindingName, secretName }) => ({
+          type: "secrets_store_secret" as const,
+          name: bindingName,
+          secretName,
+          storeId: sharedSecretsStore.storeId,
+        }),
+      ),
     });
 
     const router = yield* ManifoldRouter;
-    const dfAdmin = yield* ManifoldAdmin;
-    yield* dfAdmin.bind("ManifoldAdminSecretsStoreBindings", {
-      bindings: [
-        {
-          type: "secrets_store_secret" as const,
-          name: "MANIFOLD_TOKEN",
-          secretName: "MANIFOLD_TOKEN",
-          storeId: sharedSecretsStore.storeId,
-        },
-      ],
-    });
+    const dfAdmin = deployConfig.admin ? yield* ManifoldAdmin : undefined;
+
+    if (dfAdmin !== undefined) {
+      yield* dfAdmin.bind("ManifoldAdminSecretsStoreBindings", {
+        bindings: [
+          {
+            type: "secrets_store_secret" as const,
+            name: "MANIFOLD_TOKEN",
+            secretName: deployConfig.secretsStore.apiToken,
+            storeId: sharedSecretsStore.storeId,
+          },
+        ],
+      });
+    }
 
     return {
       url: router.url,
       routerUrl: router.url,
       apiUrl: Output.interpolate`${router.url}/api`,
-      docsUrl: router.url,
-      adminUrl: dfAdmin.url ?? Output.interpolate`${router.url}/admin`,
+      docsUrl: deployConfig.docs ? router.url : null,
+      adminUrl:
+        dfAdmin !== undefined ? (dfAdmin.url ?? Output.interpolate`${router.url}/admin`) : null,
       paperbackUrl: Output.interpolate`${router.url}/paperback`,
       mangaDexIndex: mangaDexIndex.indexName,
     };

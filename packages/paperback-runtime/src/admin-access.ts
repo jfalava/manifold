@@ -6,8 +6,10 @@ import { isFiniteNumber, isJsonObject, isString } from "@manifold/json";
 import type { JsonObject } from "@manifold/json";
 import type { Cookie, Request } from "@paperback/types";
 
+import { MANIFOLD_COOKIE_DOMAIN, MANIFOLD_HOST, MANIFOLD_ORIGIN } from "./deploy.js";
+
 /** Public admin SPA origin (CF Access gate sits in front). */
-export const MANIFOLD_ADMIN_ORIGIN = "https://manifold.jfa.dev";
+export const MANIFOLD_ADMIN_ORIGIN = MANIFOLD_ORIGIN;
 
 /** Default entry URL opened by the in-app admin browser sheet. */
 export const MANIFOLD_ADMIN_URL = `${MANIFOLD_ADMIN_ORIGIN}/admin/`;
@@ -18,7 +20,8 @@ export const ADMIN_ACCESS_PERSIST_KEY = "manifold.admin-access-v1";
 /** Plain status label for settings forms (no secrets). */
 export const ADMIN_ACCESS_STATUS_KEY = "manifold.admin-access-status-v1";
 
-const ADMIN_HOST = "manifold.jfa.dev";
+const ADMIN_HOST = MANIFOLD_HOST;
+const PARENT_COOKIE_DOMAIN = MANIFOLD_COOKIE_DOMAIN.toLowerCase();
 
 /** Cookie names CF Access sets on the protected host after login. */
 const ACCESS_COOKIE_NAMES = new Set(["CF_Authorization", "CF_AppSession"]);
@@ -36,9 +39,15 @@ type PersistedAccessCookie = {
 
 const isAccessCookieName = (name: string): boolean => ACCESS_COOKIE_NAMES.has(name);
 
+const matchesCookieScope = (normalized: string): boolean =>
+  normalized === ADMIN_HOST ||
+  normalized === PARENT_COOKIE_DOMAIN ||
+  normalized.endsWith(`.${PARENT_COOKIE_DOMAIN}`);
+
 /**
- * Accept cookies for manifold.jfa.dev and parent jfa.dev (Access sometimes
- * scopes the session cookie one level up). Empty domain is pinned later.
+ * Accept cookies for the admin host and its configured Access cookie domain
+ * (Access sometimes scopes the session cookie one level up). Empty domain is
+ * pinned later.
  */
 export const domainMatchesAdmin = (domain: string): boolean => {
   const normalized = domain.trim().replace(/^\./, "").toLowerCase();
@@ -47,7 +56,7 @@ export const domainMatchesAdmin = (domain: string): boolean => {
     return true;
   }
 
-  return normalized === ADMIN_HOST || normalized === "jfa.dev" || normalized.endsWith(".jfa.dev");
+  return matchesCookieScope(normalized);
 };
 
 const pinAdminDomain = (domain: string | undefined): string => {
@@ -57,7 +66,7 @@ const pinAdminDomain = (domain: string | undefined): string => {
 
   const normalized = domain.trim().replace(/^\./, "").toLowerCase();
 
-  if (normalized === "jfa.dev" || normalized.endsWith(".jfa.dev")) {
+  if (matchesCookieScope(normalized)) {
     // Prefer the concrete admin host so CookieStorage-style matchers attach.
     if (normalized === ADMIN_HOST || normalized.endsWith(`.${ADMIN_HOST}`)) {
       return normalized;
