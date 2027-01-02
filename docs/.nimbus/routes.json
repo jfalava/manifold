@@ -9,6 +9,9 @@
     "/android-chrome-192x192.png",
     "/android-chrome-512x512.png",
     "/apple-touch-icon.png",
+    "/architecture",
+    "/architecture/index.md",
+    "/architecture/index.mdx",
     "/cli",
     "/cli/anilist/wipe-manga",
     "/cli/anilist/wipe-manga/index.md",
@@ -94,8 +97,12 @@
     "/licenses/index.mdx",
     "/llms-full.txt",
     "/llms.txt",
+    "/motivation",
+    "/motivation/index.md",
+    "/motivation/index.mdx",
     "/nimbus-api/coordinates.json",
     "/og.jpg",
+    "/og/architecture.jpg",
     "/og/cli.jpg",
     "/og/cli/anilist/wipe-manga.jpg",
     "/og/cli/debug-program-status.jpg",
@@ -122,6 +129,7 @@
     "/og/cli/registry/xcomic.jpg",
     "/og/cli/upgrade.jpg",
     "/og/licenses.jpg",
+    "/og/motivation.jpg",
     "/robots.txt",
     "/site.webmanifest"
   ],
@@ -132,5 +140,5 @@
     "docs": ""
   },
   "opaqueNamespaces": [],
-  "builtAt": "2027-01-01T18:42:48.520Z"
+  "builtAt": "2027-01-02T14:15:27.572Z"
 }

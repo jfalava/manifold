@@ -77,45 +77,49 @@ function isString(value: JsonValue): value is string {
 const isStringArray = (value: JsonValue): value is readonly string[] =>
   Array.isArray(value) && value.every(isString);
 
-const isManifoldWorkerUpload = (request: HttpClientRequest.HttpClientRequest): boolean => {
+const isManifoldWorkerUpload = (
+  request: HttpClientRequest.HttpClientRequest,
+  apiWorkerName: string,
+): boolean => {
   if (request.method !== "PUT") {
     return false;
   }
 
   const path = new URL(request.url).pathname.split("/").filter(Boolean);
 
-  return path.at(-3) === "workers" && path.at(-2) === "scripts" && path.at(-1) === "manifold-api";
+  return path.at(-3) === "workers" && path.at(-2) === "scripts" && path.at(-1) === apiWorkerName;
 };
 
-const rejectMalformedUpload = (reason: string): Effect.Effect<never> =>
-  Effect.die(new Error(`Refusing manifold-api upload: ${reason}`));
+const rejectMalformedUpload = (apiWorkerName: string, reason: string): Effect.Effect<never> =>
+  Effect.die(new Error(`Refusing ${apiWorkerName} upload: ${reason}`));
 
 /** Reject a deploy that would delete ManifoldSync before it reaches Cloudflare. */
 export const validateManifoldWorkerUpload = (
   request: HttpClientRequest.HttpClientRequest,
+  apiWorkerName = "manifold-api",
 ): Effect.Effect<void> => {
-  if (!isManifoldWorkerUpload(request)) {
+  if (!isManifoldWorkerUpload(request, apiWorkerName)) {
     return Effect.void;
   }
 
   if (!Predicate.isTagged(request.body, "FormData")) {
-    return rejectMalformedUpload("expected a multipart upload");
+    return rejectMalformedUpload(apiWorkerName, "expected a multipart upload");
   }
 
   const metadataPart = request.body.formData.get("metadata");
 
   if (metadataPart === null || metadataPart instanceof Blob) {
-    return rejectMalformedUpload("metadata is missing or not JSON text");
+    return rejectMalformedUpload(apiWorkerName, "metadata is missing or not JSON text");
   }
 
   const metadata = Option.getOrUndefined(decodeJsonText(metadataPart));
 
   if (metadata === undefined) {
-    return rejectMalformedUpload("metadata is not valid JSON");
+    return rejectMalformedUpload(apiWorkerName, "metadata is not valid JSON");
   }
 
   if (!isJsonObject(metadata)) {
-    return rejectMalformedUpload("metadata must be a JSON object");
+    return rejectMalformedUpload(apiWorkerName, "metadata must be a JSON object");
   }
 
   const migrations = metadata.migrations;
@@ -125,7 +129,7 @@ export const validateManifoldWorkerUpload = (
   }
 
   if (!isJsonObject(migrations)) {
-    return rejectMalformedUpload("migrations must be a JSON object");
+    return rejectMalformedUpload(apiWorkerName, "migrations must be a JSON object");
   }
 
   const deletedClasses = migrations.deleted_classes ?? migrations.deletedClasses;
@@ -135,13 +139,16 @@ export const validateManifoldWorkerUpload = (
   }
 
   if (!isStringArray(deletedClasses)) {
-    return rejectMalformedUpload("migrations.deleted_classes must be an array of class names");
+    return rejectMalformedUpload(
+      apiWorkerName,
+      "migrations.deleted_classes must be an array of class names",
+    );
   }
 
   if (deletedClasses.includes("ManifoldSync")) {
     return Effect.die(
       new Error(
-        "Refusing to delete manifold-api/ManifoldSync: Durable Object class deletion is blocked.",
+        `Refusing to delete ${apiWorkerName}/ManifoldSync: Durable Object class deletion is blocked.`,
       ),
     );
   }
@@ -149,12 +156,19 @@ export const validateManifoldWorkerUpload = (
   return Effect.void;
 };
 
-/** Add the repository-owned upload guard to Alchemy's ambient HTTP client. */
-export const guardedCloudflareHttpClient = Layer.effect(
-  HttpClient.HttpClient,
-  Effect.map(HttpClient.HttpClient, (client) =>
-    HttpClient.tapRequest(client, (request) =>
-      Effect.andThen(validateManifoldWorkerUpload(request), validateSecretsStoreWrites(request)),
+/** Add the repository-owned upload guard for a configured API Worker name. */
+export const createGuardedCloudflareHttpClient = (apiWorkerName = "manifold-api") =>
+  Layer.effect(
+    HttpClient.HttpClient,
+    Effect.map(HttpClient.HttpClient, (client) =>
+      HttpClient.tapRequest(client, (request) =>
+        Effect.andThen(
+          validateManifoldWorkerUpload(request, apiWorkerName),
+          validateSecretsStoreWrites(request),
+        ),
+      ),
     ),
-  ),
-);
+  );
+
+/** Default upload guard targeting `manifold-api`. */
+export const guardedCloudflareHttpClient = createGuardedCloudflareHttpClient();

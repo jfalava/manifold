@@ -1,3 +1,18 @@
+# Deploy config
+
+Deployment-specific naming, domain, feature toggles (`docs`, `admin`),
+Cloudflare Access verification (`access.issuer`, `access.audience`,
+`access.cookieDomain`), AniList client IDs (`anilist.trackerClientId`,
+`anilist.adminClientId`), Git history author, and Secrets Store secret names
+live in `iac/manifold.deploy.json` (template:
+`iac/manifold.deploy.example.json`). No secret values live in that file.
+
+Precedence in `iac/src/deploy-config.ts`: explicit overrides → `MANIFOLD_*`
+environment variables (including `MANIFOLD_DEPLOY_CONFIG` for an alternate file
+path) → `iac/manifold.deploy.json` → defaults. `iac/alchemy.run.ts`,
+`iac/src/router-table.ts`, `admin/vite.config.ts`, `docs/astro.config.ts`, and
+`api/scripts/stage-catalog.ts` all read from the same loader.
+
 # Secrets Store bindings
 
 Manifold reads every secret exclusively through Cloudflare Secrets Store

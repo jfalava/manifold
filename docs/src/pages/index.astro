@@ -7,8 +7,9 @@ import { Tabs, TabItem } from "@jfalava/ui-astro/ui/tabs";
 import { config } from "virtual:nimbus/config";
 import { withBase } from "../lib/urls";
 
-const stableRepoUrl = "https://manifold.jfa.dev/paperback/extensions/0.9/stable";
-const betaRepoUrl = "https://manifold.jfa.dev/paperback/extensions/0.9/beta";
+const siteOrigin = Astro.site?.origin ?? "https://manifold.local";
+const stableRepoUrl = `${siteOrigin}/paperback/extensions/0.9/stable`;
+const betaRepoUrl = `${siteOrigin}/paperback/extensions/0.9/beta`;
 const stableAddRepo = `paperback://addRepo?displayName=${encodeURIComponent("Manifold (Stable)")}&url=${encodeURIComponent(stableRepoUrl)}`;
 const betaAddRepo = `paperback://addRepo?displayName=${encodeURIComponent("Manifold (Beta)")}&url=${encodeURIComponent(betaRepoUrl)}`;
 
@@ -62,6 +63,16 @@ const features = [
 ];
 
 const references = [
+  {
+    title: "Motivation",
+    body: "Why Manifold owns personal reading state while leaving catalog metadata to external providers.",
+    href: "/motivation/",
+  },
+  {
+    title: "Architecture",
+    body: "Workers, Durable Object storage, sync drains, and the Cloudflare infrastructure required.",
+    href: "/architecture/",
+  },
   {
     title: "Authentication",
     body: "Sign in with GitHub and save your Manifold session in the OS keychain.",
@@ -139,12 +150,16 @@ const references = [
       <div class="mx-auto max-w-5xl px-6 pb-16 pt-16 sm:pt-24">
         <h1 class="hero-title max-w-3xl text-balance">Your library. One registry.</h1>
         <p class="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-          Read from any Paperback source. Manifold records progress against one canonical entry and
-          keeps AniList, MyAnimeList and MangaDex in sync.
+          A personal manga registry. Own your identity, provider links, list state, and progress
+          while leaving bibliographic catalogs to AniList and MyAnimeList and reading to any
+          Paperback source.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <LinkButton href={withBase("/cli/#installation")} variant="primary" size="lg" icon>
-            Get started
+          <LinkButton href={withBase("/motivation/")} variant="primary" size="lg" icon>
+            Motivation
+          </LinkButton>
+          <LinkButton href={withBase("/architecture/")} variant="secondary" size="lg">
+            Architecture
           </LinkButton>
           <LinkButton href={withBase("/cli/#command-reference")} variant="secondary" size="lg">
             CLI reference
@@ -232,7 +247,7 @@ const references = [
     </section>
 
     <section class="mx-auto max-w-5xl px-6 pb-24">
-      <h2 class="section-title">Explore the CLI</h2>
+      <h2 class="section-title">Explore the docs</h2>
       <ul class="mt-6 grid list-none gap-x-8 gap-y-4 p-0 sm:grid-cols-2">
         {references.map((reference) => (
           <li class="m-0 border-t border-border pt-3">

@@ -1,0 +1,182 @@
+---
+title: Architecture
+description: System components, sync flows, and Cloudflare infrastructure required to run Manifold.
+---
+
+Manifold is a single-tenant personal manga registry deployed on Cloudflare. One
+hostname fronts the sync API, the Paperback tracker catalog, the admin panel, a
+MangaDex cover proxy, and this documentation site.
+
+See [Motivation](/motivation/) for why Manifold separates personal reading
+state from external catalogs.
+
+## System design
+
+### Canonical store (`ManifoldSync`)
+
+All authoritative state lives in one SQLite-backed Cloudflare Durable Object
+(`ManifoldSync`, addressed by the single logical name `"default"`):
+
+| Tables                                                                            | Responsibility                                                                             |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `canonical_entries`, `provider_links`                                             | Minted UUID identity, tombstones, and links to trackers and reader sources                 |
+| `list_state`, `progress_state`                                                    | Authoritative status, score, notes, dates, volume progress, and monotonic chapter progress |
+| `read_events`, `read_bursts`, `list_events`                                       | Timestamped chapter reads, compacted bulk-read bursts, and audit history                   |
+| `sync_ops`, `md_status_queue`                                                     | Durable outbox for outbound tracker writes and MangaDex shelf mirroring                    |
+| `oauth_tokens`, `manifold_sessions`, `manifold_device_grants`, `manifold_oauth_*` | Encrypted provider tokens and single-user GitHub OAuth / RFC 8628 device sessions          |
+| `md_library`, `md_feed_stats`                                                     | Cached upstream MangaDex views (excluded from backups and Git history)                     |
+
+Native Paperback extensions remain responsible for fetching chapters and
+maintaining their own sessions. The `MANIFOLD` tracker extension only records
+reads using the exact native source ID and manga ID as provenance; unknown
+sources are never guessed from chapter IDs.
+
+### Metadata hydration and fallback
+
+Canonical search defaults to `provider=auto`: AniList first, then MyAnimeList
+when AniList returns `401`, `403`, `408`, `429`, `5xx`, a network failure, a
+timeout (5 seconds per upstream request), or an invalid response. An empty
+successful search does not trigger fallback. Explicit `anilist`, `mal`, and
+`all` searches keep their provider selection.
+
+`GET /v1/entries/{uuid}/canonical` hydrates an existing entry from its recorded
+AniList link, then its recorded MyAnimeList link if AniList is unavailable or
+the title is missing. If neither responds, the API returns the stored registry
+title and identity. Fallback never changes a registry UUID or overwrites local
+list state, and never guesses identity from a title string.
+
+### Outbound sync and drains
+
+Every chapter read and list-state edit commits to the Durable Object inside a
+single SQLite transaction and enqueues target writes in `sync_ops`:
+
+- **MyAnimeList (server-side DO alarm):** Mirrors list status downstream as a
+  backup (`mal.status`). Resolution uses existing MAL links or verified
+  cross-links without stealing ownership from another entry.
+- **MangaDex (server-side DO alarm):** Batches `mangadex.read` ops per manga
+  and drains `md_status_queue` through one shared request throttle so bulk
+  reads stay under rate limits and do not starve incoming requests.
+- **AniList (on-device or external CLI):** AniList blocks Cloudflare Worker
+  egress IPs (`403`). `anilist.*` ops (`anilist.status`, `anilist.progress`,
+  `anilist.fields`, `anilist.delete`) stay queued in the API outbox until the
+  Paperback extension drains them from your device or a non-Cloudflare machine
+  runs [`manifold ops drain-anilist`](/cli/ops/drain-anilist/).
+
+### Nightly maintenance
+
+A daily cron trigger (`0 3 * * *` UTC) on `ManifoldApi` runs three steps in
+order:
+
+1. **Read compaction:** Collapses bulk-marked reads older than two weeks into
+   `read_bursts` so backups stay compact without losing reading telemetry.
+2. **R2 snapshot:** Writes a full transactional JSON backup of the SQLite tables
+   (up to 16 MiB) to the `manifold-registry-backups` bucket. Objects expire
+   after 365 days; this is the sole disaster-recovery restore path.
+3. **Git history export:** Renders every registry entry as sorted, token-free
+   JSON (`entries/{id}.json`) and commits changes via `isomorphic-git` to the
+   `registry` repository (`main` branch) in Cloudflare Artifacts. Failures are
+   logged and never fail the R2 backup.
+
+## Workers and edge routing
+
+Deployment is owned by the Alchemy stack in `iac/alchemy.run.ts`. There is no
+separate staging stack or public `workers.dev` endpoint.
+
+| Worker           | Role                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `ManifoldRouter` | `@jfalava/router` Worker on the public hostname; applies KV blocklists and routes requests              |
+| `ManifoldApi`    | Hono + Effect HTTP API, `ManifoldSync` Durable Object, nightly cron, and Paperback catalog assets       |
+| `ManifoldAdmin`  | Browser-only Effect UI app on Vite plus admin API; talks to `ManifoldApi` over a direct service binding |
+| `ManifoldDocs`   | Serves the static Astro + Nimbus site built by `ManifoldDocsAssets`                                     |
+
+`iac/src/router-table.ts` defines the public surface:
+
+| Path                | Upstream                           | Notes                                                                                                        |
+| ------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `/api/*`            | `ManifoldApi` (`/`)                | Authenticated registry, canonical, MangaDex, backup, ops, and OAuth routes                                   |
+| `/paperback/*`      | `ManifoldApi` (`/`)                | Extension catalog for `0.9/stable` and `0.9/beta` channels                                                   |
+| `/device`           | `ManifoldApi` (`/v1/oauth/device`) | Exact path for RFC 8628 CLI device-grant approval                                                            |
+| `/admin/*`          | `ManifoldAdmin`                    | Protected by Cloudflare Access; the Worker also verifies `Cf-Access-Jwt-Assertion` RS256 signatures directly |
+| `/mangadex-cover/*` | `uploads.mangadex.org/covers`      | Strict thumbnail-only proxy (256/512 px, cached 7 days) so admin covers avoid MangaDex hotlink placeholders  |
+| `/`                 | `ManifoldDocs`                     | Allowlisted prefixes and root files only; unlisted paths return `418` before reaching any Worker             |
+
+## Infrastructure required
+
+Manifold is built directly on Cloudflare primitives. Not every resource in the
+deployed stack is strictly required for the registry itself.
+
+### Core registry (required)
+
+| Component                        | Purpose                                                                                                                                                          |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cloudflare Workers Paid plan** | Required for SQLite-backed Durable Objects (`ManifoldSync`) and cron triggers                                                                                    |
+| **Cloudflare Secrets Store**     | Account-scoped store (`SharedSecretsStore`) bound as `secrets_store_secret` descriptors; no secret values live in `.env`, CI, or Alchemy state                   |
+| **Cloudflare R2**                | `manifold-registry-backups` bucket with independent retention for nightly snapshots and restore                                                                  |
+| **GitHub OAuth app**             | Single-user authentication gate (`MANIFOLD_GITHUB_CLIENT_ID`, `MANIFOLD_GITHUB_CLIENT_SECRET`, `MANIFOLD_GITHUB_ALLOWED_USER_ID`) for CLI and Paperback sessions |
+| **Core API secrets**             | `MANIFOLD_TOKEN` (admin/CLI bearer), `MANIFOLD_OAUTH_TOKEN_ENCRYPTION_SECRET` (encrypts stored provider tokens), and `MANIFOLD_OAUTH_REDIRECT_BASE_URL`          |
+
+### Optional Cloudflare services in the full stack
+
+| Component                                                      | What it adds                                                                                                                               | If omitted                                                                           |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| **Cloudflare Artifacts** (`REGISTRY_HISTORY`)                  | Nightly token-free per-entry JSON Git history (`entries/{id}.json`)                                                                        | R2 snapshots remain the backup and restore path                                      |
+| **Cloudflare Vectorize + Workers AI** (`MANGADEX_INDEX`, `AI`) | 1024-dim cosine index with `anilistId`/`malId` metadata indexes using `@cf/qwen/qwen3-embedding-0.6b` for semantic MangaDex title matching | Exact-link and manual binding still work; automated MangaDex matching is unavailable |
+| **Cloudflare Access + `ManifoldAdmin`**                        | Browser UI for registry editing, reading telemetry, ops triage, and credential management                                                  | All registry and ops workflows remain available through the API and CLI              |
+| **Edge router + Cloudflare KV** (`manifold-router-blocklist`)  | Unified hostname with country/crawler blocklists, docs routing, and cover proxy                                                            | Workers can be addressed directly without the shared router or docs                  |
+| **Cloudflare Workers Builds**                                  | Deploys `iac/` automatically on pushes to `stable` (GitHub Actions runs read-only checks and CLI releases without Cloudflare tokens)       | Deploy manually with Alchemy from `iac/`                                             |
+
+### External providers and off-Cloudflare egress
+
+| Provider                                              | Required for                                                                                 | Notes                                                                                                                                                                                                                                        |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AniList OAuth client(s)**                           | Paperback on-device sync, CLI imports/migrations/drains, and admin callback                  | Because AniList blocks Cloudflare Worker IPs, background AniList draining needs Paperback on-device or [`manifold ops drain-anilist`](/cli/ops/drain-anilist/) running on any non-Cloudflare host (outbound HTTPS only; no inbound listener) |
+| **MyAnimeList OAuth client** (optional)               | Canonical search/hydration fallback (`MANIFOLD_MAL_CLIENT_ID`) and server-side status backup | `MANIFOLD_MAL_CLIENT_ID` alone enables read fallback; OAuth connection enables backup writes                                                                                                                                                 |
+| **MangaDex personal API client + account** (optional) | Server-side chapter read-marker draining, shelf mirroring, and MangaDex library views        | Uses password-grant credentials in Secrets Store (`MANIFOLD_MANGADEX_*`)                                                                                                                                                                     |
+
+## Deploying your own instance
+
+Manifold is single-tenant, and every deployment-specific setting lives in
+`iac/manifold.deploy.json` (template: `iac/manifold.deploy.example.json`) with
+optional `MANIFOLD_*` environment variable overrides:
+
+1. **Copy the deploy config:** Copy `iac/manifold.deploy.example.json` to
+   `iac/manifold.deploy.json` (or point `MANIFOLD_DEPLOY_CONFIG` at your file)
+   and set:
+   - `domain` (your public hostname; omit to deploy `ManifoldRouter` on
+     `workers.dev`), plus `docs` and `admin` toggles to include or omit those
+     Workers and routes.
+   - `stackName`, `backupsBucket`, `historyNamespace`, `historyAuthor`,
+     `vectorIndex`, `blocklistKv`, and `workers.*` names.
+   - `access` (`issuer`, `audience`, and optional parent `cookieDomain` for
+     Cloudflare Access verification in `/admin` and Paperback).
+   - `anilist` (`trackerClientId` for the Paperback/PIN app and `adminClientId`
+     for the `/admin` browser callback).
+   - `secretsStore` (optional overrides if your account Secrets Store records
+     use names other than the default `MANIFOLD_*` names).
+2. **Create Secrets Store records:** Create the `MANIFOLD_*` records listed in
+   `iac/README.md` with Workers scope in your Cloudflare account Secrets Store
+   before deploying. Alchemy discovers the account store automatically, binds
+   the secrets by name, and blocks any secret-record creation, rotation, or
+   deletion during deployment.
+3. **Stage and deploy:** Run `bun run deploy` from the repository root.
+   `stage-catalog.ts` injects `domain`, `access.cookieDomain`, and
+   `anilist.trackerClientId` into the staged Paperback tracker bundle; Vite and
+   Astro read `iac/manifold.deploy.json` when building `/admin` and the docs;
+   and `iac/alchemy.run.ts` binds the rest to the Workers.
+
+## Workspace layout
+
+```text
+api/        Registry HTTP API, ManifoldSync Durable Object, nightly cron, Paperback catalog
+admin/      Effect UI browser admin panel on Vite + Cloudflare Access-verified API Worker
+cli/        Compiled Bun CLI for backups (PAS5), migrations, prefills, reconciliation, and drains
+docs/       Astro + Nimbus documentation site
+tracker/    MANIFOLD and MANIFOLD-beta Paperback tracker extensions
+iac/        Alchemy infrastructure stack and @jfalava/router route table
+packages/   Shared libraries: json, canonical, contract, mangadex, paperback-runtime
+```
+
+Only `iac/` owns production deployment. Running `plan` or `deploy` rebuilds
+the Paperback tracker catalog first, staging either `MANIFOLD` under
+`/extensions/0.9/stable` or `MANIFOLD-beta` under `/extensions/0.9/beta` based
+on `ENV`.

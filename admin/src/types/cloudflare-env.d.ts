@@ -16,6 +16,8 @@ declare namespace Cloudflare {
   interface Env {
     MANIFOLD_TOKEN: string | AlchemySecret;
     MANIFOLD_API_ORIGIN?: string;
+    CF_ACCESS_ISSUER?: string;
+    CF_ACCESS_AUDIENCE?: string;
     SYNC_API?: Fetcher;
     /** Client build output — required when reached via service binding. */
     ASSETS?: Fetcher;

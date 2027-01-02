@@ -17,4 +17,6 @@ export const ANILIST_STATUS_KEY = "manifold.anilist-status";
  * Worker AniList app used for device login. The CLI app (49218) redirects
  * to localhost and must not be used by the tracker.
  */
-export const ANILIST_OAUTH_CLIENT_ID = "49060";
+import { MANIFOLD_ANILIST_CLIENT_ID } from "./deploy.js";
+
+export const ANILIST_OAUTH_CLIENT_ID = MANIFOLD_ANILIST_CLIENT_ID;

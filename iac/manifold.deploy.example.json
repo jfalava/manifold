@@ -1,0 +1,46 @@
+{
+  "domain": "manifold.example.com",
+  "docs": false,
+  "admin": true,
+  "stackName": "Manifold",
+  "backupsBucket": "manifold-registry-backups",
+  "historyNamespace": "manifold",
+  "historyAuthor": {
+    "name": "Manifold",
+    "email": "registry@manifold.example.com"
+  },
+  "vectorIndex": "manifold-mangadex",
+  "blocklistKv": "manifold-router-blocklist",
+  "workers": {
+    "router": "manifold-router",
+    "api": "manifold-api",
+    "admin": "manifold-admin",
+    "docs": "manifold-docs",
+    "docsAssets": "manifold-docs-assets"
+  },
+  "access": {
+    "issuer": "https://your-team.cloudflareaccess.com",
+    "audience": "<cloudflare-access-application-aud>",
+    "cookieDomain": "example.com"
+  },
+  "anilist": {
+    "trackerClientId": "<anilist-pin-client-id>",
+    "adminClientId": "<anilist-admin-implicit-client-id>"
+  },
+  "secretsStore": {
+    "apiToken": "MANIFOLD_TOKEN",
+    "oauthTokenEncryptionSecret": "MANIFOLD_OAUTH_TOKEN_ENCRYPTION_SECRET",
+    "oauthRedirectBaseUrl": "MANIFOLD_OAUTH_REDIRECT_BASE_URL",
+    "githubClientId": "MANIFOLD_GITHUB_CLIENT_ID",
+    "githubClientSecret": "MANIFOLD_GITHUB_CLIENT_SECRET",
+    "githubAllowedUserId": "MANIFOLD_GITHUB_ALLOWED_USER_ID",
+    "anilistClientId": "MANIFOLD_ANILIST_CLIENT_ID",
+    "anilistClientSecret": "MANIFOLD_ANILIST_CLIENT_SECRET",
+    "malClientId": "MANIFOLD_MAL_CLIENT_ID",
+    "malClientSecret": "MANIFOLD_MAL_CLIENT_SECRET",
+    "mangadexClientId": "MANIFOLD_MANGADEX_CLIENT_ID",
+    "mangadexClientSecret": "MANIFOLD_MANGADEX_CLIENT_SECRET",
+    "mangadexUsername": "MANIFOLD_MANGADEX_USERNAME",
+    "mangadexPassword": "MANIFOLD_MANGADEX_PASSWORD"
+  }
+}
