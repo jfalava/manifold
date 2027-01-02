@@ -15,8 +15,8 @@ const adminRules: DummyRuleMap = {
   "import/no-cycle": "error",
   "import/no-self-import": "error",
   "typescript/no-unsafe-type-assertion": "error",
-  // Side-effect-only stylesheet imports are the standard Vite pattern.
-  "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
+  // Side-effect-only stylesheet imports and the signature custom element are the standard Vite pattern.
+  "import/no-unassigned-import": ["error", { allow: ["**/*.css", "@jfalava/ui-brand/signature"] }],
 };
 
 // Object spread instead of oxlint `extends`: extends-based inheritance drops

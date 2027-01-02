@@ -15,6 +15,7 @@ import { Breadcrumbs } from "@jfalava/ui-astro/ui/breadcrumbs";
 import { Pagination } from "@jfalava/ui-astro/ui/pagination";
 import { PageActions } from "@jfalava/ui-astro/ui/page-actions";
 import { Badge } from "@jfalava/ui-astro/ui/badge";
+import Signature from "@jfalava/ui-astro/Signature.astro";
 import type { DocsPageProps } from "@cloudflare/nimbus-docs/types";
 import { getVersionStatus, getVersionAlternates } from "@cloudflare/nimbus-docs";
 
@@ -113,6 +114,9 @@ const hasPagination = Astro.slots.has("pagination");
     {isCustom ? (
       <main id="main-content" class="flex-1">
         <slot />
+        <div class="px-6">
+          <Signature />
+        </div>
       </main>
     ) : (
       <div class="flex-1 mx-auto w-full">
@@ -284,6 +288,7 @@ const hasPagination = Astro.slots.has("pagination");
                 )}
               </div>
               {hasPagination ? <slot name="pagination" /> : <Pagination prevNext={prevNext} />}
+              <Signature />
             </div>
           </main>
 
